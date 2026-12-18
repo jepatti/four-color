@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Towards a more understandable four color theorem proof</title>
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--panel:#fff;--ink:#191919;--mute:#5f5f5f;--rule:#e3e0d8;
+ --lp:#257de0;--so:#f47230;--ck:#00a383;--acc:#257de0;--c5:#e9604f;--c6:#f2a600;--c7:#00a383;--c8:#257de0;--c9:#6a4ce2}
+@media (min-width:99999px){:root{color-scheme:dark;--bg:#141414;--panel:#1d1d1d;--ink:#efefef;--mute:#a3a3a3;--rule:#333;
+ --lp:#338ced;--so:#e76624;--ck:#00a888;--acc:#338ced}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header.hero{padding:56px 0 28px}
+.kick{font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:14px 0 14px;letter-spacing:-.01em;max-width:900px}
+h2{font-size:24px;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 6px}
+.lede{font-size:19px;color:var(--mute);max-width:760px;margin:0}
+section{padding:34px 0;border-top:1px solid var(--rule)}
+.tag{display:inline-block;font:600 11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.03em;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap;vertical-align:2px}
+.tag.lp{background:var(--lp)}.tag.so{background:var(--so)}.tag.ck{background:var(--ck)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 18px 16px}
+.card p{margin:6px 0 10px;color:var(--mute);font-size:15.5px}
+a{color:var(--acc)} a.go{font-weight:600;text-decoration:none} a.go:after{content:" →"}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+/* bars chart */
+.bars2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:22px;align-items:start}
+@media(max-width:760px){.bars2{grid-template-columns:minmax(0,1fr)}}
+.bars button{all:unset;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:5px 0;cursor:pointer;border-radius:6px}
+.bars button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bars .n{font:700 17px/1 ui-monospace,Menlo,monospace;text-align:right}
+.bars .track{position:relative;height:30px}
+.bars .bar{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;transition:opacity .2s}
+.bars .lab{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;font-size:13.5px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;right:4px}
+.bars button[aria-pressed=false] .bar{opacity:.55}
+.bars .lab.out{color:var(--ink);font-weight:500}
+.axisnote{font-size:13px;color:var(--mute);margin:6px 0 0 62px}
+.detail{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;min-height:200px}
+.detail h3{margin-top:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:4px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* coverage */
+.cov{overflow-x:auto}
+.cov table{border-collapse:separate;border-spacing:3px;font-size:13.5px}
+.cov th{font-weight:600;text-align:left;padding-right:8px;white-space:nowrap}
+.cov td.c{width:34px;height:30px;border-radius:5px;text-align:center;font:600 11px ui-monospace,monospace;color:#fff;cursor:pointer}
+.cov td.c.rs{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.cov td.c.lp{background:var(--lp)}.cov td.c.so{background:var(--so)}.cov td.c.na{background:transparent}
+.cov td.c.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cov .hd td{font:600 12px ui-monospace,monospace;color:var(--mute);text-align:center}
+#covmsg{margin-top:10px;font-size:15px;min-height:48px}
+.famgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:980px){.famgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.famgrid{grid-template-columns:1fr!important}}
+svg.mini{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 6px}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--rule);padding:8px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;overflow:auto;font-size:13.5px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+footer{padding:30px 0 4px;color:var(--mute);font-size:14.5px;border-top:1px solid var(--rule)}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}table.stack td{display:block;border:0;padding:3px 0}}
+</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#ffffff}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html" aria-current="page">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <div class="kick">Four color theorem · Lean 4 · Jeff Patti and Claude (Anthropic)</div>
+  <h1>Towards a more understandable proof of the four color theorem</h1>
+  <p class="lede">Stronger reducibility, one discharging rule that says what it is for, and families of configurations proven for every hub degree at once. Each result is labeled by how it was checked. The proof underneath is Robertson, Sanders, Seymour and Thomas's (RSST, 1997). The main results are checked by the Lean kernel, starting from Chris Emery's Lean 4 port of Gonthier and Werner's Coq formalization of RSST's proof.</p>
+  <div class="legend" style="margin-top:18px">
+    <span><span class="tag lp">LEAN-PROVEN</span> checked by the Lean 4 kernel, standard axioms only</span>
+    <span><span class="tag ck">CHECKED</span> an independent exact program agrees</span>
+    <span><span class="tag so">SEARCH-ONLY</span> found by our search, audited, not yet independently checked</span>
+  </div>
+<div id="hv" style="margin-top:22px">
+<style>
+#hv{--k0:#e9604f;--k1:#f2b600;--k2:#2a9d5c;--k3:#3a78d8}
+#hv svg{display:block;width:100%;height:auto;border-radius:10px;background:#fff;touch-action:none;user-select:none}
+#hv .hvbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute,#5f5f5f)}
+#hv .hvbar button{font:600 13px system-ui,sans-serif;padding:5px 12px;border-radius:16px;border:1px solid var(--rule,#e3e0d8);background:#fff;color:var(--ink,#191919);cursor:pointer}
+#hv #hvmsg{flex:1 1 260px;min-height:1.4em}
+</style>
+<svg id="hvs" role="img" aria-label="A moving map of countries, four-colored; when a move makes two neighbors share a color, only the countries nearby are recolored"></svg>
+<div class="hvbar"><button type="button" id="hvp">Pause</button><button type="button" id="hvr">New map</button><span id="hvmsg">Three countries drift (dark dots); drag any dot to move its country. When two neighbors end up the same color, only nearby countries change.</span></div>
+</div>
+<script>
+(()=>{const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('hvs');
+const K=['#e9604f','#f2b600','#2a9d5c','#3a78d8'],RGB=K.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),KN=['red','yellow','green','blue'];
+let shown=[],from=[],tch=[],W=1000,H=330,N=34,pts=[],vel=[],col=[],cells=[],adj=[],flash=[],run=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=-1,off=[0,0],repairs=0,changed=0;
+let seed=(Math.random()*4294967296)>>>0;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function size(){const w=svg.parentNode.getBoundingClientRect().width||1000;H=w<640?Math.round(W*0.8):330;N=w<640?16:24;svg.setAttribute('viewBox',`0 0 ${W} ${H}`)}
+function cell(i){let poly=[[0,0],[W,0],[W,H],[0,H]];const [px,py]=pts[i];
+ for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j],mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py,f=v=>(v[0]-mx)*nx+(v[1]-my)*ny,out=[];
+  for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length],fa=f(a),fb=f(b);if(fa<=0)out.push(a);if((fa<0&&fb>0)||(fa>0&&fb<0)){const t=fa/(fa-fb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+  poly=out;if(!poly.length)break}return poly}
+function build(){cells=pts.map((_,i)=>cell(i));adj=pts.map(()=>new Set());
+ cells.forEach((c,i)=>{const [px,py]=pts[i];for(let k=0;k<c.length;k++){const v=c[k],w=c[(k+1)%c.length];if(Math.hypot(v[0]-w[0],v[1]-w[1])<3)continue;
+  for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j],mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py,nl=Math.hypot(nx,ny)||1,f=u=>Math.abs(((u[0]-mx)*nx+(u[1]-my)*ny)/nl);
+   if(f(v)<1e-3&&f(w)<1e-3){adj[i].add(j);adj[j].add(i);break}}}})}
+// full coloring (start only): DSatur with backtracking
+function four(){const n=pts.length,c=Array(n).fill(-1);let steps=0;
+ const go=k=>{if(k===n)return true;if(++steps>3e5)return false;let b=-1,bs=-1,bd=-1;
+  for(let i=0;i<n;i++)if(c[i]<0){const s=new Set([...adj[i]].map(j=>c[j]).filter(x=>x>=0)).size;if(s>bs||(s===bs&&adj[i].size>bd)){b=i;bs=s;bd=adj[i].size}}
+  for(let x=0;x<4;x++){if([...adj[b]].some(j=>c[j]===x))continue;c[b]=x;if(go(k+1))return true;c[b]=-1}return false};
+ go(0);col=c.map(x=>x<0?0:x)}
+// local repair of country v: free color, else one Kempe swap, else recolor a small ball around v
+function repair(v){const nb=[...adj[v]],used=new Set(nb.map(j=>col[j]));
+ for(let x=0;x<4;x++)if(!used.has(x)){col[v]=x;return{how:'one country recolored',set:[v]}}
+ let best=null;
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++){if(a===b)continue;const seen=new Set(),q=nb.filter(j=>col[j]===a);q.forEach(j=>seen.add(j));
+  for(let h=0;h<q.length;h++){for(const k of adj[q[h]])if(k!==v&&!seen.has(k)&&(col[k]===a||col[k]===b)){seen.add(k);q.push(k)}}
+  if(nb.some(j=>col[j]===b&&seen.has(j)))continue;if(!best||seen.size<best.ch.length)best={a,b,ch:[...seen]}}
+ if(best){best.ch.forEach(k=>col[k]=col[k]===best.a?best.b:best.a);col[v]=best.a;return{how:`Kempe swap (${KN[best.a]}–${KN[best.b]} chain of ${best.ch.length})`,set:[v,...best.ch]}}
+ for(let r=1;r<=4;r++){let ball=new Set([v]),fr=[v];for(let d=0;d<r;d++){const nf=[];fr.forEach(i=>adj[i].forEach(j=>{if(!ball.has(j)){ball.add(j);nf.push(j)}}));fr=nf}
+  const B=[...ball],old=B.map(i=>col[i]);B.forEach(i=>col[i]=-1);let steps=0;
+  const go=k=>{if(k===B.length)return true;if(++steps>2e4)return false;const i=B[k];for(let x=0;x<4;x++){if([...adj[i]].some(j=>col[j]===x))continue;col[i]=x;if(go(k+1))return true;col[i]=-1}return false};
+  if(go(0))return{how:`${B.length} nearby countries recolored`,set:B.filter((i,k)=>col[i]!==old[k]).concat([v])};B.forEach((i,k)=>col[i]=old[k])}
+ four();return{how:'whole map recolored',set:pts.map((_,i)=>i)}}
+function fix(){for(let guard=0;guard<20;guard++){let c=null;for(let i=0;i<pts.length&&!c;i++)for(const j of adj[i])if(col[i]===col[j]){c=[i,j];break}
+  if(!c)return;const v=c.includes(drag)?drag:(adj[c[0]].size<adj[c[1]].size?c[0]:c[1]);const r=repair(v),now=performance.now();
+  r.set.forEach(i=>flash[i]=now);pts.forEach((_,i)=>{if(col[i]!==shown[i]){from[i]=shown[i];tch[i]=now;shown[i]=col[i]}});repairs++;changed+=new Set(r.set).size;
+  $('hvmsg').textContent=`Two neighbors became the same color: ${r.how}. Local repairs so far: ${repairs}.`}}
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function fillOf(i,now){const t=Math.min(1,(now-(tch[i]||-1e9))/1500);if(t>=1||from[i]==null)return K[col[i]];const a=RGB[from[i]],b=RGB[col[i]],e=t*t*(3-2*t);return 'rgb('+a.map((x,d)=>Math.round(x+(b[d]-x)*e)).join(',')+')'}
+function draw(){svg.innerHTML='';const now=performance.now(),g=el('g',{},svg);
+ cells.forEach((c,i)=>el('polygon',{points:c.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' '),fill:fillOf(i,now),stroke:'#fff','stroke-width':2.5,'stroke-linejoin':'round'},g));
+ cells.forEach((c,i)=>{const a=1-(now-(flash[i]||-1e9))/2000;if(a>0)el('polygon',{points:c.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' '),fill:'none',stroke:'#191919','stroke-opacity':(0.5*a).toFixed(2),'stroke-width':1.5,'pointer-events':'none'},g)});
+ pts.forEach((p,i)=>el('circle',{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:i===drag?7:(vel[i][0]||vel[i][1]?6:4),fill:vel[i][0]||vel[i][1]?'#191919':'rgba(25,25,25,.45)',style:'cursor:grab'},svg))}
+function init(){size();pts=[];vel=[];flash=[];repairs=0;for(let i=0;i<N;i++){pts.push([15+rnd()*(W-30),15+rnd()*(H-30)]);const a=rnd()*6.283,mv=i<3;vel.push(mv?[Math.cos(a)*0.18,Math.sin(a)*0.18]:[0,0])}
+ build();four();shown=col.slice();from=[];tch=[];build();draw()}
+function step(){if(run)pts.forEach((p,i)=>{if(i===drag)return;for(let d=0;d<2;d++){p[d]+=vel[i][d];const M=d?H:W;if(p[d]<6||p[d]>M-6){vel[i][d]*=-1;p[d]=Math.min(M-6,Math.max(6,p[d]))}}});
+ if(run||drag>=0){build();fix()}draw();requestAnimationFrame(step)}
+const loc=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+svg.addEventListener('pointerdown',e=>{const p=loc(e),k=svg.getBoundingClientRect().width/W;let b=-1,bd=1e9;pts.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;b=i}});
+ if(bd*k>(e.pointerType==='mouse'?18:34))return;drag=b;off=[pts[b][0]-p[0],pts[b][1]-p[1]];try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(drag<0)return;const p=loc(e);pts[drag]=[Math.min(W-3,Math.max(3,p[0]+off[0])),Math.min(H-3,Math.max(3,p[1]+off[1]))]});
+const up=()=>{drag=-1};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+$('hvp').onclick=()=>{run=!run;$('hvp').textContent=run?'Pause':'Play'};$('hvp').textContent=run?'Pause':'Play';
+$('hvr').onclick=()=>{init();$('hvmsg').textContent='New map, four-colored. Watch for local repairs as the dots move.'};
+init();requestAnimationFrame(step)})();
+</script>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What this is about</h2>
+  <p>The four color theorem says that any map can be colored with four colors so that countries sharing a border get different colors. Every proof so far works by computer. Appel and Haken (1976) and Robertson, Sanders, Seymour and Thomas (RSST, 1997) both give a long list of <i>configurations</i>, small patches of map, and show two things: every map contains one of them, which is proven with a set of <i>discharging rules</i>, and none of them can appear in a smallest map that needs five colors. RSST's version needs 633 configurations and 32 rules. Gonthier and Werner checked it in Coq, and Chris Emery ported that to Lean 4.</p>
+  <p>The proof is correct, and machine-checked several times over. But it is hard to <i>understand</i>: a reader has to accept hundreds of configurations and dozens of rules, each checked one by one, without being told why each is needed. This work tries to bring some understanding to them, on three fronts:</p>
+  <ul>
+    <li><a href="reducibility.html"><b>Stronger reducibility.</b></a> Tools that rule out more configurations, with their safety proven once in Lean instead of checked by hand case by case.</li>
+    <li><a href="share-rule.html"><b>The share rule.</b></a> One discharging rule with a stated purpose: a vertex with spare charge passes it to a neighbor that has room. It retires 58 configurations (616 → 558). Separately, on a 619 list it makes fifteen of RSST's rules unnecessary; doing both at once is not yet shown.</li>
+    <li><a href="families.html"><b>Families.</b></a> Configurations in the list come in runs that grow with the number of neighbors of the center country. We prove whole runs reducible for every size at once.</li>
+  </ul>
+  <p>The size of the list is our yardstick, not the goal: fewer cases means less to take on trust.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The list of configurations, step by step</h2>
+  <p class="small" style="margin-top:0">A proof of the theorem checks a list of cases: configurations that must appear in every map (unavoidable) and that can never appear in a smallest counterexample (reducible). RSST's 1997 proof has <b>633</b> such cases, and that is where we start. Click a bar to see what each step removes.</p>
+  <div class="bars2">
+    <div>
+      <div class="legend"><span><i style="background:var(--lp)"></i>whole theorem LEAN-PROVEN</span></div>
+      <div class="bars" id="bars" role="group" aria-label="Unavoidable set sizes"></div>
+      <div class="axisnote">Bars start at 540 so the differences show.</div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Two routes, and how they combine</h2>
+  <div class="grid">
+    <div class="card"><div class="big">633 → 616</div><h3>Stronger reducibility <span class="tag lp">LEAN-PROVEN</span></h3>
+      <p>Two lemmas make contractions of up to eight edges safe; deleting two vertices and refilling the hole gives four more reducers. The same 32 RSST rules, 17 fewer configurations.</p>
+      <a class="go" href="reducibility.html">Reducibility</a></div>
+    <div class="card"><div class="big">616 → 558</div><h3>The share rule <span class="tag lp">LEAN-PROVEN</span></h3>
+      <p>After the 32 rules, a country still over its limit hands one unit to a neighbor that has room. The final 558 is LEAN-PROVEN, unconditional.</p>
+      <a class="go" href="share-rule.html">Share rule</a></div>
+    <div class="card"><div class="big">32 → 18</div><h3>Fewer discharging rules <span class="tag ck">CHECKED</span></h3>
+      <p>Each of RSST's 32 rules is an exact local pattern for moving charge, with no stated reason for being there. Fifteen of them turn out to do work that one plain idea covers: pass spare charge to a neighbor with room. With the share rule added, only 17 RSST rules are still needed (18 rules in all), on a 619-configuration list that covers everything RSST's 633 do.</p>
+      <div aria-label="32 RSST rules, 15 removed, plus the share rule" style="line-height:0;margin:2px 0 6px"><i title="RSST rule 1" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 2" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 3" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 4" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 5" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 6" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 7" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 8" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 9" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 10" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 11" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 12" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 13" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 14" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 15 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 16 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 17 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 18" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 19 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 20 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 21 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 22 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 23" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 24 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 25 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 26 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 27 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 28 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 29 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 30 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="RSST rule 31" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;background:var(--ink)"></i><i title="RSST rule 32 (not needed)" style="display:inline-block;width:13px;height:13px;margin:1px;border-radius:3px;border:1.5px dashed var(--mute);background:transparent"></i><i title="share rule" style="display:inline-block;width:13px;height:13px;margin:1px 1px 1px 6px;border-radius:50%;background:var(--ck)"></i></div>
+      <p class="small" style="margin-top:0">Filled: RSST rules kept (17). Dashed: removed (rules 15, 16, 17, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 32). Round: the share rule.</p>
+      <a class="go" href="share-rule.html">Share rule</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Families: one theorem for every hub degree</h2>
+  <p class="small" style="margin-top:0">Many RSST configurations are one shape grown by one more neighbor of the hub. Four such families are now proven for every hub degree n. Each row is a family and each column a hub degree n; click any cell to read what that member is (and its RSST number, if it has one), its proof status and the Lean theorem that proves it.</p>
+  <div class="novel" style="border-left:4px solid #0a8f5a;background:color-mix(in srgb,#0a8f5a 10%,transparent);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px;line-height:1.5"><b style="color:#0a8f5a">Believed to be a new result.</b> The n−3 fan, heptagon and hexagon-tail theorems are new as far as we know. The n−2 fan was known: Franklin proved the even case in 1922, and Winn (1940) states the fan for every n &gt; 7. We are not aware of an earlier written proof of the odd case.<span style="display:block;margin-top:6px">Grouping RSST's configurations into families that grow with n also appears to be new. Earlier work only looked at runs of pentagons around a hub (fans and belts, from Franklin, Winn, Chojnacki and Bernhart).</span></div>
+  <div class="cov"><table id="cov"></table></div>
+  <div class="legend" style="margin-top:8px"><span><i style="background:var(--lp)"></i>LEAN-PROVEN for this n</span></div>
+  <div id="covmsg" aria-live="polite"></div>
+  <div class="grid famgrid" style="margin-top:14px">
+    <div class="card"><svg class="mini" id="m3" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="n−3 fan"></svg><h3>n−3 fan <span class="tag lp">LEAN-PROVEN</span> <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every n ≥ 6. Jump reducers keep the Kempe depth at 6 (even) and 8 (odd), and an engine over regular languages closes all n at once.</p><a class="go" href="fan-n3.html">n−3 fan</a></div>
+    <div class="card"><svg class="mini" id="m2" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="n−2 fan"></svg><h3>n−2 fan <span class="tag lp">LEAN-PROVEN</span> <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">ODD CASE: FIRST PROOF WE KNOW OF</span></h3><p>Every n ≥ 6. Odd n by a hand proof with at most two Kempe swaps; even n is Franklin's 1922 merge.</p><a class="go" href="fan-n2.html">n−2 fan</a></div>
+    <div class="card"><svg class="mini" id="m7" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Heptagon family"></svg><h3>Heptagon family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub n ≥ 5 <span class="tag lp">LEAN-PROVEN</span>. Odd hubs use one reducer with three rounds of swaps; even hubs a jump reducer with six.</p><a class="go" href="heptagon.html">Heptagon family</a></div>
+    <div class="card"><svg class="mini" id="m6" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Hexagon-tail family"></svg><h3>Hexagon-tail family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub ≥ 6 <span class="tag lp">LEAN-PROVEN</span>, at most 3 rounds of swaps for even hubs and 5 for odd, one theorem <code>not_embed_h6_from6</code>.</p><a class="go" href="hexagon-tail.html">Hexagon tail</a></div>
+  </div>
+  <p style="margin-top:16px"><a class="go" href="families.html">All 153 families in the 633</a></p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Try it: coloring playground</h2>
+  <p>Color random maps or their nets at four difficulty levels, and color the real fan, heptagon and hexagon-tail configurations against ring colorings that fit and ones that are stuck.</p>
+  <a class="go" href="color.html">Open the playground</a>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Ideas RSST named in 1997, now proven by machine</h2>
+  <p>RSST listed stronger tools in their paper and chose not to use them. Contractions of up to eight edges, they wrote, would need a safety check "much more complicated" than theirs. General reducibility was "highly complicated and dangerous". Both were too hard to check by hand, so they shipped the list they knew they could prove: 633 configurations. They report having found sets of 609 with general reducibility and 591 with block-count reducibility as well, and estimate about 618 for eight-edge contracts; none of those lists was published.</p>
+  <p>With AI help, both ideas are now proven in Lean, safety checks included. Contracts of up to eight edges give 625. Delete-and-refill reducers, a form of general reducibility, give 616. Both are <span class="tag lp">LEAN-PROVEN</span> as complete proofs of the four color theorem.</p>
+  <details style="background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 16px;margin:12px 0">
+  <summary style="cursor:pointer;font-weight:600">Why it was hard, and what we had to prove</summary>
+  <p><b>The safety problem.</b> A reduction contracts a few edges of the configuration and colors the smaller map. That is only allowed if the contraction does not glue the map to itself. The configuration sits in the map through a projection that keeps inner vertices apart but may identify <i>ring</i> vertices with each other. So a path of contracted edges can leave the configuration through one ring vertex and come back in through another with the same image. RSST checked this by hand for contracts of at most four edges (their condition 3.5). At five to eight edges the cases multiply, and they stopped.</p>
+  <p><b>What we proved in Lean</b> (all <span class="tag lp">LEAN-PROVEN</span>, standard axioms):</p>
+  <ul>
+    <li><b>Lemma A.</b> Two ring vertices joined through at most three inner vertices have different images. The bound is sharp: at distance five, identification really happens.</li>
+    <li><b>Lemma B.</b> A contract ring has length at least five, and a 5-ring is the link of a degree-5 vertex carrying four contract edges, in one of two shapes.</li>
+    <li><b>A Boolean safety check with a soundness theorem.</b> The kernel evaluates it on each contract, so none of our search code has to be trusted.</li>
+    <li><b>Delete and refill as flips.</b> The port only knows contractions. Filling a hole with chords equals edge flips followed by an ordinary contraction, and flips commute with how the port builds configurations. Proving this took lemmas for flip steps, isomorphisms, seeds, crossings and starting edges.</li>
+  </ul>
+  <div class="grid" style="margin-top:8px">
+    <div class="card"><div class="big" style="font-size:30px">8,500 lines of Lean</div><p>for the safety lemmas and lift checks, plus 2.8 MB of generated certificates</p></div>
+    <div class="card"><div class="big" style="font-size:30px">9,200 lines of Lean</div><p>for delete-and-refill (G1 to G4) and the flip route</p></div>
+  </div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="t stack">
+  <thead><tr><th>Lean files</th><th>What they prove</th><th>Lines</th></tr></thead><tbody>
+  <tr><td colspan="3"><b>Safety (contracts of 5 to 8 edges)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
+  <tr><td><code>RingApart</code></td><td>Lemma A: ring vertices joined through ≤ 3 inner vertices stay apart</td><td style="text-align:right">283</td></tr>
+  <tr><td><code>LemmaB</code></td><td>Lemma B: contract rings have length ≥ 5, and the two 5-ring shapes</td><td style="text-align:right">392</td></tr>
+  <tr><td><code>LiftCheck, LiftCheckA, LiftCheckB</code></td><td>Boolean safety checks and their soundness theorems</td><td style="text-align:right">966</td></tr>
+  <tr><td><code>EmbedLift, EmbedLiftA, LiftTransfer</code></td><td>lifting the configuration's embedding through a contract</td><td style="text-align:right">551</td></tr>
+  <tr><td><code>FiveRing, ShortContract</code></td><td>the 5-ring case and short contracts</td><td style="text-align:right">140</td></tr>
+  <tr><td><code>BulkLift, HybridLift</code></td><td>running the checks over the whole list</td><td style="text-align:right">493</td></tr>
+  <tr><td colspan="3"><b>Delete and refill (G1 to G4)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
+  <tr><td><code>FlipStep, FlipProg, FlipOKProg</code></td><td>one edge flip, and programs of flips that stay legal</td><td style="text-align:right">548</td></tr>
+  <tr><td><code>HIso, PIso</code></td><td>flips commute with how configurations are built</td><td style="text-align:right">421</td></tr>
+  <tr><td><code>FlipSeed, Seed2</code></td><td>the starting edge of a flip program</td><td style="text-align:right">509</td></tr>
+  <tr><td><code>FlipCross, FlipCross2, FlipForward, FlipTransfer</code></td><td>crossing chords and carrying colorings through flips</td><td style="text-align:right">394</td></tr>
+  <tr><td><code>FlipChordReduce, FlipChordK, FlipCtr, ChordG1</code></td><td>chord fillings, and G1's six-chord reducer</td><td style="text-align:right">1,493</td></tr>
+  <tr><td><code>FlipTwoReduce, FlipHybrid</code></td><td>G2: two flips, and the hybrid with ordinary contraction</td><td style="text-align:right">624</td></tr>
+  <tr><td><code>FlipSepMerge, FlipSepMergeChain, FlipSepMergeEmbed</code></td><td>G3 and G4: separating and merging flips</td><td style="text-align:right">1,049</td></tr>
+  </tbody></table></div>
+  <p class="small">Line counts are <code>wc -l</code> of the Lean source folders <span class="tag ck">measured</span>; they include some exploratory variants. Across the whole project about 175,000 lines of Lean were written directly (not generated) and 24.7 million were generated.</p>
+  </details>
+  <p>558 adds one discharging rule, <a href="share-rule.html">the share rule</a>. That is a different trade from RSST's, not a like-for-like improvement.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>All results</h2>
+  <div style="overflow-x:auto"><table class="t stack">
+    <thead><tr><th>Result</th><th>Status</th><th>Lean theorem / evidence</th></tr></thead>
+    <tbody>
+    <tr><td>Four color theorem from 616 configurations, RSST's 32 rules</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, 118,668 declarations audited</td></tr>
+    <tr><td>Four color theorem from 558 configurations, share rule (static rule lines)</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, 432,695 declarations audited</td></tr>
+    <tr><td>Four color theorem from 558 configurations, share rule stated once (native)</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>FourColor.Native558.fourColorTheorem</code>, unconditional</td></tr>
+    <tr><td>17 RSST rules + share rule, on a 619 list</td><td><span class="tag ck">CHECKED</span></td><td>RSST's program at every hub; controls fail</td></tr>
+    <tr><td><a href="lemmas.html#euler">A minimal counterexample has a country with 7 or more neighbors</a> (Errera, Franklin, Winn), 5 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#mayer">No map of 5s, 6s and separated 7s</a> (Mayer 1975), 12 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#heesch">No map of only 5s and 7s</a> (Heesch 1972), 17 of his 19 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#mixed">Mixed wheels</a>: a hub ringed by blocks 6 and 55 cannot occur (Franklin 1922, Winn 1938), with more wheels of 5s and 6s from <a href="bernhart.html">Bernhart's wheel conjecture</a></td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#fan4">The n−4 fan is never D-reducible</a>, for every hub size (Stromquist's 1975 2-extension theorem in Lean), and for n ≥ 6 no reducer that merges countries and leaves nothing inside works either</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only; that the Lean program is the n−4 fan is CHECKED for n = 5 to 14</td></tr>
+    <tr><td>n−2 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_fan_n2</code></td></tr>
+    <tr><td>n−3 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_fan3_allN</code></td></tr>
+    <tr><td>Heptagon family, every hub ≥ 5</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>heptagon_family_f7G</code>, one program for every hub. Hubs 5, 6, 7 (RSST 24, 27, 113) by the family's own exact certificates; odd hubs ≥ 9 <code>not_embed_f7</code>; hubs 8, 10, 12 exact certificates; even hubs ≥ 14 one Kempe statement (<code>EvAll.H</code>) proven from class certificates</td></tr>
+    <tr><td>Hexagon-tail family, every hub ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_h6_from6</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">"Standard axioms" means <code>#print axioms</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Every proof ships with negative controls: deliberately broken inputs that must fail.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check it yourself</h2>
+  <p>Every proof is in <a href="https://github.com/jepatti/four-color/tree/main/lean"><code>lean/</code></a> of the <a href="https://github.com/jepatti/four-color">repository</a>, with its theorem name and expected axioms (<code>[propext, Classical.choice, Quot.sound]</code>). The repository has the hand-written Lean and the generators (also written in Lean) with their small inputs; each build writes its generated files first and checks them against the listed md5s.</p>
+  <p class="small">Build times and peak memory per proof are in <a href="lean.html">the Lean page</a> and <a href="https://github.com/jepatti/four-color/blob/main/lean/README.md"><code>lean/README.md</code></a>. Background on the classical tools: <a href="background.html">Kempe chains, hypermaps, discharging, reducibility</a>.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p><b>Built on.</b> G. Gonthier and B. Werner's Coq proof of the four color theorem (CeCILL-B), and its Lean 4 port by Chris Emery (MIT; written with heavy use of AI). The 633 configurations and 32 rules are from N. Robertson, D. P. Sanders, P. D. Seymour and R. Thomas, "The four-colour theorem", J. Combin. Theory Ser. B 70 (1997). Versions used: <a href="https://github.com/rocq-community/fourcolor">rocq-community/fourcolor</a> at <code>c1d6b1c</code> and <a href="https://github.com/corun1024/4ct">corun1024/4ct</a> at <code>3db71e0</code>.</p>
+  <p>Papers: <i>Towards a more understandable proof of the four color theorem</i> and <i>Machine-checked reducibility for every hub degree: the n−3 and n−2 fans and further families of configurations for the four color theorem</i>, Jeff Patti and Claude (Anthropic), in preparation.</p>
+</div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const L=[
+ {n:633,c:'lp',t:'RSST 1997',d:'The unavoidable set of Robertson, Sanders, Seymour and Thomas, with 32 discharging rules. Formalized in Coq by Gonthier and Werner and ported to Lean 4.',s:'lp'},
+ {n:625,c:'lp',t:'Contracts of up to 8 edges',d:'Lemma A (ring vertices at inner distance ≤ 4 are distinct) and Lemma B make larger contractions safe, checked by a Boolean test with a soundness theorem in Lean. 11 new pieces replace 18 configurations; 3 more are no longer needed.',s:'lp',h:'reducibility.html'},
+ {n:616,c:'lp',t:'Delete and refill',d:'Deleting one or two vertices and re-triangulating the hole reduces four configurations G1 to G4 that no contraction can. G1 alone sits inside six originals. Whole theorem LEAN-PROVEN, unconditional.',s:'lp',h:'reducibility.html#delete-refill'},
+ {n:558,c:'lp',t:'+ share rule',d:'One extra discharging rule: a country still over its limit after the 32 rules sends one unit to a neighbor that provably has room. 58 configurations retire on top of 616. Whole theorem LEAN-PROVEN, unconditional.',s:'lp',h:'share-rule.html'}];
+const lo=540,hi=633;let sel=3;
+function drawBars(){$('bars').innerHTML='';L.forEach((r,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i===sel);
+ b.innerHTML=`<span class="n">${r.n}</span><span class="track"><span class="bar" style="width:${(r.n-lo)/(hi-lo)*100}%;background:var(--${r.c})"></span><span class="lab">${r.t}</span></span>`;
+ b.onclick=()=>{sel=i;drawBars()};$('bars').appendChild(b)});
+ $('bars').querySelectorAll('.track').forEach(t=>{const bar=t.querySelector('.bar'),lab=t.querySelector('.lab');lab.style.right='auto';if(lab.scrollWidth>bar.offsetWidth-14){lab.classList.add('out');lab.style.left=(bar.offsetWidth+6)+'px'}});
+ const r=L[sel],tag={lp:'<span class="tag lp">LEAN-PROVEN</span>',ck:'<span class="tag ck">CHECKED</span>'}[r.s];
+ $('detail').innerHTML=`<h3>${r.n} · ${r.t}</h3><p>${tag}</p><p style="margin:8px 0">${r.d}</p>${i0(r)}${r.h?`<a class="go" href="${r.h}">More</a>`:''}`}
+const i0=r=>{const k=L.indexOf(r);return k?`<p class="small">${L[k-1].n} → ${r.n}: ${L[k-1].n-r.n} fewer.</p>`:''};
+drawBars();addEventListener('resize',()=>drawBars());
+
+// family coverage grid
+const N=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+const F=[
+ {name:'n−3 fan',href:'fan-n3.html',f:n=>{const r={6:2,7:24,8:324,9:567,10:622,11:633}[n];return n<6?['na','']:r?['lp',r]:['lp','']}},
+ {name:'n−2 fan',href:'fan-n2.html',f:n=>n>=6?['lp','']:['na','']},
+ {name:'Heptagon',href:'heptagon.html',f:n=>{const r={5:24,6:27,7:113,8:405}[n];if(r)return['lp',r];if(n%2)return['lp',''];return['lp','']}},
+ {name:'Hexagon tail',href:'hexagon-tail.html',f:n=>{const r={6:8,7:38,8:344,9:583}[n];if(n<6)return['na',''];return['lp',r||'']}}];
+const msg={
+ 'n−2 fan':n=>`n−2 fan, hub ${n}: a vertex of degree ${n} with ${n-2} consecutive degree-5 neighbors never occurs in a minimal counterexample. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_fan_n2</code>.`,
+ 'n−3 fan':n=>`n−3 fan, hub ${n}: ${n-3} consecutive degree-5 neighbors. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_fan3_allN</code>${n<=11?` (this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]})`:''}.`,
+ 'Heptagon':n=>n<=7?`Heptagon family, hub ${n}: RSST configuration ${({5:24,6:27,7:113})[n]}. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_f7_hub${n}</code>: the family's own exact certificate on the same program.`:n%2?`Heptagon family, odd hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_f7</code>, one merge, three rounds of Kempe swaps.`:n<=12?`Heptagon family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by exact certificates${n===8?' (this member is RSST configuration 405)':''}.`:`Heptagon family, even hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>heptagon_family_f7G</code>, through one Kempe statement on class languages (<code>EvAll.H</code>).`,
+ 'Hexagon tail':n=>n===6?`Hexagon-tail family, hub 6: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_h6_from6</code> (RSST configuration 8).`:`Hexagon-tail family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_h6_from6</code>${({7:38,8:344,9:583})[n]?` (RSST configuration ${({7:38,8:344,9:583})[n]})`:''}.`};
+let cs=null;
+function drawCov(){const t=$('cov');t.innerHTML='<tr class="hd"><th style="text-align:left">hub n</th>'+N.map(n=>`<td>${n}${n===20?'+':''}</td>`).join('')+'</tr>';
+ F.forEach((fm,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<th><a href="${fm.href}">${fm.name}</a></th>`;
+  N.forEach(n=>{const [k,r]=fm.f(n);const td=document.createElement('td');td.className='c '+k+(cs&&cs[0]===i&&cs[1]===n?' sel':'');td.textContent=r;
+   if(k!=='na'){td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',fm.name+' hub '+n);
+    const go=()=>{cs=[i,n];$('covmsg').innerHTML=msg[fm.name](n);drawCov()};td.onclick=go;td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+   tr.appendChild(td)});t.appendChild(tr)})}
+drawCov();$('covmsg').innerHTML='<span class="small">Numbers in cells are RSST configuration numbers: these members were each proven separately before; the family theorems now cover the whole row.</span>';
+
+// mini fan drawings: hub n=10, k fives
+function fan(id,w,X){X=X||[];const s=$(id),n=w.length,R=.6,RX=.95;const ang=i=>-Math.PI/2+2*Math.PI*i/n;const P=i=>[Math.cos(ang(i))*R,Math.sin(ang(i))*R];
+ const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);s.appendChild(e);return e};
+ const C={'5':'var(--c5)','6':'var(--c6)','7':'var(--c7)'};
+ el('circle',{cx:0,cy:0,r:1.1,fill:'none',stroke:'var(--rule)','stroke-width':.02,'stroke-dasharray':'.05 .04'});
+ // extra fixed countries outside the hub's neighbors: {d, at (angle in neighbor units), to:[nbr idx], tx:[extra idx]}
+ const XP=X.map(x=>{const a=ang(x.at);return[Math.cos(a)*RX,Math.sin(a)*RX]});
+ const ln=(p,q)=>el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-width':.012});
+ for(let i=0;i<n;i++){ln([0,0],P(i));ln(P(i),P((i+1)%n))}
+ X.forEach((x,k)=>{x.to.forEach(j=>ln(XP[k],P(j)));(x.tx||[]).forEach(j=>ln(XP[k],XP[j]))});
+ const node=(p,d)=>{const f=d!=='?';el('circle',{cx:p[0],cy:p[1],r:.1,fill:f?C[d]:'var(--panel)',stroke:f?'none':'var(--mute)','stroke-width':.015});
+  const t=el('text',{x:p[0],y:p[1]+.035,'text-anchor':'middle','font-size':.1,fill:f?'#fff':'var(--mute)','font-weight':600});t.textContent=d};
+ for(let i=0;i<n;i++)node(P(i),w[i]);X.forEach((x,k)=>node(XP[k],x.d));
+ el('circle',{cx:0,cy:0,r:.15,fill:'var(--ink)'});const t=el('text',{x:0,y:.045,'text-anchor':'middle','font-size':.13,fill:'var(--bg)','font-weight':700});t.textContent='n'}
+fan('m3','555555???');fan('m2','5555555??');
+fan('m7','???755555',[{d:'5',at:3.5,to:[3,4]},{d:'5',at:2.75,to:[3],tx:[0]}]);
+fan('m6','555556???',[{d:'6',at:4.5,to:[4,5]},{d:'5',at:3.5,to:[3,4],tx:[0]}]);
+})();
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

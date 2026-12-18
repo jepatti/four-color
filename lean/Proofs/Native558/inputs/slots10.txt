@@ -1,0 +1,13 @@
+180 FourColorGeometry.N10.Tr180 t10_180_r
+46 FourColorGeometry.N10.Tr46 t10_46_r
+47 FourColorGeometry.N10.Tr47 t10_47_r
+81 FourColorGeometry.N10.Tr81 t10_81_r
+82 FourColorGeometry.N10.Tr82 t10_82_r
+167 FourColorGeometry.N10.Tr167 t10_167_r
+168 FourColorGeometry.N10.Tr168 t10_168_r
+202 FourColorGeometry.N10.Tr202 t10_202_r
+203 FourColorGeometry.N10.Tr203 t10_203_r
+226 FourColorGeometry.N10.Tr226 t10_226_r
+227 FourColorGeometry.N10.Tr227 t10_227_r
+277 FourColorGeometry.N10.Tr277 t10_277_r
+279 FourColorGeometry.N10.Tr279 t10_279_r

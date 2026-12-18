@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reducibility gains to 616</title>
+<style>
+/* VOICE work: a research explainer for collaborators, precise and calm
+   IDEA a specimen ledger: every dropped configuration pinned beside the smaller piece that replaces it
+   PICTURE the list's staircase 633 to 616, then a gallery of parent and piece drawings with the piece lit inside each parent
+   COLOR white ground, ink, signal green for new pieces, coral for what a reducer removes, blue for degree 7
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: title and staircase across, gallery rows below, detail panel two columns; phone: one column, title, staircase, gallery, detail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1210);--ink:light-dark(#0b0b10,#e9eeec);--mut:light-dark(#5b6470,#9aa7a2);--rule:light-dark(#e3e7ea,#24302c);--green:light-dark(#00a862,#2fd08a);--mist:light-dark(#eafaf2,#0f2a1e);--coral:light-dark(#e2553f,#ff7a63);--blue:light-dark(#2f6fd6,#7aa8ff);--amber:light-dark(#d68a00,#ffbe4a);--card:light-dark(#f6f8f9,#131b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:600;text-wrap:balance}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:600;margin-bottom:10px;text-wrap:balance}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--mist);border-bottom:1px solid var(--rule)}
+.lede{font-size:17px;margin-top:14px;max-width:62ch}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin:22px 0 6px}
+.big div{border-top:2px solid var(--ink);padding-top:6px}
+.big b{display:block;font:600 clamp(28px,3.4vw,40px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.big span{color:var(--mut);font-size:14px}
+.stairs{margin-top:22px;display:grid;gap:6px}
+.st{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.st .n{font:600 20px "Space Grotesk",sans-serif;white-space:nowrap;text-align:right}
+.st .bar{position:relative;height:36px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.st .fill{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.st .cut{position:absolute;top:0;bottom:0;background:var(--coral)}
+.st .lab{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;right:10px}
+@media(max-width:640px){.st .lab{left:6px;right:auto;max-width:calc(100% - 12px);font-size:13px;background:rgba(255,255,255,.88);padding:1px 6px;border-radius:4px}}
+@media(max-width:400px){.st .lab{font-size:12px;letter-spacing:-.01em}}
+.st[aria-pressed=true] .bar{outline:2px solid var(--green);outline-offset:1px}
+.st:focus-visible{outline:2px solid var(--blue)}
+.hint{color:var(--mut);font-size:14px;margin-top:8px}
+.rows{display:grid;gap:10px;margin-top:14px}
+.row{display:grid;grid-template-columns:118px 30px minmax(0,1fr);gap:10px;align-items:center;justify-items:start;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+.row.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.row[hidden]{display:none}
+.parents{display:flex;flex-wrap:wrap;gap:8px}
+.th{width:96px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:2px;cursor:pointer;color:inherit;font:inherit}
+.th svg{display:block;width:100%;height:auto}
+.th small{display:block;text-align:center;font-size:13px;color:var(--mut)}
+.th.piece{width:118px;border-color:var(--green)}
+.th.piece small{color:var(--green);font-weight:600}
+.th:focus-visible{outline:2px solid var(--blue)}
+.arrow{color:var(--mut);font-size:22px;text-align:center}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--mist);color:var(--green);white-space:nowrap}
+.tag.c{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:16px;background:var(--card)}
+.fig{position:relative;aspect-ratio:1/1;max-width:460px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tog button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pgal .th{width:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
+.legend em{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cols .panel p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--green);font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+.foot{color:var(--mut);font-size:14px}
+@media(max-width:900px){.detail{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.arrow{display:none}.th{width:84px}.th.piece{width:110px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.st .cut{transition:opacity .3s}}
+.rep{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:8px;row-gap:2px;justify-items:start;text-align:left;font-variant-numeric:tabular-nums}
+.rep span:nth-child(3n){white-space:nowrap}
+td.wc{min-width:17em}
+@media(max-width:600px){.stack td{justify-content:flex-start}.stack td::before{min-width:96px;flex:none;text-align:left}.stack td.num{text-align:left}.stack td.wc{min-width:0}.stack td.wc{display:block}.stack td.wc::before{display:block;margin-bottom:4px}}
+</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#fcefed}</style>
+<style>#dr .drpar{margin-top:8px}#dr .drpar .th{width:96px;border-radius:6px;padding:2px}#dr .drnote{display:block;opacity:.7;font-size:13px;margin-top:4px}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html" aria-current="page">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header class="band top">
+<div class="wrap">
+<h1>616: 32 configurations out, 15 smaller ones in</h1>
+<p class="lede">The 1997 proof by Robertson, Sanders, Seymour and Thomas uses 633 reducible configurations. Two stronger ways of proving reducibility, both proven in Lean, replace 32 of them with 15 smaller pieces. Each piece sits inside every configuration it replaces, so one proof covers them all.</p>
+<div class="big">
+<div><b>633 → 616</b><span>configurations in the list</span></div>
+<div><b>32 out</b><span>original configurations dropped</span></div>
+<div><b>15 in</b><span>smaller pieces added</span></div>
+<div><b>LEAN-PROVEN</b><span>whole 616 theorem, unconditional</span></div>
+</div>
+<div class="stairs" id="stairs" role="group" aria-label="Steps of the list"></div>
+<p class="hint">Pick a step to show only its configurations below. Pick it again to show all.</p>
+</div>
+</header>
+
+<section class="band" style="background:var(--card);border-block:1px solid var(--rule)">
+<div class="wrap">
+<h2>Three reasons a configuration can leave</h2>
+<div class="cols">
+<div class="panel" style="background:var(--bg)">
+<h3>Larger contractions, made safe</h3>
+<p>To reduce a piece, you shrink it by contracting some edges, color the smaller map, and show the coloring always extends back. The catch is safety: contracting must never glue two separate parts of the ring together. RSST only used contractions of up to 4 edges, where safety is easy to check.</p>
+<p>We proved in Lean a sharper safety rule. Lemma A says two ring vertices that are close through the inside of the piece cannot be the same vertex of the map, and Lemma B covers the remaining cases. That allows contractions of 5 to 8 edges. The 11 pieces X, Y, Z, W and P164 to P500 all need one, and they replace 16 originals.</p>
+</div>
+<div class="panel" style="background:var(--bg)">
+<h3>Delete and refill</h3>
+<p>Some pieces have no safe contraction at all. For these, delete two inner vertices and refill the hole: chords across it (G1, G2), or one new vertex with five arms plus chords (G3, G4). If every coloring of the refilled map extends back to the original, the piece is reducible.</p>
+<p>In the Lean proof the same moves appear as edge flips followed by a short contraction. G1 alone sits inside six originals, so one small proof removes six configurations. Together G1 to G4 replace 13.</p>
+</div>
+<div class="panel" style="background:var(--bg)">
+<h3>No longer needed</h3>
+<p>Configurations 256, 319 and 463 have no replacement. With the new pieces in the list, RSST's own discharging check, run unmodified on hub degrees 5 to 12, no longer needs them to close any case.</p>
+<p>Swapping the other 29 for their 15 pieces gives 619 configurations. RSST's discharging check never uses these three after that, so 616 remain.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Every dropped configuration, beside the piece that replaces it</h2>
+<p>Each row is one new piece (green, left) and the original configurations it replaces (right). In each original, the vertices of the piece are lit green. Where a piece replaces several originals, each original is turned so the piece faces the same way in all of them; * marks one shown as a mirror image. A piece with a single parent is drawn to match its parent instead. Pick any drawing to open it large below.</p>
+<div class="legend">
+<span><i style="background:var(--ink)"></i>degree 5</span>
+<span><i style="background:var(--bg)"></i>degree 6</span>
+<span><i style="background:var(--blue);border-color:var(--blue)"></i>degree 7</span>
+<span><i style="background:var(--amber);border-color:var(--amber)"></i>degree 8</span>
+<span><em style="border-color:var(--green)"></em>the piece inside its parent</span>
+</div>
+<div class="rows" id="rows"></div>
+</div>
+</section>
+
+<section class="band" id="look" style="padding-top:0">
+<div class="wrap">
+<h2 id="dtitle">A closer look</h2>
+<div class="detail">
+<div class="panel">
+<div class="tog" id="tog" role="group" aria-label="View"></div>
+<div class="fig"><svg id="big" role="img" aria-label="Piece drawing"></svg></div>
+<div class="legend" id="biglegend"></div>
+<p id="dtext" style="margin-top:12px"></p>
+</div>
+<div class="panel">
+<h3 id="ptitle">Where it sits</h3>
+<p id="pnote" class="foot"></p>
+<div class="pgal" id="pgal"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="delete-refill"><div id="dr"><style>
+#dr{
+  --bg:#f6f7f4; --panel:#ffffff; --ink:#1b2420; --muted:#5d6a63; --line:#d5dbd4;
+  --accent:#0d6b57; --gone:#b8442f; --new:#1c5fb0; --ring:#8a948d; --good:#1f7a4d; --warn:#9a6a00;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (min-width:99999px){#dr{--bg:#121715;--panel:#1a211e;--ink:#e6ece8;--muted:#9aa8a0;--line:#2f3a35;--accent:#4fc3a4;--gone:#ee7c66;--new:#74aef2;--ring:#7d8a83;--good:#5fcf94;--warn:#e0b04a;color-scheme:dark}}
+#dr{margin:0}
+#dr{background:transparent;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+#dr .drmain{max-width:760px;margin:0 auto;padding:12px 18px 40px;display:flex;flex-direction:column;gap:36px}
+#dr h1{font-family:var(--display);font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0 0 10px;text-wrap:balance}
+#dr h2{font-family:var(--display);font-size:24px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+#dr p{margin:0 0 12px;max-width:66ch}
+#dr p:last-child{margin-bottom:0}
+#dr .lede{font-size:18px;color:var(--muted)}
+#dr .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+#dr .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#dr .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+#dr .tile b{display:block;font-family:var(--display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+#dr .tile span{font-size:13px;color:var(--muted)}
+#dr .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+#dr .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dr button{font:500 14px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+#dr button:hover{border-color:var(--accent)}
+#dr button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#dr button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#dr .steps button{border-radius:8px}
+#dr svg{display:block;width:100%;height:auto}
+#dr .fig{max-width:460px;margin:8px auto 4px}
+#dr .cap{font-size:14px;color:var(--muted);min-height:3.2em}
+#dr .facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px;margin-top:10px}
+#dr .facts dt{color:var(--muted)}
+#dr .facts dd{margin:0}
+#dr .pill{display:inline-block;font:500 11px var(--mono);letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+#dr .pill.lean{color:var(--good)}
+#dr .pill.chk{color:var(--new)}
+#dr .pill.srch{color:var(--warn)}
+#dr .pill.est{color:var(--muted)}
+#dr .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:6px}
+#dr .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+#dr .bars{display:flex;flex-direction:column;gap:8px}
+#dr .bar{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;font-size:14px}
+#dr .bar .n{font:500 16px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+#dr .bar .t{position:relative;height:30px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:6px;overflow:hidden}
+#dr .bar .f{position:absolute;inset:0 auto 0 0;border-radius:6px}
+#dr .bar .l{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:100%;padding:0 10px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto}
+@media(max-width:640px){#dr .bar{grid-template-columns:40px 1fr;gap:8px}#dr .bar .n{font-size:14px}#dr .bar .t{height:auto;min-height:30px}#dr .bar .l{flex-wrap:wrap;white-space:normal;overflow:visible;height:auto;padding:6px 10px;gap:4px 8px;line-height:1.3}#dr .bar .l .pill{white-space:normal;text-align:left;border-radius:10px}}
+#dr .tbl{overflow-x:auto}
+#dr table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+#dr th,#dr td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#dr th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+#dr code,#dr .mono{font-family:var(--mono);font-size:.92em}
+#dr ol.chain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:c}
+#dr ol.chain li{counter-increment:c;display:grid;grid-template-columns:30px 1fr;gap:10px}
+#dr ol.chain li::before{content:counter(c);font:500 13px var(--mono);width:26px;height:26px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center}
+#dr ol.chain small{display:block;color:var(--muted);font-family:var(--mono);font-size:12px}
+#dr ul{margin:0;padding-left:20px}
+#dr li{margin-bottom:6px}
+#dr footer{font-size:13px;color:var(--muted)}
+#dr .row{border:0;background:none;padding:0;border-radius:0;box-shadow:none;grid-template-columns:none}
+#dr{--display:inherit;--body:inherit}
+#dr h2{font-weight:700}
+</style><div class="drmain">
+<div class="drhead">
+  <div class="eyebrow">Reducibility, part 2</div>
+  <h2 style="font-size:clamp(24px,4vw,32px)">Reducers that delete two vertices and refill the hole</h2>
+  <p class="lede">Every configuration in the Robertson–Sanders–Seymour–Thomas proof is reduced by contracting a few edges. A wider move also works: cut out a small piece of the configuration and patch the hole with new edges. Four configurations, G1 to G4, that no contraction of up to eight edges can reduce, are reducible this way, and they shorten the list by nine more, to 616. All four are LEAN-PROVEN, and so is the whole four color theorem from the 616 list.</p>
+</div>
+
+<section class="tiles" aria-label="Headline numbers">
+  <div class="tile"><b>4</b><span>new reducible configurations, G1 to G4</span></div>
+  <div class="tile"><b>616</b><span>configurations in the shortest machine-checked list with RSST's rules that we know of</span></div>
+  <div class="tile"><b>10,260</b><span>shared sub-configurations scanned, all of them</span></div>
+  <div class="tile"><b>LEAN-PROVEN</b><span>G1 to G4 and the whole 616 theorem, standard axioms only</span></div>
+</section>
+
+<section>
+  <h2>See a reducer work</h2>
+  <p>Pick a configuration, then step through. The outer circle is the ring, the boundary with the rest of the map. A reducer is sound when every coloring of the smaller graph gives a ring coloring that Kempe chains can already handle on the original.</p>
+  <div class="panel">
+    <div class="row" id="cfgs" role="group" aria-label="Configuration"></div>
+    <div class="fig"><svg id="fig" viewBox="-230 -230 460 460" role="img" aria-label="Configuration drawing"></svg></div>
+    <div class="row steps" id="steps" role="group" aria-label="Step">
+      <button data-s="0">1 · The configuration</button>
+      <button data-s="1">2 · Delete two vertices</button>
+      <button data-s="2">3 · Refill the hole</button>
+    </div>
+    <p class="cap" id="cap" style="margin-top:10px"></p>
+    <div class="legend">
+      <span><i style="border-color:var(--ring)"></i>ring</span>
+      <span><i style="border-color:var(--ink)"></i>kept edge</span>
+      <span><i style="border-color:var(--gone)"></i>deleted</span>
+      <span><i style="border-color:var(--new)"></i>new edge</span>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </div>
+</section>
+
+
+<section>
+  <h2>How each claim was checked</h2>
+  <div class="tbl"><table class="mstack">
+    <thead><tr><th>Claim</th><th>Status</th><th>Evidence</th><th>Control that fails, as it should</th></tr></thead>
+    <tbody>
+      <tr><td>G1, G2 are reducible</td><td><span class="pill lean">LEAN-PROVEN</span></td><td>Kernel-checked certificates and <code>not_embed</code> theorems</td><td>Single-edge contracts; all 325 two-edge contracts of the unflipped G1</td></tr>
+      <tr><td>G3, G4 are reducible</td><td><span class="pill lean">LEAN-PROVEN</span></td><td>One ordinary flip plus one merging flip, then a contract certificate checked by the kernel; also an independent enumeration of every coloring of the reduced graph</td><td>Any chord, any arm, or the new vertex removed: all 13 variants fail</td></tr>
+      <tr><td>616 list proves the four color theorem</td><td><span class="pill lean">LEAN-PROVEN</span></td><td>Whole theorem, unconditional, full build: 118,668 declarations, standard axioms only, audit clean</td><td>Port's anti-vacuity control passes</td></tr>
+      <tr><td>616 list is unavoidable</td><td><span class="pill chk">CHECKED</span></td><td>RSST's unmodified discharge program, hubs 5 to 12</td><td>List without G3 fails at hub 7</td></tr>
+      <tr><td>No other shared sub-configuration has such a reducer</td><td><span class="pill srch">SEARCH-ONLY</span></td><td>Scan of 10,260 sub-configurations; holes of up to 4 vertices and 11 corners</td><td>Scan re-finds four known contraction cases</td></tr>
+      <tr><td>7[5665] has no such reducer</td><td><span class="pill srch">SEARCH-ONLY</span></td><td>Every connected deleted set, merges and chords</td><td>Engine finds Franklin's reducer on the control</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>The Lean proof for G1 and G2</h2>
+  <p>The verified port only knows contractions. The trick is that a chord filling of a two-vertex hole equals one edge flip followed by an ordinary contraction, with one extra condition: the new edge must be properly colored.</p>
+  <ol class="chain">
+    <li><div>Flipping an edge commutes with every construction step, so the flipped configuration is itself a configuration built by the same program from a rotated seed.<small>FlipStep · HIso · FlipProg · FlipSeed · FlipOKProg</small></div></li>
+    <li><div>A coloring of the flipped, contracted map reads back on the original with the two faces joined by the new edge colored differently.<small>FlipChord · FlipForward · FlipTransfer</small></div></li>
+    <li><div>So the reduction only needs Kempe co-closure for those ring colorings. One certificate per configuration, checked by the kernel.<small>FlipChordReduce · FlipCross · ChordG1 · ChordG2</small></div></li>
+    <li><div>Every remaining hypothesis becomes a finite check on the configuration: same index list names the same contract, the flipped edge is not contracted, the two joined faces differ.<small>FlipChordK · FlipCtr · FlipApex</small></div></li>
+    <li><div>The proof is moved to the program whose starting edge the presentations expect: the two programs build the same map, and a general lemma carries that isomorphism through every later step.<small>PIso</small></div></li>
+  </ol>
+</section>
+
+
+<section>
+  <h2>Limits</h2>
+  <ul>
+    <li><b>Wider holes.</b> Holes with more than 11 corners and fillings with several new vertices were not scanned.</li>
+    <li><b>Block-count reducibility,</b> RSST's other unused idea, behind their unpublished set of 591, is not used here.</li>
+    <li><b>No simpler Lean form.</b> No reducer for G1 to G3 flips an edge whose new edge joins two ring vertices, so the proof has to carry an inequality at an inner face.</li>
+  </ul>
+</section>
+
+</div></div><script>
+(()=>{
+const DATA = [{"name":"G1","covers":[49,52,54,56,60,85],"ring":11,"k":6,"deg":[5,7,6,6,6,5],"pos":[[0.2933,-0.4885],[0.3535,0.0354],[-0.2232,-0.438],[0.0455,0.5217],[-0.3666,0.0544],[-0.4697,0.4666],[-0.1632,-0.9866],[0.5196,-0.8544],[0.98,-0.1988],[0.9898,0.1423],[0.7557,0.6549],[0.2817,0.9595],[-0.2817,0.9595],[-0.7557,0.6549],[-0.9898,0.1423],[-0.9159,-0.4015],[-0.5406,-0.8413]],"edges":[[0,1],[0,2],[0,6],[0,7],[0,8],[1,2],[1,3],[1,4],[1,8],[1,9],[1,10],[2,4],[2,6],[2,15],[2,16],[3,4],[3,5],[3,10],[3,11],[3,12],[4,5],[4,14],[4,15],[5,12],[5,13],[5,14],[6,7],[6,16],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16]],"W":[1,2],"B":[0,8,9,10,3,4,15,16,6],"chords":[[8,6],[8,15],[15,6],[9,15],[10,15],[10,4]],"star":null,"blocks":[],"pos2":{"6":[-0.1632,-0.9866],"7":[0.5196,-0.8544],"8":[0.98,-0.1988],"9":[0.9898,0.1423],"10":[0.7557,0.6549],"11":[0.2817,0.9595],"12":[-0.2817,0.9595],"13":[-0.7557,0.6549],"14":[-0.9898,0.1423],"15":[-0.9159,-0.4015],"16":[-0.5406,-0.8413],"0":[0.5083,-0.6658],"3":[-0.0086,0.6915],"4":[-0.3262,0.3285],"5":[-0.4724,0.5553]},"edges2":[[0,6],[0,7],[0,8],[3,4],[3,5],[3,10],[3,11],[3,12],[4,5],[4,14],[4,15],[5,12],[5,13],[5,14],[6,7],[6,16],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[8,6],[8,15],[15,6],[9,15],[10,15],[10,4]],"Z":null,"parents":"49, 52, 54, 56, 60, 85","kind":"6 chords","port":"In the port's terms: flip the edge v1–v3, then contract v1–v2 and v2–q9, keeping the new edge properly colored.","label":"LEAN-PROVEN","note":"Reducibility proven in Lean."},{"name":"G2","covers":[369,370],"ring":12,"k":7,"deg":[5,6,8,6,5,6,5],"pos":[[0.044,-0.4867],[0.3272,-0.2279],[-0.2377,0.2263],[-0.3735,-0.4223],[0.6218,-0.002],[0.2735,0.3889],[-0.643,-0.0094],[0.0789,-0.9969],[0.4479,-0.8941],[0.7629,-0.6465],[0.9987,-0.0518],[0.8588,0.5123],[0.3917,0.9201],[-0.1522,0.9884],[-0.5128,0.8585],[-0.7897,0.6135],[-0.9834,0.1813],[-0.8513,-0.5246],[-0.5884,-0.8086]],"edges":[[0,1],[0,2],[0,3],[0,7],[0,8],[1,2],[1,4],[1,5],[1,8],[1,9],[2,3],[2,5],[2,6],[2,13],[2,14],[2,15],[3,6],[3,7],[3,17],[3,18],[4,5],[4,9],[4,10],[4,11],[5,11],[5,12],[5,13],[6,15],[6,16],[6,17],[7,8],[7,18],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18]],"W":[0,2],"B":[1,5,13,14,15,6,3,7,8],"chords":[[1,13],[13,8],[14,8],[15,8],[6,8],[3,8]],"star":null,"blocks":[],"pos2":{"7":[0.0789,-0.9969],"8":[0.4479,-0.8941],"9":[0.7629,-0.6465],"10":[0.9987,-0.0518],"11":[0.8588,0.5123],"12":[0.3917,0.9201],"13":[-0.1522,0.9884],"14":[-0.5128,0.8585],"15":[-0.7897,0.6135],"16":[-0.9834,0.1813],"17":[-0.8513,-0.5246],"18":[-0.5884,-0.8086],"1":[0.4688,-0.1985],"3":[-0.279,-0.6043],"4":[0.7049,0.1765],"5":[0.4643,0.5115],"6":[-0.5535,-0.0698]},"edges2":[[1,4],[1,5],[1,8],[1,9],[3,6],[3,7],[3,17],[3,18],[4,5],[4,9],[4,10],[4,11],[5,11],[5,12],[5,13],[6,15],[6,16],[6,17],[7,8],[7,18],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[1,13],[13,8],[14,8],[15,8],[6,8],[3,8]],"Z":null,"parents":"369, 370","kind":"6 chords","port":"In the port's terms: flip the edge v2–v5, then contract v0–q1 and v0–v2, keeping the new edge properly colored.","label":"LEAN-PROVEN","note":"Reducibility proven in Lean."},{"name":"G3","covers":[146,147,154],"ring":12,"k":7,"deg":[5,7,7,5,6,6,5],"pos":[[0.0983,-0.532],[0.4103,-0.2183],[-0.3795,-0.0976],[-0.3043,-0.5903],[0.4094,0.318],[-0.1554,0.3408],[0.0349,0.6666],[0.1167,-0.9932],[0.6412,-0.7674],[0.8639,-0.5037],[0.9821,-0.1883],[0.8466,0.5322],[0.5105,0.8599],[-0.0095,1.0],[-0.5806,0.8142],[-0.8271,0.5621],[-0.9807,0.1953],[-0.8976,-0.4408],[-0.4595,-0.8882]],"edges":[[0,1],[0,2],[0,3],[0,7],[0,8],[1,2],[1,4],[1,5],[1,8],[1,9],[1,10],[2,3],[2,5],[2,15],[2,16],[2,17],[3,7],[3,17],[3,18],[4,5],[4,6],[4,10],[4,11],[4,12],[5,6],[5,14],[5,15],[6,12],[6,13],[6,14],[7,8],[7,18],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18]],"W":[1,2],"B":[0,8,9,10,4,5,15,16,17,3],"chords":[[0,15],[8,15],[9,15],[10,15],[10,5]],"star":[0,15,16,17,3],"blocks":[],"pos2":{"7":[0.1167,-0.9932],"8":[0.6412,-0.7674],"9":[0.8639,-0.5037],"10":[0.9821,-0.1883],"11":[0.8466,0.5322],"12":[0.5105,0.8599],"13":[-0.0095,1.0],"14":[-0.5806,0.8142],"15":[-0.8271,0.5621],"16":[-0.9807,0.1953],"17":[-0.8976,-0.4408],"18":[-0.4595,-0.8882],"0":[-0.3212,-0.2079],"3":[-0.524,-0.5178],"4":[0.5096,0.5183],"5":[0.0323,0.433],"6":[0.1911,0.7285],"19":[-0.6909,-0.0665]},"edges2":[[0,3],[0,7],[0,8],[3,7],[3,17],[3,18],[4,5],[4,6],[4,10],[4,11],[4,12],[5,6],[5,14],[5,15],[6,12],[6,13],[6,14],[7,8],[7,18],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[0,15],[8,15],[9,15],[10,15],[10,5],[0,19],[15,19],[16,19],[17,19],[3,19]],"Z":19,"parents":"146, 147, 154","kind":"1 new vertex with 5 arms, 5 chords","port":"In the port's terms: a separating flip plus a merging flip, then a contraction checked by a kernel certificate (NotEmbedG3).","label":"LEAN-PROVEN","note":"Reducibility proven in Lean. An independent enumeration agrees: 62,208 colorings of the reduced graph, none extends."},{"name":"G4","covers":[205,208],"ring":13,"k":8,"deg":[5,7,6,6,6,7,5,5],"pos":[[0.3345,-0.6097],[0.254,-0.2003],[-0.129,-0.4687],[0.4703,0.2786],[-0.084,0.4009],[-0.4219,-0.0407],[-0.5673,-0.369],[0.1547,0.6574],[0.1279,-0.9918],[0.5981,-0.8014],[0.8246,-0.5657],[0.9625,-0.2713],[0.9734,0.2291],[0.6213,0.7836],[0.1656,0.9862],[-0.311,0.9504],[-0.6501,0.7598],[-0.9247,0.3807],[-0.991,-0.1339],[-0.7711,-0.6367],[-0.4824,-0.876]],"edges":[[0,1],[0,2],[0,8],[0,9],[0,10],[1,2],[1,3],[1,4],[1,5],[1,10],[1,11],[2,5],[2,6],[2,8],[2,20],[3,4],[3,7],[3,11],[3,12],[3,13],[4,5],[4,7],[4,15],[4,16],[5,6],[5,16],[5,17],[5,18],[6,18],[6,19],[6,20],[7,13],[7,14],[7,15],[8,9],[8,20],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20]],"W":[1,4],"B":[0,10,11,3,7,15,16,5,2],"chords":[[16,11],[16,10],[16,0],[16,2]],"star":[11,3,7,15,16],"blocks":[],"pos2":{"8":[0.1279,-0.9918],"9":[0.5981,-0.8014],"10":[0.8246,-0.5657],"11":[0.9625,-0.2713],"12":[0.9734,0.2291],"13":[0.6213,0.7836],"14":[0.1656,0.9862],"15":[-0.311,0.9504],"16":[-0.6501,0.7598],"17":[-0.9247,0.3807],"18":[-0.991,-0.1339],"19":[-0.7711,-0.6367],"20":[-0.4824,-0.876],"0":[0.1026,-0.3024],"2":[-0.3599,-0.1947],"3":[0.6587,0.3451],"5":[-0.6983,0.094],"6":[-0.6555,-0.3281],"7":[0.3077,0.6956],"21":[0.331,0.3726]},"edges2":[[0,2],[0,8],[0,9],[0,10],[2,5],[2,6],[2,8],[2,20],[3,7],[3,11],[3,12],[3,13],[5,6],[5,16],[5,17],[5,18],[6,18],[6,19],[6,20],[7,13],[7,14],[7,15],[8,9],[8,20],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[16,11],[16,10],[16,0],[16,2],[11,21],[3,21],[7,21],[15,21],[16,21]],"Z":21,"parents":"205, 208","kind":"1 new vertex with 5 arms, 4 chords","port":"In the port's terms: a separating flip plus a merging flip, then a contraction checked by a kernel certificate (NotEmbedG4).","label":"LEAN-PROVEN","note":"Reducibility proven in Lean. An independent enumeration agrees: 148,608 colorings of the reduced graph, none extends."}];
+const NS = 'http://www.w3.org/2000/svg', R = 190;
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+let cur = 0, step = 0, tpos = 0, anim = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pos(d, v, t) {
+  const a = d.pos[v], b = d.pos2[v] || a; if (!a) return [b[0] * R, b[1] * R];
+  return [(a[0] + (b[0] - a[0]) * t) * R, (a[1] + (b[1] - a[1]) * t) * R];
+}
+function draw() {
+  const d = DATA[cur], svg = document.getElementById('fig'), n = d.k + d.ring, t = tpos;
+  svg.innerHTML = '';
+  const W = new Set(d.W), key = e => e[0] + '-' + e[1];
+  const P = v => v === d.Z ? [d.pos2[v][0] * R, d.pos2[v][1] * R] : pos(d, v, t);
+  if (step >= 1) { // shade the hole
+    const pts = d.B.map(v => P(v).join(',')).join(' ');
+    el('polygon', {points: pts, fill: 'var(--gone)', 'fill-opacity': step === 1 ? .10 : .04, stroke: 'none'}, svg);
+  }
+  for (const e of d.edges) {
+    const gone = W.has(e[0]) || W.has(e[1]);
+    if (gone && step === 2) continue;
+    const a = P(e[0]), b = P(e[1]), ring = e[0] >= d.k && e[1] >= d.k;
+    el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: gone && step === 1 ? 'var(--gone)' : ring ? 'var(--ring)' : 'var(--ink)',
+      'stroke-width': ring ? 2.5 : 1.6, 'stroke-dasharray': gone && step === 1 ? '5 4' : '', 'stroke-opacity': gone && step === 1 ? .8 : 1}, svg);
+  }
+  if (step === 2) {
+    for (const c of d.chords) { const a = P(c[0]), b = P(c[1]); el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'var(--new)', 'stroke-width': 2.6}, svg); }
+    if (d.star) for (const c of d.star) { const a = P(c), b = P(d.Z); el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'var(--new)', 'stroke-width': 2.6}, svg); }
+  }
+  for (let v = 0; v < n; v++) {
+    if (W.has(v) && step === 2) continue;
+    const p = P(v), inner = v < d.k, gone = W.has(v) && step === 1;
+    el('circle', {cx: p[0], cy: p[1], r: inner ? 7 : 4.5, fill: gone ? 'var(--gone)' : inner ? 'var(--accent)' : 'var(--panel)', stroke: inner ? 'none' : 'var(--ring)', 'stroke-width': 2}, svg);
+    const out = inner ? [p[0] + 11, p[1] - 9] : [p[0] * 1.12, p[1] * 1.12 + 4];
+    const tx = el('text', {x: out[0], y: out[1], 'font-size': 11, 'font-family': 'var(--mono)', fill: 'var(--muted)', 'text-anchor': inner ? 'start' : 'middle', stroke: 'var(--panel)', 'stroke-width': 3, 'paint-order': 'stroke'}, svg);
+    tx.textContent = inner ? 'v' + v + (step === 0 ? ' · ' + d.deg[v] : '') : 'q' + (v - d.k);
+  }
+  if (step === 2 && d.star) { const p = P(d.Z); el('circle', {cx: p[0], cy: p[1], r: 7, fill: 'var(--new)'}, svg);
+    const tx = el('text', {x: p[0] + 11, y: p[1] - 9, 'font-size': 11, 'font-family': 'var(--mono)', fill: 'var(--new)'}, svg); tx.textContent = 'new'; }
+  const caps = [
+    `${d.name}: ${d.k} inner vertices inside a ring of ${d.ring}. The number after each label is the vertex's degree in the full map. It is not D-reducible and no contraction of up to 8 edges reduces it.`,
+    `Delete v${d.W[0]} and v${d.W[1]}. Their ${d.B.length} neighbors are the corners of a hole.`,
+    `Refill with ${d.kind}. The graph now has ${d.star ? 'one vertex fewer' : 'two vertices fewer'}, so a minimal counterexample would let us color it. None of its colorings gives a bad ring coloring.`];
+  document.getElementById('cap').textContent = caps[step];
+  document.getElementById('facts').innerHTML =
+    `<dt>Sits inside</dt><dd>configurations ${d.parents} of the 633${window.parentThumbs ? `<div class="parents drpar">${window.parentThumbs(d.name)}</div><small class="drnote">Green marks ${d.name} inside each parent. Click one for a bigger view.</small>` : ''}</dd>` +
+    `<dt>Status</dt><dd><span class="pill ${d.label === 'LEAN-PROVEN' ? 'lean' : 'chk'}">${d.label}</span> ${d.note}</dd>` +
+    `<dt>As contractions</dt><dd>${d.port}</dd>`;
+  document.querySelectorAll('#cfgs button').forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
+  document.querySelectorAll('#steps button').forEach((b, i) => b.setAttribute('aria-pressed', i === step));
+}
+function go(s) {
+  step = s; const target = s === 2 ? 1 : 0;
+  if (anim) cancelAnimationFrame(anim);
+  if (reduce || tpos === target) { tpos = target; draw(); return; }
+  const from = tpos, t0 = performance.now();
+  const tick = now => { const u = Math.min(1, (now - t0) / 450); tpos = from + (target - from) * (u * u * (3 - 2 * u)); draw(); if (u < 1) anim = requestAnimationFrame(tick); };
+  anim = requestAnimationFrame(tick);
+}
+DATA.forEach((d, i) => { const b = document.createElement('button'); b.textContent = d.name; b.onclick = () => { cur = i; tpos = step === 2 ? 1 : 0; draw(); }; document.getElementById('cfgs').appendChild(b); });
+document.querySelectorAll('#steps button').forEach(b => b.onclick = () => go(+b.dataset.s));
+step = 0; tpos = 0; draw();
+window.drRedraw = draw;
+
+// list bars
+const BARS = [
+  [633, 'RSST 1997, published', 'est', 'published', 'var(--ring)'],
+  [625, 'Contractions of up to 8 edges', 'lean', 'LEAN-PROVEN', 'var(--good)'],
+  [619, 'plus G1, G2', 'lean', 'LEAN-PROVEN', 'var(--good)'],
+  [616, 'plus G3, G4', 'lean', 'LEAN-PROVEN', 'var(--good)'],
+  [609, 'RSST set found with general reducibility', 'est', 'unpublished', 'var(--line)'],
+  [591, 'RSST set found with block-count as well', 'est', 'unpublished', 'var(--line)']];
+if(document.getElementById('bars'))document.getElementById('bars').innerHTML = BARS.map(b =>
+  `<div class="bar"><div class="n">${b[0]}</div><div class="t"><div class="f" style="width:${((b[0] - 560) / (633 - 560) * 100).toFixed(1)}%;background:color-mix(in srgb,${b[4]} 30%,transparent)"></div><div class="l"><span>${b[1]}</span><span class="pill ${b[2]}">${b[3]}</span></div></div></div>`).join('') +
+  `<div style="font-size:12px;color:var(--muted);padding-left:64px">Bar length shows the count on a scale from 560 to 633.</div>`;
+
+// seed diamond
+let sk = 1;
+function dia() {
+  const s = document.getElementById('dia'); if(!s) return; s.innerHTML = '';
+  const V = {v1: [150, 40], v3: [150, 210], v4: [55, 125], q4: [245, 125]};
+  const E = [['v1', 'v4'], ['v4', 'v3'], ['v3', 'q4'], ['q4', 'v1'], ['v1', 'v3']];
+  const base = sk ? 'v1-v3' : 'v3-q4';
+  for (const e of E) { const a = V[e[0]], b = V[e[1]], id = e.join('-'), isB = id === base, diag = id === 'v1-v3';
+    el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: isB ? (sk ? 'var(--good)' : 'var(--gone)') : diag ? 'var(--new)' : 'var(--ink)', 'stroke-width': isB ? 6 : diag ? 2.6 : 1.6, 'stroke-dasharray': diag && !isB ? '6 4' : ''}, s); }
+  for (const k in V) { const p = V[k], ring = k === 'q4';
+    el('circle', {cx: p[0], cy: p[1], r: 8, fill: ring ? 'var(--panel)' : 'var(--accent)', stroke: ring ? 'var(--ring)' : 'none', 'stroke-width': 2}, s);
+    const t = el('text', {x: p[0] + (k === 'v4' ? -16 : k === 'q4' ? 16 : 16), y: p[1] + (k === 'v1' ? -6 : k === 'v3' ? 16 : 4), 'font-size': 13, 'font-family': 'var(--mono)', fill: 'var(--muted)', 'text-anchor': k === 'v4' ? 'end' : 'start'}, s);
+    t.textContent = k; if (ring) { const u = el('text', {x: p[0] + 16, y: p[1] + 20, 'font-size': 11, 'font-family': 'var(--mono)', fill: 'var(--muted)'}, s); u.textContent = 'ring'; } }
+  document.getElementById('dcap').textContent = sk
+    ? 'The thick edge is where the program starts: the flipped edge v1–v3 itself (dashed in the other view). All 41,066 checks then find G1 and G2 where they look: 0 false.'
+    : 'The thick edge is where the program starts: a side of the two starting triangles, ending on the ring vertex q4. The dashed edge is the one that gets flipped. Result: 364 checks false.';
+  document.querySelectorAll('#seeds button').forEach((b, i) => b.setAttribute('aria-pressed', i === sk));
+}
+document.querySelectorAll('#seeds button').forEach(b => b.onclick = () => { sk = +b.dataset.k; dia(); });
+dia();
+})();
+</script></section>
+<section class="band">
+<div class="wrap">
+<h2>How each step was checked</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Step</th><th>What replaced what</th><th class="num">List</th><th>Status</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td data-l="Step">X</td><td data-l="What replaced what" class="wc"><div class="rep"><span>X</span><span>←</span><span>474, 480</span></div></td><td class="num" data-l="List">632</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Lean build</td></tr>
+<tr><td data-l="Step">Y, Z, W</td><td data-l="What replaced what" class="wc"><div class="rep"><span>Y</span><span>←</span><span>423, 432</span><span>Z</span><span>←</span><span>221, 231</span><span>W</span><span>←</span><span>166, 169, 217</span></div></td><td class="num" data-l="List">628</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Lean build</td></tr>
+<tr><td data-l="Step">Seven P pieces</td><td data-l="What replaced what" class="wc"><div class="rep"><span>P475</span><span>←</span><span>475</span><span>P500</span><span>←</span><span>500</span><span>P477</span><span>←</span><span>477</span><span>P243</span><span>←</span><span>243</span><span>P386</span><span>←</span><span>386</span><span>P164</span><span>←</span><span>164</span><span>P315</span><span>←</span><span>315</span><span>—</span><span>←</span><span>256, 319, 463*</span></div></td><td class="num" data-l="List">625</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Lean build</td></tr>
+<tr><td data-l="Step">G1, G2</td><td data-l="What replaced what" class="wc"><div class="rep"><span>G1</span><span>←</span><span>49, 52, 54, 56, 60, 85</span><span>G2</span><span>←</span><span>369, 370</span></div></td><td class="num" data-l="List">619</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Reducibility in Lean</td></tr>
+<tr><td data-l="Step">G3, G4</td><td data-l="What replaced what" class="wc"><div class="rep"><span>G3</span><span>←</span><span>146, 147, 154</span><span>G4</span><span>←</span><span>205, 208</span></div></td><td class="num" data-l="List">616</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Two-flip form in Lean; whole 616 theorem: 118,668 declarations, standard axioms only</td></tr>
+</tbody>
+</table>
+</div>
+<p class="foot" style="margin-top:8px">* No piece replaces 256, 319 and 463. With the new pieces in the list they are no longer needed for unavoidability.</p>
+<p class="foot" style="margin-top:14px">RSST estimated in 1997 that contractions of up to 8 edges would give about 618 configurations, and reported finding a set of 609 with general reducibility (591 with block-count reducibility as well); none of these lists was published. Starting only from their 633 and following our reading of their approach, we reach 625 and 616. They may also have searched for new configurations, which we did not, so this is not a test of their numbers.</p>
+</div>
+</section>
+<script>window.PAGEDATA={"pieces":[{"name":"X","stage":"632","covers":[474,480],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.121],"q4":[0.935,0.355],"q5":[0.663,0.748],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.748],"q9":[-0.935,0.355],"q10":[-0.993,-0.121],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[-0.02,-0.621],"1":[0.214,-0.326],"2":[-0.43,-0.23],"3":[-0.347,-0.661],"4":[0.551,0.017],"5":[-0.107,0.332],"6":[0.449,0.428],"7":[0.201,0.69]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","q10"],["2","q11"],["2","q9"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","6"],["4","q2"],["4","q3"],["4","q4"],["5","6"],["5","7"],["5","q7"],["5","q8"],["5","q9"],["6","7"],["6","q4"],["6","q5"],["7","q5"],["7","q6"],["7","q7"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,5,6,8,5,5]},"red":{"contract":[["0","q1"],["1","q2"],["1","5"],["2","q11"],["6","q4"],["7","q7"]]},"chainOld":3,"chainA":2},{"name":"Y","stage":"628","covers":[423,432],"ring":12,"k":7,"method":"contract","g":{"pos":{"q0":[0.0,-1.0],"q1":[0.5,-0.866],"q2":[0.866,-0.5],"q3":[1.0,0.0],"q4":[0.866,0.5],"q5":[0.5,0.866],"q6":[0.0,1.0],"q7":[-0.5,0.866],"q8":[-0.866,0.5],"q9":[-1.0,0.0],"q10":[-0.866,-0.5],"q11":[-0.5,-0.866],"0":[0.042,-0.533],"1":[0.396,-0.171],"2":[-0.352,-0.04],"3":[-0.335,-0.588],"4":[0.579,0.323],"5":[0.135,0.422],"6":[-0.317,0.549]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","6"],["2","q10"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["6","q6"],["6","q7"],["6","q8"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,8,5,5,6,5]},"red":{"contract":[["0","q1"],["0","3"],["1","2"],["2","q9"],["3","q10"]]},"chainOld":5,"chainA":3},{"name":"Z","stage":"628","covers":[221,231],"ring":14,"k":8,"method":"contract","g":{"pos":{"q0":[0.0,-1.0],"q1":[0.434,-0.901],"q2":[0.782,-0.624],"q3":[0.975,-0.223],"q4":[0.975,0.223],"q5":[0.782,0.624],"q6":[0.434,0.901],"q7":[0.0,1.0],"q8":[-0.434,0.901],"q9":[-0.782,0.624],"q10":[-0.975,0.223],"q11":[-0.975,-0.223],"q12":[-0.782,-0.624],"q13":[-0.434,-0.901],"0":[0.239,-0.682],"1":[0.195,-0.27],"2":[-0.215,-0.616],"3":[0.397,0.265],"4":[-0.302,0.206],"5":[-0.509,-0.217],"6":[0.295,0.681],"7":[-0.137,0.613]},"edges":[["0","1"],["0","2"],["0","q0"],["0","q1"],["0","q2"],["1","2"],["1","3"],["1","4"],["1","5"],["1","q2"],["1","q3"],["2","5"],["2","q0"],["2","q12"],["2","q13"],["3","4"],["3","6"],["3","7"],["3","q3"],["3","q4"],["3","q5"],["4","5"],["4","7"],["4","q10"],["4","q9"],["5","q10"],["5","q11"],["5","q12"],["6","7"],["6","q5"],["6","q6"],["6","q7"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,7,6,6,5,6]},"red":{"contract":[["1","q3"],["1","5"],["3","4"],["4","q9"],["5","q10"],["5","q12"]]},"chainOld":5,"chainA":3},{"name":"W","stage":"628","covers":[166,169,217],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.121],"q4":[0.935,0.355],"q5":[0.663,0.748],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.748],"q9":[-0.935,0.355],"q10":[-0.993,-0.121],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[-0.088,-0.53],"1":[0.0,0.017],"2":[-0.527,-0.155],"3":[-0.381,-0.628],"4":[0.548,-0.137],"5":[0.317,0.473],"6":[-0.473,0.387],"7":[0.691,0.264]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q7"],["2","3"],["2","6"],["2","q10"],["2","q11"],["2","q9"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","7"],["4","q1"],["4","q2"],["4","q3"],["5","7"],["5","q5"],["5","q6"],["5","q7"],["6","q7"],["6","q8"],["6","q9"],["7","q3"],["7","q4"],["7","q5"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5]},"red":{"contract":[["0","q1"],["0","2"],["4","q1"],["4","q3"],["5","q5"],["5","q7"]]},"chainOld":6,"chainA":4},{"name":"P475","stage":"625","covers":[475],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[0.011,-1.0],"q1":[0.475,-0.88],"q2":[0.829,-0.559],"q3":[0.994,-0.11],"q4":[0.931,0.365],"q5":[0.655,0.755],"q6":[0.229,0.974],"q7":[-0.249,0.968],"q8":[-0.671,0.741],"q9":[-0.939,0.345],"q10":[-0.992,-0.132],"q11":[-0.817,-0.577],"q12":[-0.455,-0.89],"0":[-0.001,-0.399],"1":[0.389,-0.482],"2":[0.327,0.089],"3":[-0.398,-0.023],"4":[-0.332,-0.578],"5":[0.695,-0.14],"6":[0.019,0.546],"7":[-0.448,0.515]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q4"],["2","q5"],["3","4"],["3","6"],["3","7"],["3","q10"],["3","q11"],["3","q9"],["4","q0"],["4","q11"],["4","q12"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q5"],["6","q6"],["6","q7"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,8,5,5,6,5]},"red":{"contract":[["0","2"],["0","4"],["3","6"],["4","q11"],["6","q5"]]},"chainOld":5,"chainA":3},{"name":"P500","stage":"625","covers":[500],"ring":14,"k":8,"method":"contract","g":{"pos":{"q0":[0.001,-1.0],"q1":[-0.433,-0.901],"q2":[-0.781,-0.625],"q3":[-0.975,-0.224],"q4":[-0.975,0.222],"q5":[-0.783,0.623],"q6":[-0.435,0.901],"q7":[-0.001,1.0],"q8":[0.433,0.901],"q9":[0.781,0.625],"q10":[0.975,0.224],"q11":[0.975,-0.222],"q12":[0.783,-0.623],"q13":[0.435,-0.901],"0":[-0.002,-0.521],"1":[-0.337,-0.137],"2":[0.378,-0.017],"3":[0.382,-0.55],"4":[-0.683,0.198],"5":[-0.347,0.511],"6":[0.152,0.481],"7":[0.698,-0.237]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","6"],["2","7"],["2","q10"],["2","q9"],["3","7"],["3","q0"],["3","q12"],["3","q13"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["5","q7"],["6","q7"],["6","q8"],["6","q9"],["7","q10"],["7","q11"],["7","q12"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,8,7,6,5,6,6,5]},"red":{"contract":[["0","q1"],["0","2"],["1","6"],["6","q7"],["6","q9"]]},"chainOld":4,"chainA":2},{"name":"P477","stage":"625","covers":[477],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[-0.475,-0.88],"q1":[-0.012,-1.0],"q2":[0.454,-0.891],"q3":[0.816,-0.578],"q4":[0.991,-0.132],"q5":[0.939,0.343],"q6":[0.672,0.741],"q7":[0.251,0.968],"q8":[-0.228,0.973],"q9":[-0.654,0.757],"q10":[-0.931,0.366],"q11":[-0.994,-0.109],"q12":[-0.83,-0.558],"0":[-0.219,-0.536],"1":[0.258,-0.415],"2":[-0.302,0.024],"3":[-0.565,-0.412],"4":[0.677,-0.118],"5":[0.384,0.191],"6":[0.062,0.573],"7":[-0.41,0.539]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","6"],["2","7"],["2","q10"],["2","q11"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["6","7"],["6","q6"],["6","q7"],["6","q8"],["7","q10"],["7","q8"],["7","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,8,5,5,6,6,5]},"red":{"contract":[["0","q1"],["0","3"],["1","q2"],["2","q10"],["3","q11"],["4","q3"],["4","5"],["5","q6"]]},"chainOld":8,"chainA":3},{"name":"P243","stage":"625","covers":[243],"ring":12,"k":7,"method":"contract","g":{"pos":{"q0":[0.014,-1.0],"q1":[0.512,-0.859],"q2":[0.873,-0.487],"q3":[1.0,0.014],"q4":[0.859,0.512],"q5":[0.487,0.873],"q6":[-0.014,1.0],"q7":[-0.512,0.859],"q8":[-0.873,0.487],"q9":[-1.0,-0.014],"q10":[-0.859,-0.512],"q11":[-0.487,-0.873],"0":[0.052,-0.566],"1":[0.38,-0.186],"2":[-0.327,-0.164],"3":[-0.322,-0.623],"4":[0.546,0.33],"5":[0.003,0.433],"6":[-0.542,0.32]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","6"],["2","q10"],["2","q9"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["5","q7"],["6","q7"],["6","q8"],["6","q9"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,5,7,5]},"red":{"contract":[["0","q1"],["0","3"],["1","q2"],["2","q9"],["2","5"],["4","q3"],["4","q5"],["5","q7"]]},"chainOld":8,"chainA":3},{"name":"P386","stage":"625","covers":[386],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[-0.005,-1.0],"q1":[-0.469,-0.883],"q2":[-0.826,-0.564],"q3":[-0.994,-0.116],"q4":[-0.933,0.359],"q5":[-0.659,0.751],"q6":[-0.234,0.972],"q7":[0.244,0.97],"q8":[0.667,0.745],"q9":[0.937,0.351],"q10":[0.992,-0.126],"q11":[0.82,-0.572],"q12":[0.461,-0.887],"0":[-0.165,-0.587],"1":[-0.521,-0.353],"2":[-0.043,-0.077],"3":[0.214,-0.625],"4":[-0.63,0.113],"5":[0.057,0.546],"6":[0.543,0.111],"7":[0.489,0.545]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","6"],["2","q11"],["2","q5"],["3","q0"],["3","q11"],["3","q12"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","7"],["5","q5"],["5","q6"],["5","q7"],["6","7"],["6","q10"],["6","q11"],["6","q9"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,8,5,5,6,6,5]},"red":{"contract":[["0","q1"],["0","2"],["1","q2"],["1","4"],["5","q5"],["5","q7"],["6","q11"],["6","q9"]]},"chainOld":8,"chainA":4},{"name":"P164","stage":"625","covers":[164],"ring":13,"k":8,"method":"contract","g":{"pos":{"q0":[0.938,0.346],"q1":[0.991,-0.13],"q2":[0.818,-0.575],"q3":[0.457,-0.89],"q4":[-0.009,-1.0],"q5":[-0.472,-0.881],"q6":[-0.828,-0.56],"q7":[-0.994,-0.112],"q8":[-0.931,0.363],"q9":[-0.657,0.754],"q10":[-0.23,0.973],"q11":[0.248,0.969],"q12":[0.669,0.743],"0":[0.609,0.208],"1":[0.477,-0.174],"2":[0.119,0.452],"3":[0.517,0.544],"4":[-0.133,-0.11],"5":[-0.139,-0.65],"6":[-0.536,-0.367],"7":[-0.65,0.106]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","q10"],["2","q11"],["2","q9"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","6"],["4","7"],["4","q3"],["4","q9"],["5","6"],["5","q3"],["5","q4"],["5","q5"],["6","7"],["6","q5"],["6","q6"],["6","q7"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,5,7,5,6,5]},"red":{"contract":[["0","q1"],["0","2"],["4","q3"],["4","q9"],["6","q5"],["6","q7"]]},"chainOld":6,"chainA":4},{"name":"G1","stage":"619","covers":[49,52,54,56,60,85],"ring":11,"k":6,"method":"flip","g":{"pos":{"0":[0.293,-0.488],"1":[0.353,0.035],"2":[-0.223,-0.438],"3":[0.045,0.522],"4":[-0.367,0.054],"5":[-0.47,0.467],"q0":[-0.163,-0.987],"q1":[0.52,-0.854],"q2":[0.98,-0.199],"q3":[0.99,0.142],"q4":[0.756,0.655],"q5":[0.282,0.96],"q6":[-0.282,0.96],"q7":[-0.756,0.655],"q8":[-0.99,0.142],"q9":[-0.916,-0.402],"q10":[-0.541,-0.841]},"edges":[["0","1"],["0","2"],["0","q0"],["0","q1"],["0","q2"],["1","2"],["1","3"],["1","4"],["1","q2"],["1","q3"],["1","q4"],["2","4"],["2","q0"],["2","q9"],["2","q10"],["3","4"],["3","5"],["3","q4"],["3","q5"],["3","q6"],["4","5"],["4","q8"],["4","q9"],["5","q6"],["5","q7"],["5","q8"],["q0","q1"],["q0","q10"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"]],"deg":[5,7,6,6,6,5]},"red":{"W":["1","2"],"chords":[["q2","q0"],["q2","q9"],["q9","q0"],["q3","q9"],["q4","q9"],["q4","4"]],"star":null,"pos2":{"q0":[-0.163,-0.987],"q1":[0.52,-0.854],"q2":[0.98,-0.199],"q3":[0.99,0.142],"q4":[0.756,0.655],"q5":[0.282,0.96],"q6":[-0.282,0.96],"q7":[-0.756,0.655],"q8":[-0.99,0.142],"q9":[-0.916,-0.402],"q10":[-0.541,-0.841],"0":[0.508,-0.666],"3":[-0.009,0.692],"4":[-0.326,0.329],"5":[-0.472,0.555]},"edges2":[["0","q0"],["0","q1"],["0","q2"],["3","4"],["3","5"],["3","q4"],["3","q5"],["3","q6"],["4","5"],["4","q8"],["4","q9"],["5","q6"],["5","q7"],["5","q8"],["q0","q1"],["q0","q10"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q2","q0"],["q2","q9"],["q9","q0"],["q3","q9"],["q4","q9"],["q4","4"]]},"chainOld":null,"chainA":null},{"name":"G2","stage":"619","covers":[369,370],"ring":12,"k":7,"method":"flip","g":{"pos":{"0":[0.044,-0.487],"1":[0.327,-0.228],"2":[-0.238,0.226],"3":[-0.373,-0.422],"4":[0.622,-0.002],"5":[0.274,0.389],"6":[-0.643,-0.009],"q0":[0.079,-0.997],"q1":[0.448,-0.894],"q2":[0.763,-0.646],"q3":[0.999,-0.052],"q4":[0.859,0.512],"q5":[0.392,0.92],"q6":[-0.152,0.988],"q7":[-0.513,0.859],"q8":[-0.79,0.614],"q9":[-0.983,0.181],"q10":[-0.851,-0.525],"q11":[-0.588,-0.809]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q6"],["2","q7"],["2","q8"],["3","6"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q2"],["4","q3"],["4","q4"],["5","q4"],["5","q5"],["5","q6"],["6","q8"],["6","q9"],["6","q10"],["q0","q1"],["q0","q11"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"]],"deg":[5,6,8,6,5,6,5]},"red":{"W":["0","2"],"chords":[["1","q6"],["q6","q1"],["q7","q1"],["q8","q1"],["6","q1"],["3","q1"]],"star":null,"pos2":{"q0":[0.079,-0.997],"q1":[0.448,-0.894],"q2":[0.763,-0.646],"q3":[0.999,-0.052],"q4":[0.859,0.512],"q5":[0.392,0.92],"q6":[-0.152,0.988],"q7":[-0.513,0.859],"q8":[-0.79,0.614],"q9":[-0.983,0.181],"q10":[-0.851,-0.525],"q11":[-0.588,-0.809],"1":[0.469,-0.199],"3":[-0.279,-0.604],"4":[0.705,0.176],"5":[0.464,0.511],"6":[-0.553,-0.07]},"edges2":[["1","4"],["1","5"],["1","q1"],["1","q2"],["3","6"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q2"],["4","q3"],["4","q4"],["5","q4"],["5","q5"],["5","q6"],["6","q8"],["6","q9"],["6","q10"],["q0","q1"],["q0","q11"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"],["1","q6"],["q6","q1"],["q7","q1"],["q8","q1"],["6","q1"],["3","q1"]]},"chainOld":null,"chainA":null},{"name":"G3","stage":"616","covers":[146,147,154],"ring":12,"k":7,"method":"flip","g":{"pos":{"0":[0.098,-0.532],"1":[0.41,-0.218],"2":[-0.38,-0.098],"3":[-0.304,-0.59],"4":[0.409,0.318],"5":[-0.155,0.341],"6":[0.035,0.667],"q0":[0.117,-0.993],"q1":[0.641,-0.767],"q2":[0.864,-0.504],"q3":[0.982,-0.188],"q4":[0.847,0.532],"q5":[0.51,0.86],"q6":[-0.009,1.0],"q7":[-0.581,0.814],"q8":[-0.827,0.562],"q9":[-0.981,0.195],"q10":[-0.898,-0.441],"q11":[-0.46,-0.888]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","q8"],["2","q9"],["2","q10"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","6"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q7"],["5","q8"],["6","q5"],["6","q6"],["6","q7"],["q0","q1"],["q0","q11"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"]],"deg":[5,7,7,5,6,6,5]},"red":{"W":["1","2"],"chords":[["0","q8"],["q1","q8"],["q2","q8"],["q3","q8"],["q3","5"]],"star":["0","q8","q9","q10","3"],"pos2":{"q0":[0.117,-0.993],"q1":[0.641,-0.767],"q2":[0.864,-0.504],"q3":[0.982,-0.188],"q4":[0.847,0.532],"q5":[0.51,0.86],"q6":[-0.009,1.0],"q7":[-0.581,0.814],"q8":[-0.827,0.562],"q9":[-0.981,0.195],"q10":[-0.898,-0.441],"q11":[-0.46,-0.888],"0":[-0.321,-0.208],"3":[-0.524,-0.518],"4":[0.51,0.518],"5":[0.032,0.433],"6":[0.191,0.729],"z":[-0.691,-0.067]},"edges2":[["0","3"],["0","q0"],["0","q1"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","6"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q7"],["5","q8"],["6","q5"],["6","q6"],["6","q7"],["q0","q1"],["q0","q11"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"],["0","q8"],["q1","q8"],["q2","q8"],["q3","q8"],["q3","5"],["0","z"],["q8","z"],["q9","z"],["q10","z"],["3","z"]]},"chainOld":null,"chainA":null},{"name":"G4","stage":"616","covers":[205,208],"ring":13,"k":8,"method":"flip","g":{"pos":{"0":[0.335,-0.61],"1":[0.254,-0.2],"2":[-0.129,-0.469],"3":[0.47,0.279],"4":[-0.084,0.401],"5":[-0.422,-0.041],"6":[-0.567,-0.369],"7":[0.155,0.657],"q0":[0.128,-0.992],"q1":[0.598,-0.801],"q2":[0.825,-0.566],"q3":[0.963,-0.271],"q4":[0.973,0.229],"q5":[0.621,0.784],"q6":[0.166,0.986],"q7":[-0.311,0.95],"q8":[-0.65,0.76],"q9":[-0.925,0.381],"q10":[-0.991,-0.134],"q11":[-0.771,-0.637],"q12":[-0.482,-0.876]},"edges":[["0","1"],["0","2"],["0","q0"],["0","q1"],["0","q2"],["1","2"],["1","3"],["1","4"],["1","5"],["1","q2"],["1","q3"],["2","5"],["2","6"],["2","q0"],["2","q12"],["3","4"],["3","7"],["3","q3"],["3","q4"],["3","q5"],["4","5"],["4","7"],["4","q7"],["4","q8"],["5","6"],["5","q8"],["5","q9"],["5","q10"],["6","q10"],["6","q11"],["6","q12"],["7","q5"],["7","q6"],["7","q7"],["q0","q1"],["q0","q12"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"],["q11","q12"]],"deg":[5,7,6,6,6,7,5,5]},"red":{"W":["1","4"],"chords":[["q8","q3"],["q8","q2"],["q8","0"],["q8","2"]],"star":["q3","3","7","q7","q8"],"pos2":{"q0":[0.128,-0.992],"q1":[0.598,-0.801],"q2":[0.825,-0.566],"q3":[0.963,-0.271],"q4":[0.973,0.229],"q5":[0.621,0.784],"q6":[0.166,0.986],"q7":[-0.311,0.95],"q8":[-0.65,0.76],"q9":[-0.925,0.381],"q10":[-0.991,-0.134],"q11":[-0.771,-0.637],"q12":[-0.482,-0.876],"0":[0.103,-0.302],"2":[-0.36,-0.195],"3":[0.659,0.345],"5":[-0.698,0.094],"6":[-0.655,-0.328],"7":[0.308,0.696],"z":[0.331,0.373]},"edges2":[["0","2"],["0","q0"],["0","q1"],["0","q2"],["2","5"],["2","6"],["2","q0"],["2","q12"],["3","7"],["3","q3"],["3","q4"],["3","q5"],["5","6"],["5","q8"],["5","q9"],["5","q10"],["6","q10"],["6","q11"],["6","q12"],["7","q5"],["7","q6"],["7","q7"],["q0","q1"],["q0","q12"],["q1","q2"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"],["q9","q10"],["q10","q11"],["q11","q12"],["q8","q3"],["q8","q2"],["q8","0"],["q8","2"],["q3","z"],["3","z"],["7","z"],["q7","z"],["q8","z"]]},"chainOld":null,"chainA":null},{"name":"P315","stage":"625","covers":[315],"ring":14,"k":10,"method":"contract","g":{"pos":{"q0":[0.465,-0.886],"q1":[0.034,-0.999],"q2":[-0.403,-0.916],"q3":[-0.76,-0.65],"q4":[-0.967,-0.256],"q5":[-0.982,0.189],"q6":[-0.803,0.596],"q7":[-0.465,0.886],"q8":[-0.034,0.999],"q9":[0.403,0.916],"q10":[0.76,0.65],"q11":[0.967,0.256],"q12":[0.982,-0.189],"q13":[0.803,-0.596],"0":[0.496,-0.328],"1":[0.109,-0.285],"2":[0.487,0.076],"3":[0.725,-0.122],"4":[0.694,-0.424],"5":[-0.362,-0.481],"6":[-0.446,0.166],"7":[0.084,0.461],"8":[0.54,0.472],"9":[-0.704,-0.207]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","7"],["1","q0"],["1","q1"],["2","3"],["2","7"],["2","8"],["2","q11"],["3","4"],["3","q11"],["3","q12"],["4","q0"],["4","q12"],["4","q13"],["5","6"],["5","9"],["5","q1"],["5","q2"],["5","q3"],["6","7"],["6","9"],["6","q5"],["6","q6"],["6","q7"],["7","8"],["7","q7"],["7","q8"],["7","q9"],["8","q10"],["8","q11"],["8","q9"],["9","q3"],["9","q4"],["9","q5"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,5,6,7,7,5,5]},"red":{"contract":[["1","q0"],["1","7"],["5","q1"],["5","6"],["7","q7"]]},"chainOld":5,"chainA":3}],"removed":[{"num":49,"piece":"G1","stage":"619","ring":11,"k":7,"g":{"pos":{"q0":[-0.011,-1.0],"q1":[0.532,-0.847],"q2":[0.905,-0.425],"q3":[0.991,0.131],"q4":[0.763,0.647],"q5":[0.292,0.957],"q6":[-0.272,0.963],"q7":[-0.749,0.663],"q8":[-0.988,0.153],"q9":[-0.914,-0.405],"q10":[-0.55,-0.835],"0":[0.339,-0.543],"1":[0.384,-0.005],"2":[-0.114,-0.434],"3":[0.075,0.517],"4":[-0.275,0.069],"5":[-0.568,-0.291],"6":[-0.442,0.473]},"edges":[["0","1"],["0","2"],["0","q0"],["0","q1"],["0","q2"],["1","2"],["1","3"],["1","4"],["1","q2"],["1","q3"],["1","q4"],["2","4"],["2","5"],["2","q0"],["2","q10"],["3","4"],["3","6"],["3","q4"],["3","q5"],["3","q6"],["4","5"],["4","6"],["4","q8"],["5","q10"],["5","q8"],["5","q9"],["6","q6"],["6","q7"],["6","q8"],["q0","q1"],["q0","q10"],["q1","q2"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,6,6,5,5]},"hl":["0","1","2","3","4","6"],"flip":false},{"num":52,"piece":"G1","stage":"619","ring":11,"k":7,"g":{"pos":{"q0":[-0.777,0.629],"q1":[-0.313,0.95],"q2":[0.25,0.968],"q3":[0.733,0.68],"q4":[0.985,0.176],"q5":[0.924,-0.385],"q6":[0.569,-0.823],"q7":[0.034,-1.0],"q8":[-0.512,-0.859],"q9":[-0.895,-0.446],"q10":[-0.994,0.108],"0":[-0.396,0.458],"1":[0.061,0.516],"2":[-0.28,0.037],"3":[-0.669,0.158],"4":[0.374,0.004],"5":[-0.155,-0.466],"6":[0.349,-0.534]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","q9"],["3","q0"],["3","q10"],["3","q9"],["4","5"],["4","6"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q7"],["5","q8"],["5","q9"],["6","q5"],["6","q6"],["6","q7"],["q0","q1"],["q0","q10"],["q1","q2"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,6,5,7,6,5]},"hl":["0","1","2","4","5","6"],"flip":true},{"num":54,"piece":"G1","stage":"619","ring":11,"k":7,"g":{"pos":{"q0":[0.558,-0.83],"q1":[0.02,-1.0],"q2":[-0.524,-0.852],"q3":[-0.901,-0.435],"q4":[-0.993,0.122],"q5":[-0.77,0.639],"q6":[-0.302,0.954],"q7":[0.262,0.965],"q8":[0.742,0.67],"q9":[0.987,0.163],"q10":[0.918,-0.396],"0":[0.252,-0.518],"1":[-0.207,-0.46],"2":[0.288,0.013],"3":[0.6,-0.314],"4":[-0.379,0.035],"5":[0.021,0.515],"6":[-0.484,0.453]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q9"],["4","5"],["4","6"],["4","q3"],["4","q4"],["5","6"],["5","q6"],["5","q7"],["5","q8"],["6","q4"],["6","q5"],["6","q6"],["q0","q1"],["q0","q10"],["q1","q2"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,5,6,6,5]},"hl":["0","1","2","4","5","6"],"flip":true},{"num":56,"piece":"G1","stage":"619","ring":11,"k":7,"g":{"pos":{"q0":[-0.75,0.662],"q1":[-0.989,0.151],"q2":[-0.913,-0.408],"q3":[-0.549,-0.836],"q4":[-0.009,-1.0],"q5":[0.533,-0.847],"q6":[0.906,-0.424],"q7":[0.991,0.133],"q8":[0.762,0.648],"q9":[0.291,0.957],"q10":[-0.273,0.962],"0":[-0.45,0.391],"1":[-0.354,0.013],"2":[0.064,0.444],"3":[-0.224,0.683],"4":[-0.191,-0.469],"5":[0.357,-0.029],"6":[0.319,-0.554]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q9"],["4","5"],["4","6"],["4","q2"],["4","q3"],["4","q4"],["5","6"],["5","q6"],["5","q7"],["5","q8"],["6","q4"],["6","q5"],["6","q6"],["q0","q1"],["q0","q10"],["q1","q2"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,6,5,6,7,5]},"hl":["0","1","2","4","5","6"],"flip":false},{"num":60,"piece":"G1","stage":"619","ring":11,"k":7,"g":{"pos":{"q0":[0.526,-0.851],"q1":[0.902,-0.431],"q2":[0.992,0.125],"q3":[0.768,0.641],"q4":[0.299,0.955],"q5":[-0.265,0.965],"q6":[-0.745,0.668],"q7":[-0.987,0.16],"q8":[-0.917,-0.4],"q9":[-0.556,-0.831],"q10":[-0.018,-1.0],"0":[0.323,-0.475],"1":[0.357,0.007],"2":[-0.188,-0.391],"3":[0.018,-0.71],"4":[0.057,0.517],"5":[-0.356,0.061],"6":[-0.459,0.475]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q9"],["4","5"],["4","6"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q7"],["5","q8"],["6","q5"],["6","q6"],["6","q7"],["q0","q1"],["q0","q10"],["q1","q2"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,6,6,5]},"hl":["0","1","2","4","5","6"],"flip":false},{"num":85,"piece":"G1","stage":"619","ring":12,"k":8,"g":{"pos":{"q0":[0.966,-0.26],"q1":[0.966,0.258],"q2":[0.708,0.706],"q3":[0.26,0.966],"q4":[-0.258,0.966],"q5":[-0.706,0.708],"q6":[-0.966,0.26],"q7":[-0.966,-0.258],"q8":[-0.708,-0.706],"q9":[-0.26,-0.966],"q10":[0.258,-0.966],"q11":[0.706,-0.708],"0":[0.291,-0.326],"1":[0.336,0.12],"2":[-0.244,-0.274],"3":[-0.038,-0.636],"4":[0.436,-0.579],"5":[0.036,0.575],"6":[-0.377,0.159],"7":[-0.454,0.533]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","q7"],["2","q8"],["3","4"],["3","q10"],["3","q8"],["3","q9"],["4","q0"],["4","q10"],["4","q11"],["5","6"],["5","7"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q6"],["6","q7"],["7","q4"],["7","q5"],["7","q6"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,6,5,6,6,5]},"hl":["0","1","2","5","6","7"],"flip":false},{"num":146,"piece":"G3","stage":"616","ring":12,"k":8,"g":{"pos":{"q0":[0.061,-0.998],"q1":[0.552,-0.834],"q2":[0.895,-0.446],"q3":[0.998,0.061],"q4":[0.834,0.552],"q5":[0.446,0.895],"q6":[-0.061,0.998],"q7":[-0.552,0.834],"q8":[-0.895,0.446],"q9":[-0.998,-0.061],"q10":[-0.834,-0.552],"q11":[-0.446,-0.895],"0":[0.05,-0.568],"1":[0.343,-0.186],"2":[-0.397,-0.182],"3":[-0.313,-0.639],"4":[0.429,0.375],"5":[-0.126,0.289],"6":[0.075,0.64],"7":[-0.312,0.641]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","q10"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","6"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","7"],["5","q8"],["6","7"],["6","q5"],["6","q6"],["7","q6"],["7","q7"],["7","q8"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5]},"hl":["0","1","2","3","4","5","6"],"flip":false},{"num":147,"piece":"G3","stage":"616","ring":12,"k":8,"g":{"pos":{"q0":[0.009,-1.0],"q1":[0.508,-0.861],"q2":[0.871,-0.492],"q3":[1.0,0.009],"q4":[0.861,0.508],"q5":[0.492,0.871],"q6":[-0.009,1.0],"q7":[-0.508,0.861],"q8":[-0.871,0.492],"q9":[-1.0,-0.009],"q10":[-0.861,-0.508],"q11":[-0.492,-0.871],"0":[0.042,-0.556],"1":[0.334,-0.187],"2":[-0.361,-0.133],"3":[-0.281,-0.597],"4":[0.431,0.374],"5":[-0.154,0.35],"6":[-0.599,-0.424],"7":[0.051,0.691]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","6"],["2","q8"],["2","q9"],["3","6"],["3","q0"],["3","q11"],["4","5"],["4","7"],["4","q3"],["4","q4"],["4","q5"],["5","7"],["5","q7"],["5","q8"],["6","q10"],["6","q11"],["6","q9"],["7","q5"],["7","q6"],["7","q7"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5]},"hl":["0","1","2","3","4","5","7"],"flip":false},{"num":154,"piece":"G3","stage":"616","ring":12,"k":8,"g":{"pos":{"q0":[0.02,-1.0],"q1":[0.517,-0.856],"q2":[0.876,-0.483],"q3":[1.0,0.02],"q4":[0.856,0.517],"q5":[0.483,0.876],"q6":[-0.02,1.0],"q7":[-0.517,0.856],"q8":[-0.876,0.483],"q9":[-1.0,-0.02],"q10":[-0.856,-0.517],"q11":[-0.483,-0.876],"0":[0.017,-0.568],"1":[0.314,-0.199],"2":[-0.418,-0.16],"3":[-0.344,-0.624],"4":[0.388,0.328],"5":[-0.184,0.323],"6":[0.342,0.671],"7":[0.001,0.636]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","q10"],["2","q8"],["2","q9"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","6"],["4","7"],["4","q3"],["4","q4"],["5","7"],["5","q7"],["5","q8"],["6","7"],["6","q4"],["6","q5"],["6","q6"],["7","q6"],["7","q7"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5]},"hl":["0","1","2","3","4","5","7"],"flip":false},{"num":164,"piece":"P164","stage":"625","ring":13,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.12],"q4":[0.935,0.355],"q5":[0.663,0.749],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.749],"q9":[-0.935,0.355],"q10":[-0.993,-0.12],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[-0.111,-0.595],"1":[-0.125,-0.093],"2":[-0.513,-0.323],"3":[-0.382,-0.674],"4":[0.48,-0.166],"5":[0.116,0.456],"6":[-0.646,0.113],"7":[0.607,0.215],"8":[0.512,0.549]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q8"],["2","3"],["2","6"],["2","q10"],["2","q11"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","7"],["4","q1"],["4","q2"],["4","q3"],["5","7"],["5","8"],["5","q6"],["5","q7"],["5","q8"],["6","q10"],["6","q8"],["6","q9"],["7","8"],["7","q3"],["7","q4"],["8","q4"],["8","q5"],["8","q6"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,6,7,5,5,5]},"hl":["0","1","2","4","5","6","7","8"],"flip":false},{"num":166,"piece":"W","stage":"628","ring":13,"k":9,"g":{"pos":{"q0":[-0.006,-1.0],"q1":[0.46,-0.888],"q2":[0.82,-0.573],"q3":[0.992,-0.126],"q4":[0.937,0.35],"q5":[0.667,0.745],"q6":[0.244,0.97],"q7":[-0.234,0.972],"q8":[-0.659,0.753],"q9":[-0.933,0.36],"q10":[-0.994,-0.114],"q11":[-0.826,-0.563],"q12":[-0.47,-0.882],"0":[-0.07,-0.519],"1":[0.012,0.024],"2":[-0.485,-0.13],"3":[-0.33,-0.598],"4":[0.55,-0.138],"5":[0.323,0.472],"6":[-0.46,0.396],"7":[-0.621,-0.457],"8":[0.693,0.26]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q7"],["2","3"],["2","6"],["2","7"],["2","q10"],["2","q9"],["3","7"],["3","q0"],["3","q12"],["4","5"],["4","8"],["4","q1"],["4","q2"],["4","q3"],["5","8"],["5","q5"],["5","q6"],["5","q7"],["6","q7"],["6","q8"],["6","q9"],["7","q10"],["7","q11"],["7","q12"],["8","q3"],["8","q4"],["8","q5"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5,5]},"hl":["0","1","2","3","4","5","6","8"],"flip":false},{"num":169,"piece":"W","stage":"628","ring":13,"k":9,"g":{"pos":{"q0":[-0.657,0.754],"q1":[-0.231,0.973],"q2":[0.247,0.969],"q3":[0.67,0.743],"q4":[0.938,0.347],"q5":[0.992,-0.129],"q6":[0.818,-0.575],"q7":[0.458,-0.889],"q8":[-0.008,-1.0],"q9":[-0.472,-0.882],"q10":[-0.827,-0.562],"q11":[-0.994,-0.112],"q12":[-0.932,0.362],"0":[-0.408,0.359],"1":[0.02,0.008],"2":[-0.479,-0.177],"3":[-0.694,0.238],"4":[0.325,0.467],"5":[0.551,-0.143],"6":[-0.077,-0.538],"7":[-0.373,-0.631],"8":[0.695,0.257]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q7"],["2","3"],["2","6"],["2","7"],["2","q10"],["2","q11"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","8"],["4","q1"],["4","q2"],["4","q3"],["5","8"],["5","q5"],["5","q6"],["5","q7"],["6","7"],["6","q7"],["6","q8"],["7","q10"],["7","q8"],["7","q9"],["8","q3"],["8","q4"],["8","q5"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,5,5]},"hl":["0","1","2","4","5","6","7","8"],"flip":true},{"num":205,"piece":"G4","stage":"616","ring":13,"k":9,"g":{"pos":{"q0":[0.18,0.984],"q1":[0.616,0.787],"q2":[0.912,0.411],"q3":[0.998,-0.06],"q4":[0.856,-0.517],"q5":[0.518,-0.856],"q6":[0.061,-0.998],"q7":[-0.41,-0.912],"q8":[-0.787,-0.618],"q9":[-0.984,-0.181],"q10":[-0.955,0.297],"q11":[-0.708,0.707],"q12":[-0.298,0.954],"0":[0.226,0.646],"1":[0.501,0.338],"2":[-0.042,0.385],"3":[-0.128,0.735],"4":[0.297,-0.136],"5":[-0.436,0.017],"6":[0.323,-0.604],"7":[-0.119,-0.512],"8":[-0.547,-0.441]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","q11"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","6"],["4","7"],["4","q3"],["4","q4"],["5","7"],["5","8"],["5","q10"],["5","q11"],["5","q9"],["6","7"],["6","q4"],["6","q5"],["6","q6"],["7","8"],["7","q6"],["7","q7"],["8","q7"],["8","q8"],["8","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,6,5,7,7,5,6,5]},"hl":["0","1","2","4","5","6","7","8"],"flip":true},{"num":208,"piece":"G4","stage":"616","ring":13,"k":9,"g":{"pos":{"q0":[0.492,-0.871],"q1":[0.84,-0.542],"q2":[0.996,-0.09],"q3":[0.924,0.384],"q4":[0.64,0.769],"q5":[0.209,0.978],"q6":[-0.269,0.963],"q7":[-0.686,0.728],"q8":[-0.946,0.326],"q9":[-0.989,-0.151],"q10":[-0.806,-0.593],"q11":[-0.437,-0.899],"q12":[0.03,-0.999],"0":[0.308,-0.543],"1":[0.285,-0.109],"2":[-0.133,-0.442],"3":[0.052,-0.751],"4":[0.496,0.35],"5":[-0.069,0.448],"6":[-0.443,0.056],"7":[-0.561,-0.405],"8":[0.201,0.702]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","7"],["2","q11"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","8"],["4","q2"],["4","q3"],["4","q4"],["5","6"],["5","8"],["5","q6"],["5","q7"],["6","7"],["6","q7"],["6","q8"],["6","q9"],["7","q10"],["7","q11"],["7","q9"],["8","q4"],["8","q5"],["8","q6"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,6,6,7,5,5]},"hl":["0","1","2","4","5","6","7","8"],"flip":false},{"num":217,"piece":"W","stage":"628","ring":14,"k":10,"g":{"pos":{"q0":[0.08,-0.997],"q1":[0.505,-0.863],"q2":[0.829,-0.559],"q3":[0.99,-0.144],"q4":[0.954,0.3],"q5":[0.73,0.685],"q6":[0.36,0.933],"q7":[-0.08,0.997],"q8":[-0.505,0.863],"q9":[-0.829,0.559],"q10":[-0.99,0.144],"q11":[-0.954,-0.3],"q12":[-0.73,-0.685],"q13":[-0.36,-0.933],"0":[0.014,-0.544],"1":[0.114,0.012],"2":[-0.358,-0.198],"3":[-0.271,-0.671],"4":[0.598,-0.146],"5":[0.409,0.451],"6":[-0.289,0.388],"7":[-0.616,0.268],"8":[-0.73,-0.154],"9":[0.736,0.23]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q7"],["2","3"],["2","6"],["2","7"],["2","8"],["2","q12"],["3","q0"],["3","q12"],["3","q13"],["4","5"],["4","9"],["4","q1"],["4","q2"],["4","q3"],["5","9"],["5","q5"],["5","q6"],["5","q7"],["6","7"],["6","q7"],["6","q8"],["7","8"],["7","q10"],["7","q8"],["7","q9"],["8","q10"],["8","q11"],["8","q12"],["9","q3"],["9","q4"],["9","q5"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,6,6,5,6,5,5]},"hl":["0","1","2","3","4","5","6","9"],"flip":false},{"num":221,"piece":"Z","stage":"628","ring":14,"k":9,"g":{"pos":{"q0":[0.457,-0.889],"q1":[0.026,-1.0],"q2":[-0.41,-0.912],"q3":[-0.765,-0.644],"q4":[-0.969,-0.247],"q5":[-0.981,0.198],"q6":[-0.798,0.603],"q7":[-0.457,0.889],"q8":[-0.026,1.0],"q9":[0.41,0.912],"q10":[0.765,0.644],"q11":[0.969,0.247],"q12":[0.981,-0.198],"q13":[0.798,-0.603],"0":[0.182,-0.653],"1":[-0.224,-0.613],"2":[0.14,-0.246],"3":[0.512,-0.519],"4":[-0.52,-0.226],"5":[-0.323,0.203],"6":[0.378,0.279],"7":[-0.158,0.61],"8":[0.274,0.688]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","6"],["2","q12"],["3","q0"],["3","q12"],["3","q13"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","7"],["5","q5"],["5","q6"],["6","7"],["6","8"],["6","q10"],["6","q11"],["6","q12"],["7","8"],["7","q6"],["7","q7"],["7","q8"],["8","q10"],["8","q8"],["8","q9"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,5,6,6,7,6,5]},"hl":["0","1","2","4","5","6","7","8"],"flip":true},{"num":231,"piece":"Z","stage":"628","ring":14,"k":9,"g":{"pos":{"q0":[0.433,-0.901],"q1":[0.781,-0.624],"q2":[0.975,-0.224],"q3":[0.975,0.221],"q4":[0.782,0.623],"q5":[0.435,0.901],"q6":[0.001,1.0],"q7":[-0.433,0.901],"q8":[-0.781,0.624],"q9":[-0.975,0.224],"q10":[-0.975,-0.221],"q11":[-0.782,-0.623],"q12":[-0.435,-0.901],"q13":[-0.001,-1.0],"0":[0.24,-0.629],"1":[0.196,-0.253],"2":[-0.214,-0.569],"3":[0.005,-0.8],"4":[0.398,0.268],"5":[-0.302,0.212],"6":[-0.508,-0.205],"7":[0.296,0.681],"8":[-0.137,0.614]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","q11"],["2","q12"],["3","q0"],["3","q12"],["3","q13"],["4","5"],["4","7"],["4","8"],["4","q2"],["4","q3"],["4","q4"],["5","6"],["5","8"],["5","q8"],["5","q9"],["6","q10"],["6","q11"],["6","q9"],["7","8"],["7","q4"],["7","q5"],["7","q6"],["8","q6"],["8","q7"],["8","q8"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,7,6,6,5,6]},"hl":["0","1","2","4","5","6","7","8"],"flip":false},{"num":243,"piece":"P243","stage":"625","ring":12,"k":8,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.5,-0.866],"q2":[0.866,-0.5],"q3":[1.0,0.0],"q4":[0.866,0.5],"q5":[0.5,0.866],"q6":[0.0,1.0],"q7":[-0.5,0.866],"q8":[-0.866,0.5],"q9":[-1.0,0.0],"q10":[-0.866,-0.5],"q11":[-0.5,-0.866],"0":[0.027,-0.565],"1":[0.316,-0.185],"2":[-0.346,-0.158],"3":[-0.337,-0.618],"4":[0.705,0.029],"5":[0.474,0.329],"6":[-0.014,0.435],"7":[-0.545,0.329]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","7"],["2","q10"],["2","q9"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q2"],["4","q3"],["4","q4"],["5","6"],["5","q4"],["5","q5"],["6","7"],["6","q5"],["6","q6"],["6","q7"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,5,5,5,7,5]},"hl":["0","1","2","3","5","6","7"],"flip":false},{"num":256,"piece":null,"stage":"625","ring":13,"k":8,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.12],"q4":[0.935,0.355],"q5":[0.663,0.749],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.749],"q9":[-0.935,0.355],"q10":[-0.993,-0.12],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[0.053,-0.526],"1":[0.41,-0.201],"2":[-0.248,-0.016],"3":[-0.359,-0.529],"4":[0.631,0.248],"5":[0.153,0.461],"6":[-0.387,0.504],"7":[-0.671,-0.176]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","5"],["2","6"],["2","7"],["2","q9"],["3","7"],["3","q0"],["3","q11"],["3","q12"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["5","q7"],["6","q7"],["6","q8"],["6","q9"],["7","q10"],["7","q11"],["7","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,6,5,7,5,5]},"hl":[]},{"num":315,"piece":"P315","stage":"625","ring":14,"k":11,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.434,-0.901],"q2":[0.782,-0.624],"q3":[0.975,-0.223],"q4":[0.975,0.223],"q5":[0.782,0.624],"q6":[0.434,0.901],"q7":[0.0,1.0],"q8":[-0.434,0.901],"q9":[-0.782,0.624],"q10":[-0.975,0.223],"q11":[-0.975,-0.223],"q12":[-0.782,-0.624],"q13":[-0.434,-0.901],"0":[0.475,-0.212],"1":[0.093,-0.202],"2":[0.409,-0.546],"3":[0.671,-0.339],"4":[0.716,-0.088],"5":[0.485,0.112],"6":[0.099,0.483],"7":[-0.441,0.201],"8":[-0.379,-0.45],"9":[0.555,0.468],"10":[-0.71,-0.175]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","5"],["1","2"],["1","5"],["1","6"],["1","7"],["1","8"],["1","q0"],["10","7"],["10","8"],["10","q10"],["10","q11"],["10","q12"],["2","3"],["2","q0"],["2","q1"],["2","q2"],["3","4"],["3","q2"],["3","q3"],["4","5"],["4","q3"],["4","q4"],["5","6"],["5","9"],["5","q4"],["6","7"],["6","9"],["6","q6"],["6","q7"],["6","q8"],["7","8"],["7","q10"],["7","q8"],["7","q9"],["8","q0"],["8","q12"],["8","q13"],["9","q4"],["9","q5"],["9","q6"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,6,5,5,6,7,7,6,5,5]},"hl":["0","1","3","4","5","6","7","8","9","10"],"flip":false},{"num":319,"piece":null,"stage":"625","ring":14,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.434,-0.901],"q2":[0.782,-0.624],"q3":[0.975,-0.223],"q4":[0.975,0.223],"q5":[0.782,0.624],"q6":[0.434,0.901],"q7":[0.0,1.0],"q8":[-0.434,0.901],"q9":[-0.782,0.624],"q10":[-0.975,0.223],"q11":[-0.975,-0.223],"q12":[-0.782,-0.624],"q13":[-0.434,-0.901],"0":[-0.16,-0.39],"1":[0.294,-0.367],"2":[-0.135,0.185],"3":[-0.571,-0.155],"4":[-0.389,-0.614],"5":[0.694,-0.139],"6":[0.444,0.298],"7":[0.062,0.657],"8":[-0.579,0.355]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","7"],["2","8"],["2","q8"],["3","4"],["3","8"],["3","q10"],["3","q11"],["3","q12"],["4","q0"],["4","q12"],["4","q13"],["5","6"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q4"],["6","q5"],["6","q6"],["7","q6"],["7","q7"],["7","q8"],["8","q10"],["8","q8"],["8","q9"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,7,7,5,5,7,5,5]},"hl":[]},{"num":369,"piece":"G2","stage":"619","ring":12,"k":8,"g":{"pos":{"q0":[-0.025,-1.0],"q1":[-0.522,-0.853],"q2":[-0.878,-0.478],"q3":[-1.0,0.025],"q4":[-0.853,0.522],"q5":[-0.478,0.878],"q6":[0.025,1.0],"q7":[0.522,0.853],"q8":[0.878,0.478],"q9":[1.0,-0.025],"q10":[0.853,-0.522],"q11":[0.478,-0.878],"0":[0.014,-0.38],"1":[-0.379,-0.417],"2":[-0.201,0.232],"3":[0.344,-0.133],"4":[0.332,-0.583],"5":[-0.663,-0.023],"6":[0.377,0.412],"7":[0.69,0.041]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q4"],["2","q5"],["2","q6"],["3","4"],["3","6"],["3","7"],["3","q10"],["4","q0"],["4","q10"],["4","q11"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q6"],["6","q7"],["6","q8"],["7","q10"],["7","q8"],["7","q9"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,8,6,5,5,6,5]},"hl":["0","1","2","3","5","6","7"],"flip":true},{"num":370,"piece":"G2","stage":"619","ring":12,"k":8,"g":{"pos":{"q0":[0.5,-0.866],"q1":[0.866,-0.5],"q2":[1.0,-0.0],"q3":[0.866,0.5],"q4":[0.5,0.866],"q5":[0.0,1.0],"q6":[-0.5,0.866],"q7":[-0.866,0.5],"q8":[-1.0,0.0],"q9":[-0.866,-0.5],"q10":[-0.5,-0.866],"q11":[-0.0,-1.0],"0":[0.049,-0.377],"1":[0.381,-0.176],"2":[-0.2,0.228],"3":[-0.374,-0.374],"4":[-0.065,-0.697],"5":[0.697,0.047],"6":[0.374,0.411],"7":[-0.661,-0.029]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","q0"],["1","q1"],["2","3"],["2","6"],["2","7"],["2","q5"],["2","q6"],["2","q7"],["3","4"],["3","7"],["3","q10"],["3","q9"],["4","q0"],["4","q10"],["4","q11"],["5","6"],["5","q1"],["5","q2"],["5","q3"],["6","q3"],["6","q4"],["6","q5"],["7","q7"],["7","q8"],["7","q9"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,8,6,5,5,6,5]},"hl":["0","1","2","3","5","6","7"],"flip":false},{"num":386,"piece":"P386","stage":"625","ring":13,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.12],"q4":[0.935,0.355],"q5":[0.663,0.749],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.749],"q9":[-0.935,0.355],"q10":[-0.993,-0.12],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[0.118,-0.56],"1":[0.455,-0.332],"2":[-0.126,-0.023],"3":[-0.203,-0.562],"4":[0.457,0.168],"5":[0.022,0.566],"6":[-0.652,0.124],"7":[-0.544,-0.339],"8":[0.463,0.562]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","4"],["2","5"],["2","6"],["2","7"],["2","q8"],["3","7"],["3","q0"],["3","q12"],["4","5"],["4","8"],["4","q3"],["4","q4"],["5","8"],["5","q6"],["5","q7"],["5","q8"],["6","7"],["6","q10"],["6","q8"],["6","q9"],["7","q10"],["7","q11"],["7","q12"],["8","q4"],["8","q5"],["8","q6"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,8,5,6,6,5,6,5]},"hl":["0","2","3","4","5","6","7","8"],"flip":false},{"num":423,"piece":"Y","stage":"628","ring":12,"k":8,"g":{"pos":{"q0":[-0.491,0.871],"q1":[-0.861,0.509],"q2":[-1.0,0.01],"q3":[-0.871,-0.491],"q4":[-0.509,-0.861],"q5":[-0.01,-1.0],"q6":[0.491,-0.871],"q7":[0.861,-0.509],"q8":[1.0,-0.01],"q9":[0.871,0.491],"q10":[0.509,0.861],"q11":[0.01,1.0],"0":[-0.322,0.476],"1":[-0.355,-0.059],"2":[0.128,0.35],"3":[-0.033,0.712],"4":[-0.342,-0.59],"5":[0.035,-0.543],"6":[0.391,-0.191],"7":[0.58,0.299]},"edges":[["0","1"],["0","2"],["0","3"],["0","q0"],["0","q1"],["1","2"],["1","4"],["1","5"],["1","6"],["1","q1"],["1","q2"],["1","q3"],["2","3"],["2","6"],["2","7"],["2","q10"],["3","q0"],["3","q10"],["3","q11"],["4","5"],["4","q3"],["4","q4"],["4","q5"],["5","6"],["5","q5"],["5","q6"],["6","7"],["6","q6"],["6","q7"],["6","q8"],["7","q10"],["7","q8"],["7","q9"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,8,6,5,5,5,7,5]},"hl":["0","1","2","4","5","6","7"],"flip":false},{"num":432,"piece":"Y","stage":"628","ring":12,"k":8,"g":{"pos":{"q0":[0.519,-0.855],"q1":[0.877,-0.481],"q2":[1.0,0.022],"q3":[0.855,0.519],"q4":[0.481,0.877],"q5":[-0.022,1.0],"q6":[-0.519,0.855],"q7":[-0.877,0.481],"q8":[-1.0,-0.022],"q9":[-0.855,-0.519],"q10":[-0.481,-0.877],"q11":[0.022,-1.0],"0":[0.033,-0.459],"1":[0.395,-0.146],"2":[-0.356,-0.026],"3":[-0.342,-0.525],"4":[-0.05,-0.743],"5":[0.571,0.341],"6":[0.123,0.431],"7":[-0.33,0.548]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","7"],["2","q7"],["2","q8"],["2","q9"],["3","4"],["3","q10"],["3","q9"],["4","q0"],["4","q10"],["4","q11"],["5","6"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q4"],["6","q5"],["7","q5"],["7","q6"],["7","q7"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,8,5,5,5,6,5]},"hl":["0","1","2","3","5","6","7"],"flip":false},{"num":463,"piece":null,"stage":"625","ring":12,"k":8,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.5,-0.866],"q2":[0.866,-0.5],"q3":[1.0,0.0],"q4":[0.866,0.5],"q5":[0.5,0.866],"q6":[0.0,1.0],"q7":[-0.5,0.866],"q8":[-0.866,0.5],"q9":[-1.0,0.0],"q10":[-0.866,-0.5],"q11":[-0.5,-0.866],"0":[0.319,0.136],"1":[0.16,-0.324],"2":[0.595,-0.096],"3":[0.628,0.211],"4":[0.361,0.514],"5":[-0.148,0.372],"6":[-0.511,-0.084],"7":[-0.343,-0.555]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","5"],["1","2"],["1","5"],["1","6"],["1","7"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","q2"],["2","q3"],["3","4"],["3","q3"],["3","q4"],["4","5"],["4","q4"],["4","q5"],["4","q6"],["5","6"],["5","q6"],["5","q7"],["5","q8"],["6","7"],["6","q10"],["6","q8"],["6","q9"],["7","q0"],["7","q10"],["7","q11"],["q0","q1"],["q0","q11"],["q1","q2"],["q10","q11"],["q10","q9"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,8,5,5,6,7,6,5]},"hl":[]},{"num":474,"piece":"X","stage":"632","ring":13,"k":9,"g":{"pos":{"q0":[0.672,0.741],"q1":[0.25,0.968],"q2":[-0.228,0.974],"q3":[-0.655,0.756],"q4":[-0.931,0.365],"q5":[-0.994,-0.109],"q6":[-0.829,-0.559],"q7":[-0.475,-0.88],"q8":[-0.012,-1.0],"q9":[0.454,-0.891],"q10":[0.816,-0.578],"q11":[0.991,-0.132],"q12":[0.939,0.343],"0":[0.386,0.402],"1":[0.191,0.683],"2":[-0.124,0.327],"3":[0.494,-0.008],"4":[0.696,0.269],"5":[-0.439,-0.227],"6":[0.195,-0.333],"7":[-0.357,-0.657],"8":[-0.032,-0.622]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q2"],["2","q3"],["2","q4"],["3","4"],["3","6"],["3","q10"],["3","q11"],["4","q0"],["4","q11"],["4","q12"],["5","6"],["5","7"],["5","8"],["5","q4"],["5","q5"],["5","q6"],["6","8"],["6","q10"],["6","q9"],["7","8"],["7","q6"],["7","q7"],["7","q8"],["8","q8"],["8","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,5,8,6,5,7,6,5,5]},"hl":["0","1","2","3","5","6","7","8"],"flip":false},{"num":475,"piece":"P475","stage":"625","ring":13,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.12],"q4":[0.935,0.355],"q5":[0.663,0.749],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.749],"q9":[-0.935,0.355],"q10":[-0.993,-0.12],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[-0.004,-0.407],"1":[0.384,-0.49],"2":[0.33,0.073],"3":[-0.396,-0.038],"4":[-0.338,-0.58],"5":[0.693,-0.15],"6":[0.031,0.49],"7":[-0.435,0.457],"8":[-0.213,0.727]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q4"],["2","q5"],["3","4"],["3","6"],["3","7"],["3","q10"],["3","q11"],["3","q9"],["4","q0"],["4","q11"],["4","q12"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","8"],["6","q5"],["6","q6"],["7","8"],["7","q8"],["7","q9"],["8","q6"],["8","q7"],["8","q8"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,8,5,5,6,5,5]},"hl":["0","1","2","3","4","5","6","7"],"flip":false},{"num":477,"piece":"P477","stage":"625","ring":13,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.465,-0.885],"q2":[0.823,-0.568],"q3":[0.993,-0.12],"q4":[0.935,0.355],"q5":[0.663,0.749],"q6":[0.239,0.971],"q7":[-0.239,0.971],"q8":[-0.663,0.749],"q9":[-0.935,0.355],"q10":[-0.993,-0.12],"q11":[-0.823,-0.568],"q12":[-0.465,-0.885],"0":[-0.196,-0.474],"1":[0.266,-0.399],"2":[-0.297,0.041],"3":[-0.543,-0.356],"4":[-0.405,-0.657],"5":[0.68,-0.106],"6":[0.384,0.203],"7":[0.056,0.579],"8":[-0.416,0.539]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","6"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","6"],["2","7"],["2","8"],["2","q10"],["2","q9"],["3","4"],["3","q10"],["3","q11"],["4","q0"],["4","q11"],["4","q12"],["5","6"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q4"],["6","q5"],["7","8"],["7","q5"],["7","q6"],["7","q7"],["8","q7"],["8","q8"],["8","q9"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,7,8,5,5,5,6,6,5]},"hl":["0","1","2","3","5","6","7","8"],"flip":false},{"num":480,"piece":"X","stage":"632","ring":13,"k":9,"g":{"pos":{"q0":[0.941,0.338],"q1":[0.99,-0.139],"q2":[0.813,-0.583],"q3":[0.448,-0.894],"q4":[-0.018,-1.0],"q5":[-0.481,-0.877],"q6":[-0.833,-0.553],"q7":[-0.995,-0.103],"q8":[-0.929,0.371],"q9":[-0.65,0.76],"q10":[-0.223,0.975],"q11":[0.257,0.966],"q12":[0.676,0.737],"0":[0.402,0.386],"1":[0.539,-0.001],"2":[-0.117,0.323],"3":[0.162,0.653],"4":[0.488,0.616],"5":[0.202,-0.333],"6":[-0.438,-0.224],"7":[-0.033,-0.622],"8":[-0.361,-0.655]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q10"],["2","q8"],["2","q9"],["3","4"],["3","q10"],["3","q11"],["4","q0"],["4","q11"],["4","q12"],["5","6"],["5","7"],["5","q2"],["5","q3"],["6","7"],["6","8"],["6","q6"],["6","q7"],["6","q8"],["7","8"],["7","q3"],["7","q4"],["8","q4"],["8","q5"],["8","q6"],["q0","q1"],["q0","q12"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,8,5,5,6,7,5,5]},"hl":["0","1","2","3","5","6","7","8"],"flip":true},{"num":500,"piece":"P500","stage":"625","ring":14,"k":9,"g":{"pos":{"q0":[0.0,-1.0],"q1":[0.434,-0.901],"q2":[0.782,-0.624],"q3":[0.975,-0.223],"q4":[0.975,0.223],"q5":[0.782,0.624],"q6":[0.434,0.901],"q7":[0.0,1.0],"q8":[-0.434,0.901],"q9":[-0.782,0.624],"q10":[-0.975,0.223],"q11":[-0.975,-0.223],"q12":[-0.782,-0.624],"q13":[-0.434,-0.901],"0":[0.034,-0.443],"1":[0.39,-0.531],"2":[0.39,0.008],"3":[-0.311,-0.082],"4":[-0.298,-0.61],"5":[0.703,-0.229],"6":[0.159,0.496],"7":[-0.341,0.525],"8":[-0.677,0.213]},"edges":[["0","1"],["0","2"],["0","3"],["0","4"],["0","q0"],["1","2"],["1","5"],["1","q0"],["1","q1"],["1","q2"],["2","3"],["2","5"],["2","6"],["2","q4"],["2","q5"],["3","4"],["3","6"],["3","7"],["3","8"],["3","q11"],["3","q12"],["4","q0"],["4","q12"],["4","q13"],["5","q2"],["5","q3"],["5","q4"],["6","7"],["6","q5"],["6","q6"],["6","q7"],["7","8"],["7","q7"],["7","q8"],["7","q9"],["8","q10"],["8","q11"],["8","q9"],["q0","q1"],["q0","q13"],["q1","q2"],["q10","q11"],["q10","q9"],["q11","q12"],["q12","q13"],["q2","q3"],["q3","q4"],["q4","q5"],["q5","q6"],["q6","q7"],["q7","q8"],["q8","q9"]],"deg":[5,6,7,8,5,5,6,6,5]},"hl":["0","1","2","3","5","6","7","8"],"flip":false}]};</script>
+<script>
+{
+const D = window.PAGEDATA;
+const $ = id => document.getElementById(id);
+const P = {}; D.pieces.forEach(p => P[p.name] = p);
+const STEPS = [
+  {n:633, st:null, lab:'RSST 1997 list'},
+  {n:632, st:'632', lab:'X replaces 474 and 480'},
+  {n:628, st:'628', lab:'Y, Z, W replace 7'},
+  {n:625, st:'625', lab:'7 P pieces; 3 no longer needed'},
+  {n:619, st:'619', lab:'G1, G2 replace 8'},
+  {n:616, st:'616', lab:'G3, G4 replace 5'}
+];
+const LEAN = {
+  '632':'LEAN-PROVEN in the 632 build.',
+  '628':'LEAN-PROVEN in the 628 build.',
+  '625':'LEAN-PROVEN in the 625 build.',
+  '619':'Reducibility LEAN-PROVEN (flip one edge, then a two-edge contraction); part of the unconditional 616 build.',
+  '616':'LEAN-PROVEN in a two-flip form (two edge flips, then one contraction); part of the unconditional 616 build.'
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const degFill = d => d === 5 ? 'var(--ink)' : d === 6 ? 'var(--bg)' : d === 7 ? 'var(--blue)' : d === 8 ? 'var(--amber)' : 'var(--coral)';
+const degStroke = d => d === 5 || d === 6 ? 'var(--ink)' : degFill(d);
+function draw(g, o) {
+  o = o || {};
+  const big = !!o.big;
+  const pos = o.pos || g.pos;
+  const edges = o.edges || g.edges;
+  const hl = new Set(o.hl || []);
+  const gone = new Set(o.W || []);
+  const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+  const con = new Set((o.contract || []).map(e => key(e[0], e[1])));
+  const add = new Set((o.added || []).map(e => key(e[0], e[1])));
+  const sw = big ? 2 : 1.3;
+  let s = '';
+  for (const [a, b] of edges) {
+    const A = pos[a], B = pos[b];
+    if (!A || !B) continue;
+    const ring = a[0] === 'q' && b[0] === 'q';
+    const k = key(a, b);
+    let col = ring ? 'var(--mut)' : 'var(--ink)', w = sw, op = ring ? .55 : .8, dash = '';
+    if (hl.has(a) && hl.has(b)) { col = 'var(--green)'; w = sw * 2.2; op = 1; }
+    if (gone.has(a) || gone.has(b)) { col = 'var(--coral)'; op = .9; dash = big ? '6 5' : '3 3'; }
+    if (con.has(k)) { col = 'var(--coral)'; w = sw * 3; op = 1; }
+    if (add.has(k)) { col = 'var(--green)'; w = sw * 2.4; op = 1; }
+    s += `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+  }
+  for (const [id, p] of Object.entries(pos)) {
+    if (id[0] === 'q') { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? .022 : .03}" fill="var(--mut)"/>`; continue; }
+    if (id === 'z') { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? .055 : .075}" fill="var(--green)"/>`; continue; }
+    const d = g.deg[+id];
+    const r = big ? .055 : .075;
+    if (hl.has(id)) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${r * 1.9}" fill="var(--green)" opacity=".35"/>`;
+    if (gone.has(id)) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${r * 1.9}" fill="var(--coral)" opacity=".3"/>`;
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${degFill(d)}" stroke="${degStroke(d)}" stroke-width="${big ? 1.6 : 1.1}" vector-effect="non-scaling-stroke"/>`;
+    if (big && o.labels) s += `<text x="${p[0] + .07}" y="${p[1] - .06}" font-size=".075" fill="var(--mut)" font-family="Inter,sans-serif">v${id}</text>`;
+  }
+  return `<svg viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true">${s}</svg>`;
+}
+let filter = null, cur = null, view = 0;
+function stairs() {
+  const max = 633, min = 600;
+  $('stairs').innerHTML = STEPS.map((s, i) => {
+    const prev = i ? STEPS[i - 1].n : s.n;
+    const w = (s.n - min) / (max - min) * 100, c = (prev - s.n) / (max - min) * 100;
+    return `<button class="st" data-st="${s.st || ''}" aria-pressed="${filter && filter === s.st ? 'true' : 'false'}"><span class="n">${s.n}</span><span class="bar"><span class="fill" style="width:${w}%"></span>${c > 0 ? `<span class="cut" style="left:${w}%;width:${c}%"></span>` : ''}<span class="lab">${esc(s.lab)}</span></span></button>`;
+  }).join('');
+}
+const ORDER = ['632','628','625','619','616'];
+function rows() {
+  const rs = [];
+  for (const st of ORDER) {
+    for (const p of D.pieces.filter(p => p.stage === st)) {
+      const par = p.covers.map(n => D.removed.find(r => r.num === n));
+      rs.push(`<div class="row${cur === p.name ? ' sel' : ''}" data-st="${st}" ${filter && filter !== st ? 'hidden' : ''}>
+        <button class="th piece" data-p="${p.name}" aria-label="Piece ${p.name}">${draw(p.g, {})}<small>${p.name}</small></button>
+        <div class="arrow" aria-hidden="true">←</div>
+        <div class="parents">${par.map(r => `<button class="th" data-r="${r.num}" aria-label="Configuration ${r.num}">${draw(r.g, {hl: r.hl})}<small>${r.num}${r.flip ? '*' : ''}</small></button>`).join('')}</div></div>`);
+    }
+    if (st === '625') {
+      const un = D.removed.filter(r => !r.piece);
+      rs.push(`<div class="row" data-st="625" ${filter && filter !== '625' ? 'hidden' : ''}><div class="foot" style="width:118px;text-align:center">no longer needed</div><div class="arrow" aria-hidden="true">←</div><div class="parents">${un.map(r => `<button class="th" data-r="${r.num}" aria-label="Configuration ${r.num}">${draw(r.g, {})}<small>${r.num}</small></button>`).join('')}</div></div>`);
+    }
+  }
+  $('rows').innerHTML = rs.join('');
+}
+function views(p) {
+  if (!p) return ['Configuration'];
+  return p.method === 'contract' ? ['Piece', 'Contracted edges'] : ['Piece', 'Delete two vertices', 'Refill the hole'];
+}
+function detail() {
+  let p = null, r = null;
+  if (typeof cur === 'number') { r = D.removed.find(x => x.num === cur); p = r.piece ? P[r.piece] : null; }
+  else p = P[cur];
+  const vs = views(p);
+  if (view >= vs.length) view = 0;
+  $('tog').innerHTML = vs.map((v, i) => `<button aria-pressed="${i === view}" data-v="${i}">${esc(v)}</button>`).join('');
+  const L = [];
+  if (!p) {
+    $('dtitle').textContent = 'Configuration ' + r.num;
+    $('big').innerHTML = draw(r.g, {big: true}).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    $('dtext').innerHTML = `Configuration ${r.num} (ring ${r.ring}, ${r.k} inner vertices) has no replacement. Once the new pieces are in the list, RSST's unmodified discharging check closes every case without it. LEAN-PROVEN as part of the 616 build.`;
+    $('ptitle').textContent = 'Where it sits'; $('pnote').textContent = 'Nothing replaces it, so there is no piece to show.'; $('pgal').innerHTML = '';
+    $('biglegend').innerHTML = '';
+    $('big').setAttribute('viewBox', '-1.15 -1.15 2.3 2.3');
+    return;
+  }
+  $('dtitle').textContent = `Piece ${p.name}: replaces ${p.covers.length === 1 ? 'configuration ' + p.covers[0] : p.covers.length + ' configurations'}`;
+  let o = {big: true};
+  if (p.method === 'contract' && view === 1) { o.contract = p.red.contract; L.push('<span><em style="border-color:var(--coral)"></em>contracted edge</span>'); }
+  if (p.method === 'flip' && view === 1) { o.W = p.red.W; L.push('<span><em style="border-color:var(--coral);border-top-style:dashed"></em>deleted with the two vertices</span>'); }
+  if (p.method === 'flip' && view === 2) {
+    o.pos = p.red.pos2; o.edges = p.red.edges2;
+    o.added = p.red.chords.concat((p.red.star || []).map(v => [v, 'z']));
+    L.push('<span><em style="border-color:var(--green)"></em>new chord or arm</span>');
+    if (p.red.star) L.push('<span><i style="background:var(--green);border-color:var(--green)"></i>new vertex</span>');
+  }
+  $('big').setAttribute('viewBox', '-1.15 -1.15 2.3 2.3');
+  $('big').innerHTML = draw(p.g, o).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  $('biglegend').innerHTML = L.join('');
+  const what = p.method === 'contract'
+    ? `Reduced by contracting ${p.red.contract.length} edges, more than the 4 RSST allowed. Lemmas A and B prove the contraction is safe: it cannot glue two parts of the ring together.`
+    : (p.red.star
+      ? `Reduced by deleting two inner vertices and refilling the hole with one new vertex (five arms) and ${p.red.chords.length} chords. Every coloring of the refilled map extends back.`
+      : `Reduced by deleting two inner vertices and refilling the hole with ${p.red.chords.length} chords. Every coloring of the refilled map extends back.`);
+  $('dtext').innerHTML = `Ring of ${p.ring}, ${p.k} inner vertices. ${what} <b>${esc(LEAN[p.stage])}</b>`;
+  $('ptitle').textContent = p.covers.length === 1 ? 'Where it sits in its parent' : `Where it sits in its ${p.covers.length} parents`;
+  $('pnote').textContent = 'Green marks the piece. Any map containing one of these parents also contains the piece, so proving the piece reducible removes the parent from the list.';
+  $('pgal').innerHTML = p.covers.map(n => { const rr = D.removed.find(x => x.num === n); return `<button class="th" data-r="${n}" aria-label="Configuration ${n}"${typeof cur === 'number' && cur === n ? ' style="border-color:var(--green)"' : ''}>${draw(rr.g, {hl: rr.hl})}<small>${n}${rr.flip ? '*' : ''} · ring ${rr.ring}</small></button>`; }).join('');
+}
+function pick(v) { cur = v; view = 0; rows(); detail(); }
+document.addEventListener('click', e => {
+  const st = e.target.closest('.st');
+  if (st) { const s = st.dataset.st || null; filter = (filter === s || !s) ? null : s; stairs(); rows(); return; }
+  const b = e.target.closest('[data-p],[data-r]');
+  if (b) { pick(b.dataset.p ? b.dataset.p : +b.dataset.r); $('look').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return; }
+  const t = e.target.closest('#tog button');
+  if (t) { view = +t.dataset.v; detail(); }
+});
+window.parentThumbs = name => { const p = P[name]; if (!p) return ''; return p.covers.map(n => { const rr = D.removed.find(x => x.num === n); return `<button class="th" data-r="${n}" aria-label="Configuration ${n}">${draw(rr.g, {hl: rr.hl})}<small>${n}${rr.flip ? '*' : ''}</small></button>`; }).join(''); };
+if (window.drRedraw) window.drRedraw();
+stairs(); cur = 'G1'; rows(); detail();
+}
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

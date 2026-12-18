@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bernhart's wheel conjecture</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mut:#5b636b;--lp:#257de0;--lpt:#ebf2fb;--op:#8a8f96;--opt:#fcefed;--opb:#d9584a;--five:#e0685a;--six:#f2c94c;--line:#d9dde1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1060px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px}
+p{max-width:70ch}
+.lede{font-size:17px;color:var(--mut);margin:0 0 20px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 14px}
+.ctl label{font-weight:600}
+input[type=range]{width:min(320px,70vw);height:44px;accent-color:var(--ink)}
+.big{font-size:40px;font-weight:700;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.w{border-radius:10px;padding:6px 4px 4px;text-align:center;font-size:13px;line-height:1.2;border:2px solid transparent;cursor:pointer;background:none;color:var(--ink);font-family:inherit}
+.w:focus-visible{outline:3px solid var(--ink)}
+.w svg{width:100%;height:auto;display:block}
+.w.lp{background:var(--lpt)}.w.lf{background:repeating-linear-gradient(45deg,var(--lpt) 0 6px,#fff 6px 12px);outline:1.5px dashed var(--lp);outline-offset:-2px}.w.op{background:var(--opt)}
+.w.sel{border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:6px 0}
+.key span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.card{border-top:3px solid var(--ink);padding-top:12px}
+.pill{display:inline-block;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:999px;color:#fff;white-space:nowrap;vertical-align:2px}
+.pill.lp{background:var(--lp)}.pill.lf{background:#fff;color:var(--lp);box-shadow:inset 0 0 0 1.5px var(--lp)}.pill.op{background:var(--op)}
+.bars .r{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.8em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bar{display:flex;height:20px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:14px;color:var(--mut);font-weight:600}
+code{font-size:13px;overflow-wrap:anywhere}
+.alt{background:#f6f8fb}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#fdf6e3}</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a aria-current="page" class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<section class="band"><div class="in">
+<p class="kick" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px">Families · open problem</p><h1>Bernhart's wheel conjecture</h1>
+<p class="lede">Bernhart (1974, Conjecture 7.8(a)): a face whose neighbors are all pentagons and hexagons is reducible. Each such face is a <b>wheel</b>: a hub ringed by 5s and 6s. Below, every wheel up to hub degree 16 is sorted by the result that covers it.</p>
+<div class="top">
+<div>
+<div class="ctl"><label for="n">Hub degree</label><input id="n" type="range" min="5" max="12" value="9"><span class="big" id="nv">9</span><span class="small" id="cnt"></span></div>
+<div class="key"><span style="--c:var(--five)">pentagon (5)</span><span style="--c:var(--six)">hexagon (6)</span></div>
+<div class="key"><span style="--c:var(--lp)">LEAN-PROVEN for every hub</span><span style="--c:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)">LEAN-PROVEN at this hub only</span><span style="--c:var(--opb)">open</span></div>
+<div class="grid" id="grid"></div>
+<p class="small">One drawing per wheel up to rotation and reflection. Select a wheel to see the result that covers it.</p>
+</div>
+<div>
+<div class="card" id="det"></div>
+<h2 style="margin-top:26px">Share of wheels covered, by hub degree</h2>
+<div class="bars" id="bars"></div>
+<p class="small">Blue: LEAN-PROVEN for every hub. Striped: LEAN-PROVEN at that hub only. Red: open.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>The case families</h2>
+<p>A wheel is described by its <b>pentagon runs</b>: maximal blocks of consecutive 5s. What matters is how many runs have odd length.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Wheels</th><th>Status</th><th>Credit</th><th>Lean theorem</th></tr></thead><tbody id="fam"></tbody></table></div>
+</div></section>
+
+
+<section class="band"><div class="in small">
+<p>Full citations for the credits below are on the <a href="references.html">References</a> page.</p>
+<p>LEAN-PROVEN means checked by the Lean kernel with the standard axioms only, for every hub degree the family allows. The Lean sources are in <code>lean/Extras/MixedWheels</code>. "Credit" names who first stated or proved the case. Striped entries are proved in Lean at one hub degree only, by a direct check of each wheel; for those shapes there is no proof for every hub, so the same shape stays open at larger hubs. The hub 5 hexagon wheel is in <code>lean/Extras/WinnMayer</code>.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const F={
+ five:{st:'lp',name:'All pentagons, or exactly one hexagon',cr:'Birkhoff 1913, Franklin 1922',th:'PG.not_embed_pg, PG.not_embed_pg_odd_all'},
+ six:{st:'lp',name:'All hexagons, even hub',cr:'Birkhoff 1913',th:'MW.not_embed_six'},
+ mixed:{st:'lp',name:'Every pentagon run even (pairs and hexagons)',cr:'Franklin 1922 stated the odd case without proof; we are not aware of an earlier written proof',th:'MW.not_embed_mixed'},
+ two:{st:'lp',name:'Exactly two hexagons',cr:'Winn 1938',th:'TH.not_embed_two_six, TH2.not_embed_two_six_odd, TH3.not_embed_656 (+ hub 5)'},
+ a9:{st:'lp',name:'Even hub, exactly one odd pentagon run',cr:'Winn 1938 (Mayer A9)',th:'SymT.not_embed_a9, SymT.not_embed_a9g'},
+ odd1:{st:'lp',name:'Odd hub, one pentagon, all else hexagons',cr:'Ours; hub 7 is a case Mayer A10 leaves out. We are not aware of an earlier proof for every odd hub',th:'SymT.not_embed_odd1'},
+ hub7:{st:'lf',name:'Hub 7 only: eight wheels with two or more odd pentagon runs',cr:'Winn, Heesch (Mayer A10); checked one by one, no proof for every hub',th:'TH4.not_embed_hub7'},
+ oddone:{st:'lp',name:'Odd hub, exactly one odd pentagon run (with pairs or a longer run)',cr:'Ours. We are not aware of an earlier proof for every odd hub',th:'SymT.not_embed_odd'},
+ w5:{st:'lf',name:'Hub 5 only: a pentagon ringed by five hexagons',cr:'Chojnacki, Winn; checked directly, no proof for every odd hub',th:'Hypermap.not_embed_cfW5 (lean/Extras/WinnMayer)'},
+ odd6:{st:'op',name:'All hexagons, odd hub',cr:'Open from hub 7 on',th:'none'},
+ multi:{st:'op',name:'Two or more odd pentagon runs (three or more hexagons)',cr:'Open for every hub; hub 7 is covered above',th:'none'}};
+function classify(w){
+ const n=w.length,f=w.filter(x=>x==5).length,s=n-f;
+ if(s<=1)return'five';
+ if(f==0)return n%2?(n==5?'w5':'odd6'):'six';
+ let st=w.findIndex((x,i)=>x==6);const runs=[];let c=0;
+ for(let k=1;k<=n;k++){const x=w[(st+k)%n];if(x==5)c++;else{if(c)runs.push(c);c=0}}
+ const odd=runs.filter(r=>r%2).length;
+ if(odd==0)return'mixed';
+ if(s==2)return'two';
+ if(odd==1&&n%2==0)return'a9';
+ if(f==1)return'odd1';
+ if(n==7&&!(f==2&&runs.length==2))return'hub7';
+ if(odd==1)return'oddone';
+ return'multi';
+}
+function bracelets(n){const seen=new Set(),out=[];
+ for(let m=0;m<1<<n;m++){const w=[];for(let i=0;i<n;i++)w.push(m>>i&1?6:5);
+  let best=null;for(const v of[w,[...w].reverse()])for(let r=0;r<n;r++){const k=v.slice(r).concat(v.slice(0,r)).join('');if(best===null||k<best)best=k}
+  if(!seen.has(best)){seen.add(best);out.push(best.split('').map(Number))}}
+ return out}
+const cache={};const B=n=>cache[n]||(cache[n]=bracelets(n).map(w=>({w,k:classify(w)})));
+function glyph(w){const n=w.length,R=44,r=17,c=50;let p='';
+ for(let i=0;i<n;i++){const a0=2*Math.PI*i/n-Math.PI/2,a1=2*Math.PI*(i+1)/n-Math.PI/2,g=0.06;
+  const P=(a,rr)=>[(c+rr*Math.cos(a)).toFixed(1),(c+rr*Math.sin(a)).toFixed(1)];
+  const [x0,y0]=P(a0+g,R),[x1,y1]=P(a1-g,R),[x2,y2]=P(a1-g,r+3),[x3,y3]=P(a0+g,r+3);
+  p+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r+3} ${r+3} 0 0 0 ${x3} ${y3}Z" fill="${w[i]==5?'var(--five)':'var(--six)'}"/>`}
+ return`<svg viewBox="0 0 100 100" aria-hidden="true">${p}<circle cx="50" cy="50" r="${r}" fill="var(--ink)"/><text x="50" y="55.5" font-size="15" text-anchor="middle" fill="var(--bg)" font-weight="700">${n}</text></svg>`}
+const LAB={lp:'LEAN-PROVEN',lf:'LEAN-PROVEN, THIS HUB ONLY',op:'OPEN'};
+let sel=0;
+function det(it){const f=F[it.k];
+ $('det').innerHTML=`<div class="small">Selected wheel (neighbors in order)</div><div style="font-size:22px;font-weight:700;letter-spacing:1px">${it.w.join(' ')}</div><p style="margin:6px 0"><span class="pill ${f.st}">${LAB[f.st]}</span> ${f.name}</p><p class="small" style="margin:0">${f.cr}. Lean: <code>${f.th}</code></p>`}
+function draw(){const n=+$('n').value;$('nv').textContent=n;const L=B(n);
+ const c={lp:0,lf:0,op:0};L.forEach(x=>c[F[x.k].st]++);
+ $('cnt').textContent=`${L.length} wheels: ${c.lp} LEAN-PROVEN${c.lf?', '+c.lf+' at this hub only':''}, ${c.op} open`;
+ sel=Math.min(sel,L.length-1);
+ $('grid').innerHTML=L.map((x,i)=>`<button class="w ${F[x.k].st}${i==sel?' sel':''}" data-i="${i}" aria-label="${x.w.join(' ')}">${glyph(x.w)}${x.w.filter(v=>v==5).length}×5</button>`).join('');
+ det(L[sel])}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;sel=+b.dataset.i;draw()});
+$('n').addEventListener('input',()=>{sel=0;draw()});
+let bh='';for(let n=5;n<=16;n++){const L=B(n),c={lp:0,lf:0,op:0};L.forEach(x=>c[F[x.k].st]++);const t=L.length;
+ bh+=`<div class="r"><span>hub ${n}</span><div class="bar"><i style="width:${100*c.lp/t}%;background:var(--lp)"></i><i style="width:${100*c.lf/t}%;background:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)"></i><i style="width:${100*c.op/t}%;background:var(--opb)"></i></div><span>${Math.round(100*(c.lp+c.lf)/t)}% of ${t}</span></div>`}
+$('bars').innerHTML=bh;
+const order=['five','six','mixed','two','a9','odd1','oddone','hub7','w5','odd6','multi'];
+$('fam').innerHTML=order.map(k=>{const f=F[k];return`<tr><td>${f.name}</td><td><span class="pill ${f.st}">${LAB[f.st]}</span></td><td>${f.cr}</td><td><code>${f.th}</code></td></tr>`}).join('');
+draw();
+}
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body></html>

@@ -1,0 +1,1 @@
+3934 SPLITM fan1 3 5 B (Hubcap.one 0 4 <| Hubcap.one 1 2 <| Hubcap.two 2 3 4 <| Hubcap.two 2 4 5 <| Hubcap.two 3 4 2 <| Hubcap.one 5 1 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.nil) ## R (Hubcap.one 0 4 <| Hubcap.one 1 2 <| Hubcap.one 2 4 <| Hubcap.two 3 4 1 <| Hubcap.two 3 4 1 <| Hubcap.one 5 1 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.nil)

@@ -1,0 +1,13 @@
+46 (Hubcap.one 0 4 <| Hubcap.one 1 4 <| Hubcap.one 3 4 <| Hubcap.one 4 4 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.two 2 5 9 <| Hubcap.two 8 9 7 <| Hubcap.nil) Chk3
+47 (Hubcap.one 0 4 <| Hubcap.one 1 4 <| Hubcap.one 3 4 <| Hubcap.one 4 4 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.two 2 5 9 <| Hubcap.two 8 9 7 <| Hubcap.nil) Chk3
+81 (Hubcap.one 0 4 <| Hubcap.one 1 4 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.two 2 5 9 <| Hubcap.two 3 4 7 <| Hubcap.two 8 9 8 <| Hubcap.nil) Chk5
+82 (Hubcap.one 0 4 <| Hubcap.one 1 4 <| Hubcap.one 6 4 <| Hubcap.one 7 4 <| Hubcap.two 2 5 9 <| Hubcap.two 3 4 7 <| Hubcap.two 8 9 8 <| Hubcap.nil) Chk5
+167 (Hubcap.one 0 4 <| Hubcap.one 1 5 <| Hubcap.one 2 4 <| Hubcap.one 3 2 <| Hubcap.one 4 4 <| Hubcap.one 5 5 <| Hubcap.two 6 9 9 <| Hubcap.two 7 8 7 <| Hubcap.nil) Chk10
+168 (Hubcap.one 0 4 <| Hubcap.one 1 5 <| Hubcap.one 2 4 <| Hubcap.one 3 2 <| Hubcap.one 4 4 <| Hubcap.one 5 5 <| Hubcap.two 6 9 9 <| Hubcap.two 7 8 7 <| Hubcap.nil) Chk10
+180 (Hubcap.one 0 4 <| Hubcap.one 1 5 <| Hubcap.one 2 4 <| Hubcap.one 4 4 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.two 3 6 9 <| Hubcap.two 8 9 6 <| Hubcap.nil) Chk10
+202 (Hubcap.one 0 3 <| Hubcap.one 1 4 <| Hubcap.one 2 3 <| Hubcap.one 3 5 <| Hubcap.one 4 4 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 6 9 9 <| Hubcap.nil) Chk12
+203 (Hubcap.one 0 3 <| Hubcap.one 1 4 <| Hubcap.one 2 3 <| Hubcap.one 3 5 <| Hubcap.one 4 4 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 6 9 9 <| Hubcap.nil) Chk12
+226 (Hubcap.one 0 3 <| Hubcap.one 2 4 <| Hubcap.one 3 4 <| Hubcap.one 5 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 1 9 9 <| Hubcap.two 4 6 9 <| Hubcap.nil) Chk13
+227 (Hubcap.one 0 3 <| Hubcap.one 2 4 <| Hubcap.one 3 4 <| Hubcap.one 5 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 1 9 9 <| Hubcap.two 4 6 9 <| Hubcap.nil) Chk13
+277 (Hubcap.one 0 4 <| Hubcap.one 1 5 <| Hubcap.one 2 4 <| Hubcap.one 3 2 <| Hubcap.one 4 3 <| Hubcap.one 6 4 <| Hubcap.one 7 5 <| Hubcap.one 8 4 <| Hubcap.two 5 9 9 <| Hubcap.nil) Chk16
+279 (Hubcap.one 0 4 <| Hubcap.one 1 5 <| Hubcap.one 2 4 <| Hubcap.one 3 2 <| Hubcap.one 4 3 <| Hubcap.one 6 4 <| Hubcap.one 7 5 <| Hubcap.one 8 4 <| Hubcap.two 5 9 9 <| Hubcap.nil) Chk16

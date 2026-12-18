@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The n−2 fan for every n</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --fg:#1d222b; --muted:#5a6270; --line:#c9c4b6; --edge:#8d8a80;
+  --accent:#2f55d4; --accent-soft:#e3e9fb; --bad:#c92a2a; --ok:#1c7c54;
+  --c0:#a3adb9; --c1:#f2b84b; --c2:#5cc8b0; --c3:#f08a9b; --ink:#14171c; --amb:#b7791f;
+}
+@media (min-width:99999px){ :root:not([data-theme="light"]){
+  --bg:#14171c; --card:#1d222b; --fg:#e8e6df; --muted:#a3a9b4; --line:#3a414d; --edge:#6f7682;
+  --accent:#8fa8ff; --accent-soft:#232c4a; --bad:#ff8787; --ok:#69dbac; --amb:#f2b84b; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#14171c; --card:#1d222b; --fg:#e8e6df; --muted:#a3a9b4; --line:#3a414d; --edge:#6f7682;
+  --accent:#8fa8ff; --accent-soft:#232c4a; --bad:#ff8787; --ok:#69dbac; --amb:#f2b84b; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+h1{font-size:clamp(1.6rem,5vw,2.2rem);margin-bottom:10px}
+h2{font-size:1.3rem;margin:44px 0 10px}
+p{margin:10px 0}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.lead{font-size:1.08rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip.ok{color:var(--ok);border-color:var(--ok)} .chip.warn{color:var(--bad);border-color:var(--bad)}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+figure svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.two figure{margin:0;min-width:0}
+ol.moves{padding-left:1.3em} ol.moves li{margin:8px 0}
+/* drawing */
+svg text{font:600 14px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.e{stroke:var(--edge);stroke-width:1.5;fill:none}
+.e.faded{stroke-dasharray:3 5;opacity:.45}
+.mg{stroke:var(--accent);stroke-width:3;stroke-dasharray:7 5;fill:none}
+.ck{stroke:var(--accent);stroke-width:6;fill:none;stroke-linecap:round;opacity:.85}
+.hyp{stroke:var(--bad);stroke-width:4;stroke-dasharray:8 6;fill:none}
+.mg2{stroke:var(--amb);stroke-width:3;stroke-dasharray:7 5;fill:none}
+.ch1{stroke:var(--fg);stroke-width:3.5;stroke-dasharray:1 7;stroke-linecap:round;fill:none}
+.ch2{stroke:var(--accent);stroke-width:3;stroke-dasharray:9 5;fill:none}
+.n circle.b{stroke:var(--fg);stroke-width:1.5}
+.n.five circle.b{stroke:var(--accent);stroke-width:3}
+.n.faded{opacity:.4} .n.faded circle.b{stroke-dasharray:4 4}
+.cn{fill:var(--card)} .c0{fill:var(--c0)} .c1{fill:var(--c1)} .c2{fill:var(--c2)} .c3{fill:var(--c3)}
+.n text{fill:var(--fg)} .n.col text{fill:var(--ink)}
+.n .halo{fill:var(--fg);fill-opacity:0;stroke:var(--fg);stroke-width:1.5;stroke-dasharray:3 4}
+.n.click{cursor:pointer} .n.click:focus{outline:none} .n.click:focus .halo{stroke:var(--accent);stroke-width:3}
+.n.fail circle.b{stroke:var(--bad);stroke-width:4}
+.n.now circle.b{stroke-width:5}
+.x{stroke:var(--bad);stroke-width:4;stroke-linecap:round}
+/* widget */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.bar span{font-size:.85rem;color:var(--muted)}
+button{font:500 .9rem Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+button:disabled{opacity:.45;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--muted);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid var(--fg)}
+.verdict{border-left:4px solid var(--ok);background:var(--accent-soft);padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.verdict.bad{border-color:var(--bad)}
+#steps{padding-left:1.4em;margin:8px 0;font-size:.93rem} #steps li{margin:4px 0}
+#steps li.cur{font-weight:600} #steps li.failrow{color:var(--bad);font-weight:600}
+.tally{font-size:.9rem;color:var(--muted)}
+.tw{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted)}
+code{font-size:.88em;overflow-wrap:anywhere}
+main p,main li,figcaption{overflow-wrap:break-word}
+</style>
+<style>body{margin:0}.nbar{position:sticky;z-index:40;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:18px 0 0}.nbar input{flex:1 1 160px;accent-color:var(--accent)}.nbar .np,.nbar .nh{color:var(--muted);font-size:.85rem}.thm{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:14px 0}
+.pill{background:#1a7f37;color:#fff;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}</style>
+<style id="figsize">#fig1,#fig2,#fig8,#widget,#widget2,#fig4,#fig5,#fig6,#fig9,#fig10,#fig11,#fig12{max-height:min(56vh,460px)!important;width:auto!important;max-width:100%!important;height:auto;display:block;margin-left:auto;margin-right:auto}</style><link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#fdf6e3}</style>
+</head><body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html" aria-current="page">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header class="famhead"><div class="wrap">
+<p class="fh-kick">Families · n−2 fan</p>
+<h1>The n−2 fan is reducible for every hub degree</h1>
+<p class="fh-lede">In a smallest map that needs five colors, no country with n ≥ 6 neighbors has n − 2 pentagons in a row among them. This page is the proof a person can follow: for <b>even</b> n one merge and then greedy coloring (Franklin, 1922); for <b>odd</b> n a different merge and at most two Kempe swaps. Both arguments are the same for every n.</p>
+<div class="fh-novel"><span class="fh-nh">We are not aware of an earlier written proof of the odd case</span>The even case is Franklin's 1922 theorem, and Winn (1940) states the fan as known for every n &gt; 7. Our contribution is a short hand proof for odd n with at most two Kempe swaps, and a Lean proof for every n ≥ 6.</div>
+<div class="fh-stats"><div><b>Every n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fan_n2</code>, standard axioms only</span></div><div><b>Even n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fanEven</code>: one edge flip, then Franklin's 1922 merge and greedy coloring, no swaps</span></div><div><b>Odd n ≥ 7</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fanOdd</code>: one merge, at most two Kempe swaps</span></div></div>
+</div></header>
+<main>
+<div class="nbar" id="nbar"><label for="nall"><b>Hub size n = <span id="nallv">8</span></b> <span id="nallp" class="np"></span></label><input type="range" id="nall" min="6" max="12" step="1" value="8" aria-label="Hub size n"><span class="nh">Every drawing and both try-it panels follow this.</span></div>
+<h2>1. The picture</h2>
+<p>All drawings here are in the "circles and lines" form we use everywhere else: each circle is a country and each line is a shared border.</p>
+<figure>
+  <svg id="fig1" role="img" aria-label="The fan: a hub h with eight neighbors, six of them consecutive pentagons v1 to v6, and the outer countries e, r1 to r5, f beyond the pentagons."></svg>
+  <figcaption><b>The fan for n = <span class="nn">8</span>.</b> h is the big country. The blue circles v₁ to v<sub>n−2</sub> are the pentagons: count the lines at any of them and you get five. h₁ and h₂ are the two neighbors of h that can be anything. e = r₀, r₁, …, f = r<sub>n−2</sub> are the countries just beyond the pentagons. Each r sits between two pentagons and touches both. The rest of the map lies outside and is not drawn.</figcaption>
+</figure>
+
+<h2>2. The trick: remove the pentagons and merge</h2>
+<ol class="moves">
+  <li><b>Remove</b> the pentagons. That leaves a hole whose rim is h₂, e, r₁, r₂, …, f, h₁, with h sitting inside it.</li>
+  <li><b>Merge</b> h with every second country on the rim: e, r₂, r₄, …, f. They all border the hole, so they can be joined into one country through the hole without crossing anything.</li>
+  <li>The new map has fewer countries, so it <b>can be four-colored</b> (ours was the smallest that cannot). Call the merged country's color gray.</li>
+  <li><b>Un-merge.</b> We now have a proper coloring of everything except the pentagons, in which h, e, r₂, r₄, …, f are all gray.</li>
+</ol>
+<figure>
+  <svg id="fig2" role="img" aria-label="The pentagons are removed and h is joined to e, r2, r4 and f, which all become one gray country."></svg>
+  <figcaption id="cap2"></figcaption>
+</figure>
+<p><b>Why this helps.</b> A pentagon touches h, the two pentagons beside it, and two outer countries. One of those two outer countries is always gray, the same as h. So apart from its fellow pentagons, each pentagon sees only gray and <i>one</i> other color. The pentagons pair up: v₁ and v₂ share r₁, v₃ and v₄ share r₃, and so on.</p>
+
+<h2>3. Put the pentagons back: try it</h2>
+<p>Click h₁, h₂ or any odd outer country (dotted outline) to change its color, then watch how the pentagons get colored. Move the hub-size slider to an odd n to see where the argument breaks.</p>
+<figure>
+  <div class="bar" id="degbar" hidden></div>
+  <svg id="widget" role="group" aria-label="Interactive fan. Click the dotted countries to recolor them."></svg>
+  <div class="legend"><span><i style="background:var(--c0)"></i>0 gray</span><span><i style="background:var(--c1)"></i>1 amber</span><span><i style="background:var(--c2)"></i>2 teal</span><span><i style="background:var(--c3)"></i>3 pink</span></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <div class="bar">
+    <button id="bReset">Start over</button><button id="bNext">Next pentagon</button><button id="bAll">Show all</button><button id="bRand">Random colors</button>
+  </div>
+  <ol id="steps"></ol>
+  <p class="tally" id="tally"></p>
+  <figcaption>The gray countries are fixed by the merge. Every other color you can set here is one the smaller map might hand us, so the pentagons must be colorable for <i>all</i> of them.</figcaption>
+</figure>
+
+<h2>4. The two cases, in words</h2>
+<p>Start at v₁. It touches h (gray), h₂, and r₁, so it has at most one color left. Its partner v₂ shares r₁ with it. Now watch h₂'s color, call it <b>a</b>.</p>
+<p><b>Case 1: no odd outer country has color a.</b> Then a is always available for the second pentagon of each pair. Give v₂, v₄, v₆, … color a, and give each odd pentagon the one color that is neither a nor its outer country's color. The chain runs to the last pentagon v<sub>n−2</sub>, which gets a. Its only other neighbor is h₁, and h₁ touches h₂, so h₁ is not a. Done.</p>
+<p><b>Case 2: some odd outer country has color a.</b> Take the first one, between v<sub>2k−1</sub> and v<sub>2k</sub>. Color up to v<sub>2k−2</sub> as in Case 1. Then start from the far end and color backwards: each pentagon has two usable colors and only one already-colored neighbor, so there is always a choice. Finally v<sub>2k−1</sub> sits between a pentagon colored a and an outer country colored a. Both block the same color, so one color is still free. Done.</p>
+<h2>5. Why odd n is harder</h2>
+<p>For odd n the same merge leaves the chain of forced colors from Case 1 running into a wall at the far end. These colorings need Kempe chain swaps, and the next section gets round the problem with a different merge.</p>
+<figure>
+  <svg id="fig6" role="img" aria-label="n = 7 with five pentagons: amber is forced onto v2 and v4, and the last pentagon v5 touches gray, amber, pink and teal."></svg>
+  <figcaption><b>Odd n, n − 2 pentagons (n = 7).</b> Five pentagons do not pair up, and f cannot join the merge because it touches r₄, which is already merged. Here h₂ is amber and no odd outer country is amber, so amber is forced onto v₂ and v₄. The last pentagon v₅ touches gray (h, r₄), amber (v₄), pink (f) and teal (h₁). Nothing is left.</figcaption>
+</figure>
+<p><b>The exact failing set.</b> Call h₂'s color a. For odd n, the pentagons cannot be colored exactly when no odd outer country, f included, has color a. You can see this live by choosing 7 or 9 in the example above. CHECKED by brute force (0 mismatches for up to 14 pentagons, and the checker rejects a wrong rule).</p>
+<p><b>Why this merge cannot be rescued.</b> Swaps can repair these colorings, but the number of swaps needed grows with n (3, 4, 5, 5 at n = 7, 9, 11, 13 in our computer runs), so there is no single argument for all n. The wall is at the far end of the fan, a long way from where the forced color starts.</p>
+
+<h2>6. Odd n: a second merge that works</h2>
+<p>The second merge was found by a computer search over <i>every</i> way of merging countries round the hole (1.3 million of them at n = 11), measuring for each how many swaps its worst coloring needs. At n = 11 exactly one merge, with its mirror image, is best: it needs only two swaps. The same merge needs two swaps at n = 7, 9, 11 and 13 as well. Here it is.</p>
+<figure>
+  <svg id="fig8" role="img" aria-label="The second merge for n = 9: h2 is joined to r1, and h is joined to r3, r5 and f."></svg>
+  <figcaption><b>The second merge (n = <span id="n8">9</span>).</b> Two groups instead of one. h₂ is joined to r₁ (amber dashes), and h is joined to r₃, r₅, …, f (blue dashes). So h₂ and r₁ get one color, call it amber, and h, r₃, r₅, …, f get another, gray. The joins do not cross, so the map stays flat.</figcaption>
+</figure>
+<p><b>What this buys.</b> With the first merge the trouble was at the far end. With this one the pentagons can always be colored <i>unless e and r₂ have the same color</i>, and then the trouble is right at the start: v₁ and v₂ both need the same color. A problem in one small corner is something Kempe swaps can deal with.</p>
+<figure>
+  <div class="bar" id="degbar2" hidden></div><p class="tally">Odd n only: shown for n = <span id="n2w">9</span>.</p>
+  <svg id="widget2" role="group" aria-label="Interactive second merge. Click the dotted countries to recolor them."></svg>
+  <div class="legend"><span><i style="background:var(--c0)"></i>0 gray</span><span><i style="background:var(--c1)"></i>1 amber</span><span><i style="background:var(--c2)"></i>2 teal</span><span><i style="background:var(--c3)"></i>3 pink</span></div>
+  <div class="verdict" id="verdict2" aria-live="polite"></div>
+  <div class="bar">
+    <button id="b2e">e's chain stops short of r₂: swap it</button><button id="b2p">e's chain reaches r₂: swap r₁'s pocket</button><button id="b2u">Undo the swap</button>
+  </div>
+  <figcaption>Click e, r₂, the even outer countries or h₁ (dotted) to set the colors the smaller map might give. Gray and amber countries are fixed by the merge. The two swap buttons are the two things that can happen in the one-swap step below.</figcaption>
+</figure>
+<p><b>One swap.</b> Say e and r₂ are both pink, and teal is the color not used by h, h₂, e. Follow the pink-and-teal chain from e.</p>
+<ol class="moves">
+  <li>If it does not reach r₂, swap pink and teal along it. e becomes teal, r₂ stays pink, nothing gray or amber moves, and the pentagons can be colored.</li>
+  <li>If it does reach r₂, the chain is a fence round r₁ (figure below). Then r₁ can swap amber for gray along its own amber-and-gray chain, and that chain cannot get out past the fence to disturb anything else on the rim. With r₁ gray, v₁ takes teal, v₂ amber, v₃ teal, and teal is forced along the fan as before. This works unless teal runs all the way to the last pentagon and h₁ is teal.</li>
+</ol>
+<div class="two">
+<figure>
+  <svg id="fig9" role="img" aria-label="e and r2 are both pink and joined by a pink and teal chain outside the fan; v1 and v2 cannot be colored."></svg>
+  <figcaption><b>Stuck, with a fence.</b> e and r₂ are both pink and a pink-and-teal chain (dotted) joins them outside the fan. v₁ and v₂ would both need teal.</figcaption>
+</figure>
+<figure>
+  <svg id="fig10" role="img" aria-label="After swapping r1 from amber to gray inside the fence, all pentagons are colored."></svg>
+  <figcaption><b>After the swap.</b> r₁ is now gray. Teal is forced along until it meets r₄, which is teal; from there the rest is colored backwards from the far end.</figcaption>
+</figure>
+</div>
+<p><b>Two swaps.</b> What is left is the case where e and r₂ are pink, h₁ is teal, and every even outer country from r₄ on is amber or pink. Call the amber ones "amber evens". Now look at two other kinds of chain: the gray-and-pink chain from e, and the amber-and-teal chains.</p>
+<ol class="moves">
+  <li><b>Case A.</b> The gray-and-pink chain from e touches nothing else on the rim. Swap it: e becomes gray, different from r₂. Done.</li>
+  <li><b>Case B.</b> Some amber even is on an amber-and-teal chain that contains neither h₂ nor r₁. Swap that chain: the amber even becomes teal. Now teal can no longer run all the way to the end, so the one-swap step above finishes the job. That is the second swap.</li>
+  <li><b>Case C.</b> Otherwise every amber even hangs off h₂'s chain or r₁'s chain. Because chains cannot cross, the ones on r₁'s chain come first, the ones on h₂'s chain come after, and e's gray-and-pink chain can only come back to the rim in the stretch between them. Swap e's chain, and r₁'s chain too if it carries any amber even. The pentagons can then be colored by an explicit pattern (figure below).</li>
+</ol>
+<div class="two">
+<figure>
+  <svg id="fig11" role="img" aria-label="Case C before the swaps: a gray and pink chain from e to r5 encloses an amber and teal chain from r1 to r4."></svg>
+  <figcaption><b>Case C, before.</b> e's gray-and-pink chain (dotted) comes back at r₅. r₁'s amber-and-teal chain (blue dashes) reaches the amber even r₄ inside it. The other amber even, r₆, is on h₂'s chain (not drawn).</figcaption>
+</figure>
+<figure>
+  <svg id="fig12" role="img" aria-label="Case C after the swaps: e is gray, r5 pink, r1 and r4 teal, and all seven pentagons are colored."></svg>
+  <figcaption><b>Case C, after.</b> Both chains swapped: e is gray, r₅ pink, r₁ and r₄ teal. Now every pentagon has a color.</figcaption>
+</figure>
+</div>
+<p>That covers every possibility, and nothing in it depends on n. The full written proof is in our families paper (in preparation); the Lean proof is <code>not_embed_fanOdd</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Families/Fan2"><code>lean/Families/Fan2</code></a>.</p>
+
+<h2>7. Why the merges are allowed</h2>
+<p>Merging is only legal if the merged countries are all different and no two of them touch (otherwise the merged country would border itself). This uses Birkhoff's facts about a smallest counterexample: a loop of 3 countries is always three countries meeting at a point, a loop of 4 has nothing on one side, and a loop of 5 has at most one country on one side.</p>
+<div class="two">
+<figure>
+  <svg id="fig4" role="img" aria-label="If r2 touched r4, the loop r2, v3, v4, r4 would have r3 on one side and h on the other."></svg>
+  <figcaption><b>Two apart.</b> If r₂ touched r₄ (red), the loop r₂ v₃ v₄ r₄ would have 4 countries, with r₃ on one side and h on the other. A loop of 4 must have an empty side, so this cannot happen.</figcaption>
+</figure>
+<figure>
+  <svg id="fig5" role="img" aria-label="If e touched r4, the loop e, v1, h, v4, r4 would have v2 and v3 on one side and h1 and h2 on the other."></svg>
+  <figcaption><b>Further apart.</b> If e touched r₄ (red), the loop e v₁ h v₄ r₄ would have 5 countries, with v₂, v₃ on one side and h₁, h₂ on the other. A loop of 5 can have at most one country on one side.</figcaption>
+</figure>
+</div>
+<p>If two of them were the <i>same</i> country, the same loops appear one step shorter (a triangle that is not a meeting point, or a loop of 4 with both sides occupied). And h itself is not any r and touches no r, because h's neighbors are exactly the pentagons, h₁ and h₂.</p>
+<p>The second merge (section 6) is allowed for the same reasons. Its gray group h, r₃, r₅, …, f is checked by the two loops above, and h₂ cannot touch r₁ because the triangle h₂ v₁ r₁ would then have to be a meeting point of three countries, which it is not (e sits inside it).</p>
+
+<h2>8. How it is checked</h2>
+<div class="tw"><table>
+<tr><th>Part</th><th>Status</th></tr>
+<tr><td>Even n: Franklin's merge and greedy coloring (sections 2 to 4)</td><td><b>Hand proof</b> (Franklin 1922). <b>CHECKED</b> by brute force for n = 6, 8, …, 16, and the checker rejects a deliberately wrong criterion. <b>LEAN-PROVEN</b> for every even n (<code>not_embed_fanEven</code>).</td></tr>
+<tr><td>Odd n: the second merge and at most two swaps (section 6)</td><td><b>Hand proof.</b> <b>CHECKED</b> for n = 5 to 15 against every way the chains can link up (9.1 million cases), by a program independent of our reducibility engine; three deliberately wrong versions of the argument are rejected. <b>LEAN-PROVEN</b> for every odd n (<code>fan_core</code> for the coloring, <code>not_embed_fanOdd</code> for the whole statement).</td></tr>
+<tr><td>The merges are allowed (section 7)</td><td><b>Hand proof</b>, and part of the Lean theorems for every n.</td></tr>
+</table></div>
+<h2>9. In Lean</h2>
+<p>Both parities are one theorem, <code>not_embed_fan_n2</code>, built on the Lean port of the four color proof with standard axioms only. The odd merge is one the port accepts directly. Franklin's even merge is not, so the Lean proof first flips one edge (the border between the last two pentagons) and then merges; the flip lemma holds for any map. How the port stores maps, and this fan as a worked example you can click, is on <a href="background.html#dartlab">Graph concepts</a>. Sources: <code>lean/Families/Fan2/</code>.</p>
+</main>
+<script>
+(function(){
+const SUB='₀₁₂₃₄₅₆₇₈₉', CN=['gray','amber','teal','pink'];
+const sub=n=>String(n).split('').map(c=>SUB[+c]).join('');
+function label(name,m){
+  if(name==='h')return 'h'; if(name[0]==='h')return 'h'+sub(+name.slice(1));
+  const k=+name.slice(1);
+  if(name[0]==='r'){ if(k===0)return 'e'; if(k===m)return 'f'; }
+  return name[0]+sub(k);
+}
+const C=220,R1=105,R2=180;
+function geom(d,g){
+  g=g||2; const m=d-g, sh=(g-1)/2, st=2*Math.PI/d, P={h:[C,C]}, A={};
+  const at=(R,t)=>[C+R*Math.cos(Math.PI/2+t*st), C+R*Math.sin(Math.PI/2+t*st)];
+  const inner=['h'+g]; for(let i=1;i<=m;i++)inner.push('v'+i); for(let k=1;k<g;k++)inner.push('h'+k);
+  inner.forEach((x,k)=>{P[x]=at(R1,k+sh);});
+  for(let j=0;j<=m;j++){P['r'+j]=at(R2,j+.5+sh);A['r'+j]=j+.5+sh;}
+  const E=[];
+  inner.forEach((x,k)=>{E.push(['h',x]);E.push([x,inner[(k+1)%inner.length]]);});
+  for(let i=1;i<=m;i++){E.push(['v'+i,'r'+(i-1)]);E.push(['v'+i,'r'+i]);}
+  for(let j=0;j<m;j++)E.push(['r'+j,'r'+(j+1)]);
+  E.push(['r0','h'+g]);E.push(['r'+m,'h1']);
+  return {m,P,E,A,at,inner};
+}
+function draw(svg,o){
+  const g=geom(o.d,o.g), {m,P,E}=g, pad=o.pad||8, fails=o.fails||new Set(o.fail?[o.fail]:[]), fill=o.fill||{}, faded=o.faded||new Set(), click=o.click||new Set();
+  svg.setAttribute('viewBox',`${-pad} ${-pad} ${440+2*pad} ${440+2*pad}`);
+  const L=(a,b,c)=>`<line class="${c}" x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}"/>`;
+  let s='';
+  if(o.circuit){const c=o.circuit;for(let i=0;i+1<c.length;i++)s+=L(c[i],c[i+1],'ck');}
+  for(const [a,b] of E)s+=L(a,b,'e'+((faded.has(a)||faded.has(b))?' faded':''));
+  if(o.merge)for(const x of o.merge)s+=L('h',x,'mg');
+  if(o.merge2){const A=P.h2,B=P.r1,Cc=g.at(156,1.1);s+=`<path class="mg2" d="M${A[0].toFixed(1)} ${A[1].toFixed(1)}Q${Cc[0].toFixed(1)} ${Cc[1].toFixed(1)} ${B[0].toFixed(1)} ${B[1].toFixed(1)}"/>`;}
+  for(const [p,q,cl,bump] of (o.arcs||[])){const t0=g.A[p],t1=g.A[q];let d='';
+    for(let k=0;k<=60;k++){const t=k/60,R=R2+bump*Math.min(1,2.2*Math.sin(Math.PI*t)),pt=g.at(R,t0+(t1-t0)*t);d+=(k?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1);}
+    s+=`<path class="${cl}" d="${d}"/>`;}
+  if(o.hyp){const t0=g.A[o.hyp[0]],t1=g.A[o.hyp[1]];let d='';
+    for(let k=0;k<=60;k++){const t=k/60,R=R2+40*Math.min(1,2.2*Math.sin(Math.PI*t)),p=g.at(R,t0+(t1-t0)*t);d+=(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}
+    s+=`<path class="hyp" d="${d}"/>`;}
+  const names=['h',...g.inner]; for(let j=0;j<=m;j++)names.push('r'+j);
+  for(const x of names){
+    const [px,py]=P[x], r=x==='h'?22:18, f=fill[x], col=f!==undefined;
+    const cls=['n']; if(x[0]==='v')cls.push('five'); if(col)cls.push('col'); if(faded.has(x))cls.push('faded');
+    if(click.has(x))cls.push('click'); if(fails.has(x))cls.push('fail'); if(o.now===x)cls.push('now');
+    const lab=label(x,m);
+    const acc=click.has(x)?` role="button" tabindex="0" data-name="${x}" aria-label="${lab}, ${CN[f]}. Click to change color."`:'';
+    s+=`<g class="${cls.join(' ')}"${acc}>`;
+    if(click.has(x))s+=`<circle class="halo" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r+5}"/>`;
+    s+=`<circle class="b ${col?'c'+f:'cn'}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}"/><text x="${px.toFixed(1)}" y="${py.toFixed(1)}">${lab}</text>`;
+    if(fails.has(x))s+=`<line class="x" x1="${px-26}" y1="${py-26}" x2="${px-14}" y2="${py-14}"/><line class="x" x1="${px-14}" y1="${py-26}" x2="${px-26}" y2="${py-14}"/>`;
+    s+='</g>';
+  }
+  svg.innerHTML=s;
+}
+const grays=(d)=>{const m=d-2,T=['h'];for(let j=0;j<=m;j+=2)T.push('r'+j);return T;};
+// static figures
+function drawTop(d){const m=d-2;
+  draw(document.getElementById('fig1'),{d});
+  const T=grays(d),f={};T.forEach(x=>f[x]=0);const fd=new Set();for(let i=1;i<=m;i++)fd.add('v'+i);
+  draw(document.getElementById('fig2'),{d,fill:f,faded:fd,merge:T.slice(1)});
+  const nm=T.slice(1).map(x=>x==='r0'?'e':x===('r'+m)?'f':x.replace(/r(\d+)/,(_,k)=>'r'+String(k).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]))).join(', ');
+  document.getElementById('cap2').innerHTML=`<b>The merge (n = ${d}).</b> The pentagons are gone (faint). The dashed blue lines join h to ${nm}: these become one country, so they end up with one color. `+(d%2?`n is odd, so the last country f cannot join: it touches r<sub>${m-1}</sub>, which is already merged. Section 5 shows what goes wrong.`:`Because n is even, the last country f is one of them. That is the whole reason even n is easy.`);
+  const o=d%2?d:Math.min(d+1,11),mo=o-2,fd8=new Set(),f8={h:0,h2:1,r1:1},mg=[];for(let i=1;i<=mo;i++)fd8.add('v'+i);for(let j=3;j<=mo;j+=2){f8['r'+j]=0;mg.push('r'+j)}
+  draw(document.getElementById('fig8'),{d:o,fill:f8,faded:fd8,merge:mg,merge2:true});document.getElementById('n8').textContent=o;
+}
+window.drawTop=drawTop;
+draw(document.getElementById('fig4'),{d:8,pad:34,circuit:['r2','v3','v4','r4'],hyp:['r2','r4']});
+draw(document.getElementById('fig5'),{d:8,pad:34,circuit:['r0','v1','h','v4','r4'],hyp:['r0','r4']});
+
+draw(document.getElementById('fig6'),{d:7,fill:{h:0,r0:0,r2:0,r4:0,h2:1,h1:2,r1:2,r3:3,r5:3,v1:3,v2:1,v3:2,v4:1},fail:'v5'});
+if(document.getElementById('fig7'))draw(document.getElementById('fig7'),{d:9,g:3,fill:{h:0,r0:0,r2:0,r4:0,r6:0,h3:1,h2:2,h1:1,r1:2,r3:3,r5:2,v1:3,v2:1,v3:2,v4:1,v5:3},fail:'v6'});
+// ---- odd case: second merge ----
+(function(){
+  const fd=new Set();for(let i=1;i<=7;i++)fd.add('v'+i);
+  const base={h:0,h1:2,h2:1,r0:3,r1:1,r2:3,r3:0,r4:2,r5:0,r6:1,r7:0};
+  draw(document.getElementById('fig9'),{d:9,pad:44,fill:base,arcs:[['r0','r2','ch1',34]],fails:new Set(['v1','v2'])});
+  draw(document.getElementById('fig10'),{d:9,pad:44,fill:Object.assign({},base,{r1:0,v1:2,v2:1,v3:2,v4:3,v5:1,v6:2,v7:3}),arcs:[['r0','r2','ch1',34]]});
+  const cb={h:0,h1:2,h2:1,r0:3,r1:1,r2:3,r3:0,r4:1,r5:0,r6:1,r7:0};
+  draw(document.getElementById('fig11'),{d:9,pad:64,fill:cb,arcs:[['r0','r5','ch1',56],['r1','r4','ch2',30]],fails:new Set(['v1','v2'])});
+  draw(document.getElementById('fig12'),{d:9,pad:64,fill:Object.assign({},cb,{r0:0,r5:3,r1:2,r4:2,v1:3,v2:1,v3:2,v4:3,v5:1,v6:2,v7:3}),arcs:[['r0','r5','ch1',56],['r1','r4','ch2',30]]});
+})();
+(function(){
+  const W=document.getElementById('widget2'),V=document.getElementById('verdict2'),bar=document.getElementById('degbar2');
+  let st;
+  const init=d=>{const m=d-2,ev={};for(let j=4;j<m;j+=2)ev[j]=(j===4?2:1);st={d,b:2,x:3,y:3,ev,sw:null};render();};
+  const ring=()=>{const m=st.d-2,z=5-st.y,r=[];r[0]=st.sw==='e'?z:st.x;r[1]=st.sw==='p'?0:1;r[2]=st.y;
+    for(let j=3;j<=m;j++)r[j]=j%2?0:st.ev[j];return r;};
+  function color(r,m){const v=[];let best=1,pre=[];
+    const rec=i=>{if(i>m)return true;if(i>best){best=i;pre=v.slice();}
+      for(let c=1;c<=3;c++){if(c===r[i-1]||c===r[i])continue;if(i===1&&c===1)continue;if(i>1&&c===v[i-1])continue;if(i===m&&c===st.b)continue;
+        v[i]=c;if(rec(i+1))return true;}return false;};
+    return rec(1)?{ok:true,v}:{ok:false,stuck:best,pre};}
+  function render(){
+    const m=st.d-2,r=ring(),z=5-st.y,fill={h:0,h2:1,h1:st.b},click=new Set(['h1','r0','r2']);
+    r.forEach((c,j)=>fill['r'+j]=c);for(let j=4;j<m;j+=2)click.add('r'+j);
+    const res=color(r,m);let fails=null;
+    if(res.ok)for(let i=1;i<=m;i++)fill['v'+i]=res.v[i];
+    else if(st.x===st.y&&!st.sw)fails=new Set(['v1','v2']);
+    else{fails=new Set(['v'+res.stuck]);for(let i=1;i<res.stuck;i++)fill['v'+i]=res.pre[i];}
+    draw(W,{d:st.d,fill,click,fails});
+    const bad=st.x===st.y,hard=bad&&st.b===z&&!Object.values(st.ev).includes(z),Y=CN[st.y],Z=CN[z];let t;
+    if(!bad)t=`e is ${CN[st.x]} and r₂ is ${Y}: different, so the pentagons can be colored at once.`;
+    else if(!st.sw)t=`<b>Stuck.</b> e and r₂ are both ${Y}, so v₁ and v₂ would both need ${Z}. `+(hard?`This is the hard kind: h₁ is ${Z} and no even outer country from r₄ on is ${Z}. Try both buttons.`:`One swap fixes it. Which one depends on how the ${Y}-and-${Z} chain from e runs: try both buttons.`);
+    else if(st.sw==='e')t=`The ${Y}-and-${Z} chain from e did not reach r₂, so it was swapped. e is now ${Z}, different from r₂, and the pentagons can be colored.`;
+    else if(res.ok)t=`The chain from e to r₂ fences off r₁, so r₁ swapped amber for gray without disturbing the rest of the rim. The pentagons can be colored.`;
+    else t=`<b>Still stuck.</b> r₁ is gray now, but ${Z} is forced onto v₁, v₃, v₅, … all the way to the last pentagon, which touches h₁ (${Z}). One swap is not enough here: this is the two-swap case described below.`;
+    V.innerHTML=t;V.className='verdict'+(res.ok?'':' bad');
+    document.getElementById('b2e').disabled=!bad||!!st.sw;document.getElementById('b2p').disabled=!bad||!!st.sw;document.getElementById('b2u').disabled=!st.sw;
+    bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===st.d)));
+  }
+  function cyc(x){st.sw=null;
+    if(x==='h1')st.b=5-st.b;else if(x==='r0')st.x=st.x===0?2:st.x===2?3:0;else if(x==='r2')st.y=5-st.y;
+    else{const j=+x.slice(1);st.ev[j]=st.ev[j]%3+1;}
+    render();const el=W.querySelector(`[data-name="${x}"]`);if(el)el.focus({preventScroll:true});}
+  W.addEventListener('click',e=>{const g=e.target.closest('[data-name]');if(g)cyc(g.dataset.name);});
+  W.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-name]');if(g){e.preventDefault();cyc(g.dataset.name);}});
+  window.fanW2=d=>{init(d);document.getElementById('n2w').textContent=d};[7,9,11].forEach(d=>{const b=document.createElement('button');b.textContent=d;b.dataset.d=d;b.onclick=()=>init(d);bar.appendChild(b);});
+  document.getElementById('b2e').onclick=()=>{st.sw='e';render();};
+  document.getElementById('b2p').onclick=()=>{st.sw='p';render();};
+  document.getElementById('b2u').onclick=()=>{st.sw=null;render();};
+  window.__fan2={get:()=>st,ring,color};
+  init(9);
+})();
+// ---- the coloring procedure of the proof ----
+// st = {d, a, b, s:{oddIndex: color}}
+function solve(st){
+  const m=st.d-2, col={}, steps=[];
+  const ringCol=j=>j%2===0&&!(m%2===1&&j===m)?0:st.s[j];
+  const nb=i=>{const r=[['h',0],['r'+(i-1),ringCol(i-1)],['r'+i,ringCol(i)]];
+    if(i===1)r.push(['h2',st.a]); else if(col[i-1]!==undefined)r.push(['v'+(i-1),col[i-1]]);
+    if(i===m)r.push(['h1',st.b]); else if(col[i+1]!==undefined)r.push(['v'+(i+1),col[i+1]]);
+    return r;};
+  const put=(i,want)=>{const n=nb(i),bl=new Set(n.map(x=>x[1])),free=[1,2,3].filter(c=>!bl.has(c));
+    let c=free.includes(want)?want:free[0];
+    steps.push({i,c,nb:n,free}); if(c===undefined)return false; col[i]=c; return true;};
+  let J=null; for(let j=1;j<=m;j+=2)if(st.s[j]===st.a){J=j;break;}
+  const fwdTo=J===null?m:J-1;
+  for(let i=1;i<=fwdTo;i++) if(!put(i,i%2===0?st.a:-1)) return {steps,fail:i,J,col};
+  if(J!==null){ for(let i=m;i>J;i--) if(!put(i,-1)) return {steps,fail:i,J,col};
+    if(!put(J,-1)) return {steps,fail:J,J,col}; }
+  return {steps,fail:null,J,col};
+}
+function brute(st){ // does any proper coloring of the pentagons exist?
+  const m=st.d-2, ringCol=j=>j%2===0&&!(m%2===1&&j===m)?0:st.s[j], c=[];
+  const rec=i=>{ if(i>m)return true;
+    for(let x=1;x<=3;x++){ if(x===ringCol(i-1)||x===ringCol(i))continue;
+      if(i===1&&x===st.a)continue; if(i>1&&x===c[i-1])continue; if(i===m&&x===st.b)continue;
+      c[i]=x; if(rec(i+1))return true; } return false; };
+  return rec(1);
+}
+function allStates(d){ const m=d-2, odd=[]; for(let j=1;j<=m;j+=2)odd.push(j); const out=[];
+  for(let a=1;a<=3;a++)for(let b=1;b<=3;b++){ if(a===b)continue;
+    const rec=(k,s)=>{ if(k===odd.length){out.push({d,a,b,s:Object.assign({},s)});return;}
+      for(let x=1;x<=3;x++){ if(m%2===1&&odd[k]===m&&x===b)continue; s[odd[k]]=x; rec(k+1,s);} };
+    rec(0,{}); }
+  return out; }
+window.__fan={solve,brute,allStates};
+
+// ---- widget ----
+const DEF={6:{a:1,b:2,s:{1:3,3:1}},7:{a:1,b:2,s:{1:2,3:3,5:3}},8:{a:1,b:2,s:{1:2,3:1,5:3}},9:{a:1,b:3,s:{1:2,3:3,5:3,7:2}},10:{a:1,b:2,s:{1:3,3:2,5:3,7:2}},11:{a:1,b:3,s:{1:2,3:3,5:2,7:3,9:2}},12:{a:1,b:2,s:{1:3,3:2,5:3,7:2,9:3}}};
+let st, res, shown;
+const W=document.getElementById('widget'), V=document.getElementById('verdict'), S=document.getElementById('steps'), TL=document.getElementById('tally');
+const lab=x=>label(x,st.d-2);
+function setDeg(d){ st={d,a:DEF[d].a,b:DEF[d].b,s:Object.assign({},DEF[d].s)}; recompute(); tally(); }
+function recompute(){ res=solve(st); shown=res.steps.length; render(); }
+function render(){
+  const m=st.d-2, fill={h:0,h2:st.a,h1:st.b}, click=new Set(['h1','h2']);
+  for(let j=0;j<=m;j++){ if(j%2===0&&!(m%2===1&&j===m))fill['r'+j]=0; else{fill['r'+j]=st.s[j];click.add('r'+j);} }
+  let fail,now;
+  res.steps.slice(0,shown).forEach((t,k)=>{ if(t.c!==undefined)fill['v'+t.i]=t.c; else fail='v'+t.i; if(k===shown-1&&shown<res.steps.length)now='v'+t.i; });
+  draw(W,{d:st.d,fill,click,fail,now});
+  const aN=CN[st.a];
+  let v;
+  if(res.fail!==null){ v=`<b>Stuck.</b> No odd outer country is ${aN} (h₂'s color), so ${aN} is forced onto every second pentagon up to ${lab('v'+(m-1))}. The last pentagon ${lab('v'+m)} then touches all four colors. With n odd this coloring needs a Kempe swap.`; }
+  else if(res.J===null){ v=`<b>Case 1.</b> No odd outer country is ${aN} (h₂'s color). So ${aN} goes on every second pentagon, right to the end. The last one is fine because h₁ touches h₂ and so is not ${aN}.`; }
+  else { v=`<b>Case 2.</b> ${lab('r'+res.J)} is ${aN}, the same as h₂. Color forwards up to there, then backwards from the far end, and finish at ${lab('v'+res.J)}: its two ${aN} neighbors block only one color.`; }
+  V.innerHTML=v; V.className='verdict'+(res.fail!==null?' bad':'');
+  S.innerHTML=res.steps.slice(0,shown).map((t,k)=>{
+    const by={}; t.nb.forEach(([x,c])=>{(by[c]=by[c]||[]).push(lab(x));});
+    const seen=Object.keys(by).map(c=>`${CN[c]} (${by[c].join(', ')})`).join(', ');
+    if(t.c===undefined)return `<li class="failrow">${lab('v'+t.i)} touches ${seen}. Nothing is left.</li>`;
+    const why=t.free.length===1?`Only ${CN[t.c]} is left.`:`${t.free.map(c=>CN[c]).join(' or ')} would do; take ${CN[t.c]}.`;
+    return `<li class="${k===shown-1?'cur':''}">${lab('v'+t.i)} touches ${seen}. ${why}</li>`;}).join('');
+  document.getElementById('bNext').disabled=shown>=res.steps.length;
+  document.querySelectorAll('#degbar button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===st.d)));
+}
+function tally(){ const all=allStates(st.d), bad=all.filter(x=>solve(x).fail!==null).length;
+  TL.innerHTML=`For n = ${st.d} there are ${all.length} ways to color the dotted countries. The pentagons cannot be colored in <b>${bad}</b> of them`+(bad?` (exactly those where no odd outer country, f included, has h₂'s color).`:`. That is the theorem for this n.`); }
+const nxt=(c,ex)=>{do{c=c%3+1;}while(ex.includes(c));return c;};
+function cyc(x){ const m=st.d-2;
+  if(x==='h2')st.a=nxt(st.a,[st.b]);
+  else if(x==='h1'){st.b=nxt(st.b,[st.a]); if(m%2===1&&st.s[m]===st.b)st.s[m]=nxt(st.s[m],[st.b]);}
+  else{const j=+x.slice(1); st.s[j]=nxt(st.s[j],(m%2===1&&j===m)?[st.b]:[]);}
+  recompute(); const el=W.querySelector(`[data-name="${x}"]`); if(el)el.focus({preventScroll:true}); }
+W.addEventListener('click',e=>{const g=e.target.closest('[data-name]'); if(g)cyc(g.dataset.name);});
+W.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ')return; const g=e.target.closest('[data-name]'); if(g){e.preventDefault();cyc(g.dataset.name);} });
+const bar=document.getElementById('degbar');
+[6,7,8,9,10].forEach(d=>{const b=document.createElement('button');b.textContent=d+(d%2?' (odd)':'');b.dataset.d=d;b.onclick=()=>setDeg(d);bar.appendChild(b);});
+document.getElementById('bReset').onclick=()=>{shown=0;render();};
+document.getElementById('bNext').onclick=()=>{if(shown<res.steps.length){shown++;render();}};
+document.getElementById('bAll').onclick=()=>{shown=res.steps.length;render();};
+document.getElementById('bRand').onclick=()=>{const all=allStates(st.d);st=all[Math.floor(Math.random()*all.length)];recompute();};
+setDeg(8);window.fanW1=setDeg;
+})();
+(function(){const sl=document.getElementById('nall'),nb=document.getElementById('nbar'),nav=document.getElementById('sitenav');
+ const fit=()=>{nb.style.top=(nav?(window.navShownH?navShownH():nav.offsetHeight):0)+'px'};fit();addEventListener('resize',fit);
+ const go=()=>{const d=+sl.value;document.getElementById('nallv').textContent=d;document.getElementById('nallp').textContent=d%2?'(odd)':'(even)';
+  document.querySelectorAll('.nn').forEach(e=>e.textContent=d);window.drawTop(d);window.fanW1(d);window.fanW2(d%2?Math.min(d,11):Math.min(d+1,11));};
+ sl.addEventListener('input',go);go();})();
+</script><section id="confnums" class="confnums" style="padding:28px max(5vw,16px);max-width:1100px;margin:0 auto"><h2>Configuration numbers</h2><p>Only the smallest member, at hub degree 5, is in the Robertson, Sanders, Seymour and Thomas list of 633: it is configuration 1. The theorem on this page starts at n = 6, so it does not cover that member. A Lean check outside the proof (<code>rsst_scan</code>) reads the shape of each of the 633 configurations off its map and finds the n−2 fan only at configuration 1, hub 5. No member with hub degree 6 or more is on the list.</p></section>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body></html>

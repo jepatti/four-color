@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coloring playground</title>
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--panel:#fff;--ink:#191919;--mute:#5f5f5f;--rule:#e3e0d8;--acc:#257de0;--bad:#d1242f;
+ --k0:#e9604f;--k1:#f2b600;--k2:#2a9d5c;--k3:#3a78d8;--empty:#ecebe6;--lp:#257de0;--so:#f47230}
+@media (min-width:99999px){:root{color-scheme:dark;--bg:#141414;--panel:#1d1d1d;--ink:#efefef;--mute:#a3a3a3;--rule:#333;--acc:#338ced;--bad:#ff6b6b;--empty:#2c2c2c;--lp:#338ced;--so:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 20px}
+.kick{font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;margin:12px 0}
+h2{font-size:24px;margin:0 0 8px}
+.lede{font-size:18px;color:var(--mute);max-width:760px;margin:0}
+section{padding:30px 0;border-top:1px solid var(--rule)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:8px;touch-action:manipulation}
+.board svg{width:100%;height:auto;display:block;user-select:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl .lab{font-size:13px;color:var(--mute);width:100%}
+button{font:inherit;font-size:14.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sw{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid transparent;font:700 13px ui-monospace,monospace;color:#fff}
+.sw.clr{width:auto;padding:0 12px;border-radius:19px;background:#fff;color:var(--ink);border:2px solid #aaa;font:600 14px system-ui,sans-serif}.sw.clr[aria-pressed=true]{background:#fff;border-color:var(--ink);outline:none}
+.sw[aria-pressed=true]{border-color:var(--ink);background:inherit;outline:2px solid var(--bg);outline-offset:-5px}
+.msg{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:15px;min-height:64px}
+.stats{font:13px ui-monospace,monospace;color:var(--mute)}
+.tag{display:inline-block;font:600 11px/1.6 ui-monospace,Menlo,monospace;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap;vertical-align:2px}
+.tag.lp{background:var(--lp)}.tag.so{background:var(--so)}
+.fam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.fam.three{grid-template-columns:minmax(0,1fr) 250px 260px}
+.chaincol[hidden]{display:none}
+.chaincol h3{margin:0;font-size:17px}
+@media(max-width:1020px){.fam.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fam.three .board{grid-column:1/-1}
+.palrow{margin:8px 4px 0}.board .palrow .lab{width:auto!important;margin-right:4px}.bhint{margin:4px 4px 2px;color:var(--mute)}
+@media(max-width:1020px){.fam.three .bcol{grid-column:1/-1}}}
+@media(max-width:820px){.fam,.fam.three{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+a{color:var(--acc)}
+.small{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%}
+.hit{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hit:focus{outline:none}.hit:focus-visible circle:last-of-type{stroke:var(--acc);stroke-width:.03}
+#chPairs button{text-align:left;line-height:1.25}
+.ok{color:#1a7f37;font-weight:600}.no{color:var(--bad);font-weight:600}
+</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#ffffff}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html" aria-current="page">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header><div class="wrap">
+  <div class="kick">Four color theorem · try it yourself</div>
+  <h1>Coloring playground</h1>
+  <p class="lede">Color a map so that neighbors differ, using four colors. The theorem says you can always do it, but by hand it is not always easy. Below the free play, color the real configurations from our family theorems and see where a Kempe swap is needed.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Free play</h2>
+  <p class="small" style="margin-top:0"><b>Map</b>: color the countries. <b>Net</b>: the same puzzle drawn as a graph, one dot per country and a line between neighbors. </p>
+  <div class="play">
+    <div class="bcol"><div class="board"><svg id="fp" viewBox="0 0 800 560" role="img" aria-label="Coloring board"></svg>
+      <div class="ctl palrow" id="pal"><span class="lab">Paint with (keys 1–4, 0 to clear):</span></div>
+      <p class="small bhint">Pick a color, then click a country. Clashing borders turn red.</p></div></div>
+    <div class="side">
+      <div class="ctl"><span class="lab">View</span><button id="mMap" aria-pressed="true">Map</button><button id="mNet" aria-pressed="false">Net</button></div>
+      <div class="ctl"><span class="lab">Difficulty</span><button data-d="12">Easy</button><button data-d="28">Medium</button><button data-d="55">Hard</button><button data-d="90">Expert</button></div>
+      <div class="ctl"><button id="hint">Hint</button><button id="clr">Clear all</button><button id="newP">New map</button></div>
+      <div class="msg" id="fmsg" aria-live="polite"></div>
+      <div class="stats" id="fstat"></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Our family results, hands on</h2>
+  <p class="small" style="margin-top:0">Each configuration sits inside a ring of outside countries (gray edge). The ring is already colored, as if the rest of the map were done. Color the inside. Some ring colorings fit; for others no coloring of the inside exists, and the proof has to change the ring first with Kempe swaps outside. Numbers on inside countries are their numbers of neighbors.</p>
+  <div class="tabs" id="ftabs" role="group" aria-label="Family"></div>
+  <div class="fam three" id="famgrid">
+    <div class="bcol"><div class="board"><svg id="fs" viewBox="-1.46 -1.46 2.92 2.92" role="img" aria-label="Configuration"></svg>
+      <div class="ctl palrow" id="fpal"><span class="lab">Paint with:</span></div>
+      <p class="small bhint">Pick a color, then click an inside country.</p></div></div>
+    <div class="side">
+      <div id="finfo" class="small" style="color:var(--ink)"></div>
+      <div class="ctl"><span class="lab" id="nlab">Hub degree n</span><input type="range" id="nsl" min="6" max="14" step="1"></div>
+      <div class="ctl"><span class="lab">Ring coloring</span><button data-r="easy">Fits easily</button><button data-r="tricky">Fits, tricky</button><button data-r="stuck">Stuck</button></div>
+      <div class="ctl"><button id="rswap" aria-pressed="false" title="Click a ring country, then one of the other color: swaps that stretch of the ring">Swap a ring run</button><button id="freveal">Show a solution</button><button id="fclr">Clear inside</button></div>
+      <div class="msg" id="fmsg2" aria-live="polite"></div>
+    </div>
+    <div class="side chaincol" id="chainCol">
+      <h3>Kempe chains</h3>
+      <div class="small" id="chIntro">Only needed when the ring coloring is stuck. Pick <b>Stuck</b> to try it.</div>
+      <div class="ctl"><button id="chOn" aria-pressed="false">Show Kempe chains</button></div>
+      <div id="chainBox" hidden>
+        <div class="ctl"><span class="lab">Color pairing: which two colors form each kind of chain</span></div>
+        <div class="ctl" id="chPairs"></div>
+        <div class="small" id="chLay" style="margin:6px 0;color:var(--ink)"></div>
+        <div class="ctl"><button id="chPrev">← Layout</button><button id="chNext">Layout →</button><button id="chFind">Find the swap</button><button id="chDo">Do the swap</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="small">"Swap a ring run" swaps two colors along one stretch of the ring, the simplest way a Kempe chain outside could run. The proofs handle every way the chains could run outside, not only this one.</p>
+</div></section>
+
+<footer style="padding:24px 0 60px;border-top:1px solid var(--rule)"><div class="wrap small"><a href="index.html">Home</a> · <a href="background.html#kempe">Kempe chains explained</a> · Maps are random each time: Voronoi countries of random points, and their Delaunay net.</div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;if(p)p.appendChild(e);return e};
+const K=['var(--k0)','var(--k1)','var(--k2)','var(--k3)'],KN=['red','yellow','green','blue'],KL=['A','B','C','D'];
+const pressed=(b,v)=>b.setAttribute('aria-pressed',v?'true':'false');
+let rnd=Math.random;
+
+/* ---------- geometry: points, Delaunay, Voronoi ---------- */
+const W=800,H=560;
+function points(n){const pts=[],m=Math.sqrt(W*H/n)*0.55;let tries=0;while(pts.length<n&&tries<20000){tries++;const p=[20+rnd()*(W-40),20+rnd()*(H-40)];if(pts.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>m))pts.push(p)}return pts}
+function clip(poly,a,b,j){// keep side closer to a than b
+ const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny;const out=[];
+ for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P.p),fq=f(Q.p);
+  if(fp<=0)out.push(P);
+  if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);const X={p:[P.p[0]+t*(Q.p[0]-P.p[0]),P.p[1]+t*(Q.p[1]-P.p[1])],s:fp<0?j:P.s};out.push(X)}}
+ // edge source: vertex.s = source tag of the edge starting at this vertex
+ return out}
+function voronoi(pts){const n=pts.length,cells=[];
+ for(let i=0;i<n;i++){let poly=[{p:[0,0],s:-1},{p:[W,0],s:-1},{p:[W,H],s:-1},{p:[0,H],s:-1}];
+  const ord=[...pts.keys()].filter(j=>j!==i).sort((a,b)=>Math.hypot(pts[a][0]-pts[i][0],pts[a][1]-pts[i][1])-Math.hypot(pts[b][0]-pts[i][0],pts[b][1]-pts[i][1]));
+  for(const j of ord){poly=clipT(poly,pts[i],pts[j],j);}
+  cells.push(poly)}
+ const adj=pts.map(()=>new Set()),seg=[];
+ cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s>=0&&Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>1.5){adj[i].add(v.s);adj[v.s].add(i);if(i<v.s)seg.push([i,v.s,v.p,w.p])}}));
+ return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg}}
+function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'entering' point lies on bisector
+ const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny;const out=[];
+ for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P.p),fq=f(Q.p);
+  if(fp<=0)out.push({p:P.p,s:P.s});
+  if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);const X=[P.p[0]+t*(Q.p[0]-P.p[0]),P.p[1]+t*(Q.p[1]-P.p[1])];
+   if(fp<0)out.push({p:X,s:j});else{out.push({p:X,s:P.s})}}}
+ // fix: the edge leaving an 'exit' point (fp<0->fq>0) runs along the bisector to the 'entry' point
+ return out}
+
+/* ---------- solver ---------- */
+function solve(adj,fixed,limit=300000){const n=adj.length,c=fixed.slice();let steps=0;
+ const order=[...Array(n).keys()].filter(i=>c[i]<0).sort((a,b)=>adj[b].length-adj[a].length);
+ function ok(v,k){for(const w of adj[v])if(c[w]===k)return false;return true}
+ for(let v=0;v<n;v++)if(c[v]>=0)for(const w of adj[v])if(c[w]===c[v])return null;
+ function rec(i){if(++steps>limit)throw 0;if(i===order.length)return true;
+  // pick most constrained remaining
+  let best=i,bs=-1;for(let j=i;j<order.length;j++){const v=order[j];const s=new Set();for(const w of adj[v])if(c[w]>=0)s.add(c[w]);if(s.size>bs){bs=s.size;best=j}}
+  [order[i],order[best]]=[order[best],order[i]];const v=order[i];
+  for(let k=0;k<4;k++)if(ok(v,k)){c[v]=k;if(rec(i+1))return true;c[v]=-1}
+  [order[i],order[best]]=[order[best],order[i]];return false}
+ try{return rec(0)?c:null}catch(e){return undefined}}
+function count(adj,fixed,cap=5000){const n=adj.length,c=fixed.slice(),free=[...Array(n).keys()].filter(i=>c[i]<0);let cnt=0;
+ function rec(i){if(cnt>=cap)return;if(i===free.length){cnt++;return}const v=free[i];
+  for(let k=0;k<4;k++){let ok=true;for(const w of adj[v])if(c[w]===k){ok=false;break}if(ok){c[v]=k;rec(i+1);c[v]=-1}}}
+ rec(0);return cnt}
+function chain(adj,col,s,a,b){const seen=new Set([s]),st=[s];while(st.length){const u=st.pop();for(const w of adj[u])if(!seen.has(w)&&(col[w]===a||col[w]===b)){seen.add(w);st.push(w)}}return seen}
+
+/* ---------- free play ---------- */
+let mode='map',N=28,G=null,col=[],cur=0,kem=false,kemSel=null,moves=0,pts=[];
+function palette(box,onpick,getCur){box.querySelectorAll('.sw').forEach(b=>b.remove());
+ for(let k=0;k<4;k++){const b=document.createElement('button');b.className='sw';b.style.background=K[k];b.textContent=KL[k];b.setAttribute('aria-label',KN[k]);pressed(b,getCur()===k);b.onclick=()=>onpick(k);box.appendChild(b)}
+ {const b=document.createElement('button');b.className='sw clr';b.textContent='Clear';b.title='Clear a country (key 0)';b.setAttribute('aria-label','clear a country');pressed(b,getCur()===-1);b.onclick=()=>onpick(-1);box.appendChild(b)}}
+function newMap(){pts=points(N);G=voronoi(pts);col=pts.map(()=>-1);moves=0;kemSel=null;draw();say('A new map with '+pts.length+' countries. Every one needs a color.')}
+function say(t){$('fmsg').innerHTML=t}
+function conflicts(){let c=0;for(const [i,j] of G.seg)if(col[i]>=0&&col[i]===col[j])c++;if(mode==='net'){}return c}
+function edgesNet(){const E=[];G.adj.forEach((a,i)=>a.forEach(j=>{if(i<j)E.push([i,j])}));return E}
+function clickRegion(i){
+ if(kem){if(kemSel===null||kemSel===i&&false){if(col[i]<0){say('Kempe swap needs a colored country. Pick one.');return}kemSel=i;draw();say(`Now pick the second color. The ${KN[col[i]]}/? chain from this country will swap.`);return}
+  kemSel=i;draw();return}
+ if(col[i]===cur)return;col[i]=cur;moves++;draw();status()}
+function status(){const left=col.filter(c=>c<0).length,cf=conflicts();
+ $('fstat').textContent=`${moves} moves · ${left} uncolored · ${cf} clashes`;
+ if(!left&&!cf)say(`<span class="ok">Solved!</span> ${pts.length} countries, four colors, ${moves} moves.`)}
+function draw(){const s=$('fp');s.innerHTML='';
+ if(mode==='map'){G.cells.forEach((poly,i)=>{const p=el('polygon',{points:poly.map(q=>q.join(',')).join(' '),fill:col[i]<0?'var(--empty)':K[col[i]],stroke:'var(--panel)','stroke-width':1,class:'hit',tabindex:0,role:'button','aria-label':'country '+(i+1)},s);
+   p.addEventListener('click',()=>clickRegion(i));p.addEventListener('keydown',e=>{if(e.key==='Enter')clickRegion(i)})});
+  for(const [i,j,a,b] of G.seg){const bad=col[i]>=0&&col[i]===col[j];el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:bad?'var(--bad)':'var(--ink)','stroke-width':bad?5:1.6,'stroke-linecap':'round','pointer-events':'none'},s)}
+  el('rect',{x:1,y:1,width:W-2,height:H-2,fill:'none',stroke:'var(--ink)','stroke-width':2.5,'pointer-events':'none'},s);
+  if(kem&&kemSel!==null){const c=G.cells[kemSel];el('polygon',{points:c.map(q=>q.join(',')).join(' '),fill:'none',stroke:'var(--ink)','stroke-width':4,'stroke-dasharray':'8 5','pointer-events':'none'},s)}}
+ else{for(const [i,j] of edgesNet()){const bad=col[i]>=0&&col[i]===col[j];el('line',{x1:pts[i][0],y1:pts[i][1],x2:pts[j][0],y2:pts[j][1],stroke:bad?'var(--bad)':'var(--mute)','stroke-width':bad?5:1.6},s)}
+  const r=N>60?9:N>30?12:15;
+  pts.forEach((p,i)=>{const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':'dot '+(i+1)},s);
+   el('circle',{cx:p[0],cy:p[1],r:r+5,fill:'transparent'},g);
+   el('circle',{cx:p[0],cy:p[1],r,fill:col[i]<0?'var(--panel)':K[col[i]],stroke:kem&&kemSel===i?'var(--ink)':col[i]<0?'var(--mute)':'var(--panel)','stroke-width':kem&&kemSel===i?4:2},g);
+   if(col[i]>=0&&N<=60)el('text',{x:p[0],y:p[1]+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff','pointer-events':'none'},g,KL[col[i]]);
+   g.addEventListener('click',()=>clickRegion(i));g.addEventListener('keydown',e=>{if(e.key==='Enter')clickRegion(i)})})}
+ status()}
+function pick(k){if(k>=0&&kem&&kemSel!==null&&col[kemSel]>=0){const a=col[kemSel];if(k===a){say('Pick a different second color.');return}
+  const ch=chain(G.adj,col,kemSel,a,k);for(const u of ch)col[u]=col[u]===a?k:a;moves++;
+  say(`Swapped ${KN[a]} and ${KN[k]} on a chain of ${ch.size} countries. The coloring stays proper wherever it was proper.`);kemSel=null;draw();return}
+ cur=k;palette($('pal'),pick,()=>cur)}
+palette($('pal'),pick,()=>cur);
+$('mMap').onclick=()=>{mode='map';pressed($('mMap'),1);pressed($('mNet'),0);draw()};
+$('mNet').onclick=()=>{mode='net';pressed($('mNet'),1);pressed($('mMap'),0);draw()};
+document.querySelectorAll('[data-d]').forEach(b=>{b.onclick=()=>{N=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>pressed(x,x===b));newMap()};pressed(b,+b.dataset.d===N)});
+$('newP').onclick=newMap;$('clr').onclick=()=>{col=col.map(()=>-1);moves=0;draw();say('Cleared.')};
+$('hint').onclick=()=>{const s=solve(G.adj,col);if(s===undefined){say('Too many cases to search quickly. Try a few more countries first.');return}
+ if(s===null){say('<span class="no">Stuck:</span> no way to finish from these colors. Change some and try again.');return}
+ const free=col.map((c,i)=>c<0?i:-1).filter(i=>i>=0);if(!free.length){say(conflicts()?'Fix the red clashes.':'Already solved.');return}
+ free.sort((a,b)=>G.adj[b].filter(w=>col[w]>=0).length-G.adj[a].filter(w=>col[w]>=0).length);const v=free[0];col[v]=s[v];moves++;draw();say(`Hint: country ${v+1} can be ${KN[s[v]]}, and the map can still be finished.`)};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if('01234'.includes(e.key)&&e.key.length===1)pick(+e.key-1)});
+newMap();
+
+/* ---------- families ---------- */
+const H6={"8":{"hub":1,"inner":[[-0.2006,0.0539],[0.2811,-0.0778],[-0.2168,-0.4182],[-0.5722,0.0048],[-0.3977,0.393],[-0.0976,0.3675],[0.1382,0.5175],[0.5075,0.3957]],"ring":[[0.309,0.9511],[0.809,0.5878],[1.0,0.0],[0.809,-0.5878],[0.309,-0.9511],[-0.309,-0.9511],[-0.809,-0.5878],[-1.0,-0.0],[-0.809,0.5878],[-0.309,0.9511]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]],"ER":[[1,2],[1,3],[1,4],[2,4],[2,5],[2,6],[3,6],[3,7],[3,8],[4,8],[4,9],[5,9],[6,9],[6,0],[7,0],[7,1],[7,2]]},"9":{"hub":1,"inner":[[-0.2593,0.0813],[0.2059,-0.1198],[-0.3527,-0.3679],[-0.6125,0.0878],[-0.4078,0.4316],[-0.1296,0.3747],[0.0949,0.5209],[0.398,0.4308],[0.6518,0.1386]],"ring":[[0.2817,0.9595],[0.7557,0.6549],[0.9898,0.1423],[0.9096,-0.4154],[0.5406,-0.8413],[0.0,-1.0],[-0.5406,-0.8413],[-0.9096,-0.4154],[-0.9898,0.1423],[-0.7557,0.6549],[-0.2817,0.9595]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]],"ER":[[1,3],[1,4],[1,5],[2,5],[2,6],[2,7],[3,7],[3,8],[3,9],[4,9],[4,10],[5,10],[6,10],[6,0],[7,0],[7,1],[8,1],[8,2],[8,3]]},"10":{"hub":1,"inner":[[-0.3005,0.12],[0.1459,-0.1318],[-0.4534,-0.2961],[-0.6338,0.1669],[-0.4102,0.4702],[-0.1509,0.3909],[0.0689,0.5305],[0.3497,0.4613],[0.5679,0.2349],[0.6705,-0.1208]],"ring":[[0.2588,0.9659],[0.7071,0.7071],[0.9659,0.2588],[0.9659,-0.2588],[0.7071,-0.7071],[0.2588,-0.9659],[-0.2588,-0.9659],[-0.7071,-0.7071],[-0.9659,-0.2588],[-0.9659,0.2588],[-0.7071,0.7071],[-0.2588,0.9659]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9]],"ER":[[1,4],[1,5],[1,6],[2,6],[2,7],[2,8],[3,8],[3,9],[3,10],[4,10],[4,11],[5,11],[6,11],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[9,4]]},"11":{"hub":1,"inner":[[-0.3272,0.1618],[0.1015,-0.1292],[-0.5246,-0.2171],[-0.6416,0.2389],[-0.4071,0.5061],[-0.1643,0.4103],[0.0508,0.5416],[0.3169,0.4852],[0.5298,0.2943],[0.6324,0.0122],[0.6029,-0.3382]],"ring":[[0.2393,0.9709],[0.6631,0.7485],[0.935,0.3546],[0.9927,-0.1205],[0.823,-0.5681],[0.4647,-0.8855],[-0.0,-1.0],[-0.4647,-0.8855],[-0.823,-0.5681],[-0.9927,-0.1205],[-0.935,0.3546],[-0.6631,0.7485],[-0.2393,0.9709]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10]],"ER":[[1,5],[1,6],[1,7],[2,7],[2,8],[2,9],[3,9],[3,10],[3,11],[4,11],[4,12],[5,12],[6,12],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[10,5]]},"12":{"hub":1,"inner":[[-0.3431,0.2025],[0.0697,-0.1201],[-0.573,-0.1384],[-0.6401,0.3031],[-0.4002,0.5384],[-0.1717,0.4298],[0.0378,0.553],[0.2908,0.5057],[0.5004,0.3386],[0.6172,0.092],[0.6148,-0.1925],[0.4863,-0.5007]],"ring":[[0.2225,0.9749],[0.6235,0.7818],[0.901,0.4339],[1.0,0.0],[0.901,-0.4339],[0.6235,-0.7818],[0.2225,-0.9749],[-0.2225,-0.9749],[-0.6235,-0.7818],[-0.901,-0.4339],[-1.0,-0.0],[-0.901,0.4339],[-0.6235,0.7818],[-0.2225,0.9749]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11]],"ER":[[1,6],[1,7],[1,8],[2,8],[2,9],[2,10],[3,10],[3,11],[3,12],[4,12],[4,13],[5,13],[6,13],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[11,4],[11,5],[11,6]]},"13":{"hub":1,"inner":[[-0.351,0.2404],[0.0471,-0.109],[-0.6042,-0.0638],[-0.6324,0.3595],[-0.3908,0.567],[-0.1749,0.4481],[0.0283,0.5638],[0.2691,0.5235],[0.4744,0.3754],[0.6019,0.1534],[0.6276,-0.1041],[0.5434,-0.3603],[0.3481,-0.6104]],"ring":[[0.2079,0.9781],[0.5878,0.809],[0.866,0.5],[0.9945,0.1045],[0.9511,-0.309],[0.7431,-0.6691],[0.4067,-0.9135],[0.0,-1.0],[-0.4067,-0.9135],[-0.7431,-0.6691],[-0.9511,-0.309],[-0.9945,0.1045],[-0.866,0.5],[-0.5878,0.809],[-0.2079,0.9781]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12]],"ER":[[1,7],[1,8],[1,9],[2,9],[2,10],[2,11],[3,11],[3,12],[3,13],[4,13],[4,14],[5,14],[6,14],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[11,4],[11,5],[12,5],[12,6],[12,7]]},"14":{"hub":1,"inner":[[-0.3534,0.2746],[0.0313,-0.0977],[-0.6226,0.005],[-0.6206,0.409],[-0.38,0.5921],[-0.1752,0.4646],[0.0214,0.5735],[0.2509,0.5389],[0.4509,0.4067],[0.5854,0.2053],[0.6323,-0.0332],[0.5835,-0.2737],[0.4415,-0.4868],[0.2057,-0.6755]],"ring":[[0.1951,0.9808],[0.5556,0.8315],[0.8315,0.5556],[0.9808,0.1951],[0.9808,-0.1951],[0.8315,-0.5556],[0.5556,-0.8315],[0.1951,-0.9808],[-0.1951,-0.9808],[-0.5556,-0.8315],[-0.8315,-0.5556],[-0.9808,-0.1951],[-0.9808,0.1951],[-0.8315,0.5556],[-0.5556,0.8315],[-0.1951,0.9808]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]],"ER":[[1,8],[1,9],[1,10],[2,10],[2,11],[2,12],[3,12],[3,13],[3,14],[4,14],[4,15],[5,15],[6,15],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[11,4],[11,5],[12,5],[12,6],[13,6],[13,7],[13,8]]},"15":{"hub":1,"inner":[[-0.352,0.3052],[0.0201,-0.0873],[-0.6318,0.0676],[-0.6064,0.4522],[-0.3684,0.614],[-0.1735,0.4794],[0.0164,0.5821],[0.2353,0.5523],[0.4296,0.4336],[0.5681,0.2503],[0.631,0.0286],[0.6094,-0.2013],[0.5048,-0.4096],[0.3258,-0.5747],[0.0692,-0.7054]],"ring":[[0.1837,0.983],[0.5264,0.8502],[0.798,0.6026],[0.9618,0.2737],[0.9957,-0.0923],[0.8952,-0.4457],[0.6737,-0.739],[0.3612,-0.9325],[0.0,-1.0],[-0.3612,-0.9325],[-0.6737,-0.739],[-0.8952,-0.4457],[-0.9957,-0.0923],[-0.9618,0.2737],[-0.798,0.6026],[-0.5264,0.8502],[-0.1837,0.983]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[1,14],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14]],"ER":[[1,9],[1,10],[1,11],[2,11],[2,12],[2,13],[3,13],[3,14],[3,15],[4,15],[4,16],[5,16],[6,16],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[11,4],[11,5],[12,5],[12,6],[13,6],[13,7],[14,7],[14,8],[14,9]]},"16":{"hub":1,"inner":[[-0.348,0.3324],[0.0123,-0.0779],[-0.6343,0.1241],[-0.5908,0.4901],[-0.3566,0.6331],[-0.1707,0.4924],[0.0127,0.5896],[0.2218,0.5639],[0.4102,0.4568],[0.5508,0.2895],[0.6257,0.0836],[0.6256,-0.1357],[0.5502,-0.342],[0.4072,-0.5117],[0.2074,-0.6298],[-0.0561,-0.7087]],"ring":[[0.1736,0.9848],[0.5,0.866],[0.766,0.6428],[0.9397,0.342],[1.0,0.0],[0.9397,-0.342],[0.766,-0.6428],[0.5,-0.866],[0.1736,-0.9848],[-0.1736,-0.9848],[-0.5,-0.866],[-0.766,-0.6428],[-0.9397,-0.342],[-1.0,-0.0],[-0.9397,0.342],[-0.766,0.6428],[-0.5,0.866],[-0.1736,0.9848]],"E":[[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[1,14],[1,15],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15]],"ER":[[1,10],[1,11],[1,12],[2,12],[2,13],[2,14],[3,14],[3,15],[3,16],[4,16],[4,17],[5,17],[6,17],[6,0],[7,0],[7,1],[8,1],[8,2],[9,2],[9,3],[10,3],[10,4],[11,4],[11,5],[12,5],[12,6],[13,6],[13,7],[14,7],[14,8],[15,8],[15,9],[15,10]]}};
+function fanGraph(n,k,extra){// k fives; extra = number of non-five hub neighbors (2 or 3), all on the ring
+ const V=[],E=[],ring=[];const th=j=>-Math.PI/2+2*Math.PI*j/n;const P=(j,r)=>[r*Math.cos(th(j)),r*Math.sin(th(j))];
+ V.push({p:[0,0],ring:false});const h=0;const f=[];for(let i=1;i<=k;i++){f.push(V.length);V.push({p:P(i,.55),ring:false})}
+ const a=V.length;V.push({p:P(0,1),ring:true});const r=[];for(let i=0;i<=k;i++){r.push(V.length);V.push({p:P(i+.5,1),ring:true})}
+ const c=V.length;V.push({p:P(k+1,1),ring:true});let b=-1;if(extra===3){b=V.length;V.push({p:P(k+2,1),ring:true})}
+ for(let i=0;i<k;i++){E.push([h,f[i]],[f[i],r[i]],[f[i],r[i+1]]);if(i<k-1)E.push([f[i],f[i+1]])}
+ E.push([h,a],[h,c],[f[0],a],[f[k-1],c]);if(b>=0)E.push([h,b]);
+ const R=[a,...r,c].concat(b>=0?[b]:[]);for(let i=0;i<R.length;i++)E.push([R[i],R[(i+1)%R.length]]);
+ return{V,E,R}}
+function heptGraph(n){const k=n-5,L=n+3,u=2*Math.PI/(k+6.2),R1=.52,R2=1,Rm=.77;const P=(t,r)=>[r*Math.sin(t*u),-r*Math.cos(t*u)];
+ const pos={H:[0,0],g:P(k+1,R1),S:P(k+3.2,R1),v1:P(k+1.62,Rm),v4:P(k+2.6,Rm)};for(let i=1;i<=k;i++)pos['f'+i]=P(i,R1);
+ const rp={};rp[0]=0;rp[1]=.58;for(let i=2;i<=k+1;i++)rp[i]=i-.5;rp[L-6]=k+2.08;rp[L-5]=k+2.62;rp[L-4]=k+3.12;rp[L-3]=k+3.78;rp[L-2]=k+4.4;rp[L-1]=k+5.3;
+ for(let i=0;i<L;i++)pos['r'+i]=P(rp[i],R2);
+ const E=[];for(let i=1;i<=k;i++){E.push(['H','f'+i]);E.push(['f'+i,i<k?'f'+(i+1):'g']);E.push(['f'+i,'r'+i],['f'+i,'r'+(i+1)])}
+ E.push(['f1','r0'],['H','g'],['H','S'],['H','r'+(L-2)],['H','r'+(L-1)],['H','r0'],['g','v1'],['g','S'],['v1','v4'],['v1','S'],['v4','S'],['g','r'+(L-7)],['v1','r'+(L-7)],['v1','r'+(L-6)],['v4','r'+(L-6)],['v4','r'+(L-5)],['v4','r'+(L-4)],['S','r'+(L-4)],['S','r'+(L-3)],['S','r'+(L-2)]);
+ for(let i=0;i<L;i++)E.push(['r'+i,'r'+((i+1)%L)]);
+ const names=Object.keys(pos),id={};names.forEach((x,i)=>id[x]=i);
+ return{V:names.map(x=>({p:pos[x],ring:x[0]==='r'})),E:E.map(([a,b])=>[id[a],id[b]]),R:[...Array(L).keys()].map(i=>id['r'+i])}}
+function h6Graph(n){const d=H6[n],m=d.inner.length;const V=d.inner.map(p=>({p:[p[0]*1.0,p[1]*1.0],ring:false})).concat(d.ring.map(p=>({p,ring:true})));
+ const E=d.E.map(([a,b])=>[a,b]).concat(d.ER.map(([a,b])=>[a,m+b]));const R=d.ring.map((_,i)=>m+i);for(let i=0;i<R.length;i++)E.push([R[i],R[(i+1)%R.length]]);
+ // radial scale-out of inner points to use the space
+ return{V,E,R}}
+const FAM=[
+ {id:'n3',name:'n−3 fan',min:6,max:14,step:1,mk:n=>fanGraph(n,n-3,3),
+  info:n=>`<b>n−3 fan.</b> ${n} neighbors, ${n-3} of them fives in a row. Every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_fan3_allN</code>)${({6:2,7:24,8:324,9:567,10:622,11:633})[n]?`; this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]}`:''}. <a href="fan-n3.html">More</a>`},
+ {id:'n2',name:'n−2 fan',min:6,max:14,step:1,mk:n=>fanGraph(n,n-2,2),
+  info:n=>`<b>n−2 fan.</b> A country with ${n} neighbors, ${n-2} of them in a row with five neighbors each. Never in a minimal counterexample, for every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_fan_n2</code>). <a href="fan-n2.html">More</a>`},
+ {id:'f7',name:'Heptagon family',min:7,max:15,step:2,mk:heptGraph,
+  info:n=>`<b>Heptagon family, odd hubs.</b> A run of fives, a heptagon, and two more fives beside it. ${n===7?'n = 7 is RSST configuration 113: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7_hub7</code>, the port\'s certificate joined to the family).':`Hub ${n}: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7</code>, every odd n ≥ 9).`} Every even hub is LEAN-PROVEN too. <a href="heptagon.html">More</a>`},
+ {id:'h6',name:'Hexagon tail',min:8,max:16,step:1,mk:h6Graph,
+  info:n=>`<b>Hexagon-tail family.</b> A run of fives ending in a hexagon tail. Every hub ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_h6_from6</code>)${({8:344,9:583})[n]?`; this member is RSST configuration ${({8:344,9:583})[n]}`:''}. <a href="hexagon-tail.html">More</a>`}];
+let F=FAM[0],fn=9,FG=null,fadj=null,fcol=[],fcur=0,rsw=false,rsel=null,lastKind='tricky';
+FAM.forEach(fm=>{const b=document.createElement('button');b.textContent=fm.name;b.onclick=()=>{F=fm;[...$('ftabs').children].forEach(x=>pressed(x,x===b));
+ $('nsl').min=fm.min;$('nsl').max=fm.max;$('nsl').step=fm.step;fn=Math.min(fm.max,Math.max(fm.min,fn));if(fm.step===2&&fn%2===0)fn++;if(fn>fm.max)fn-=2;$('nsl').value=fn;build()};$('ftabs').appendChild(b);pressed(b,fm===F)});
+$('nsl').min=F.min;$('nsl').max=F.max;$('nsl').value=fn;
+$('nsl').oninput=()=>{fn=+$('nsl').value;build()};
+function build(){FG=F.mk(fn);if(typeof extMemo!=='undefined')extMemo.clear();const n=FG.V.length;fadj=[...Array(n)].map(()=>[]);for(const [a,b] of FG.E){if(!fadj[a].includes(b)){fadj[a].push(b);fadj[b].push(a)}}
+ $('nlab').textContent='Hub degree n = '+fn;$('finfo').innerHTML=F.info(fn);ringCol(lastKind)}
+function ringCol(kind){lastKind=kind;{const st=kind==='stuck';$('chOn').disabled=!st;$('chainCol').style.opacity=st?1:.55;$('chIntro').innerHTML=st?'This ring coloring is stuck. Swaps along two-color chains outside the ring can change it into one that fits.':'Only needed when the ring coloring is stuck. Pick <b>Stuck</b> to try it.';if(!st&&ch.on){ch.on=false;pressed($('chOn'),false)}}document.querySelectorAll('[data-r]').forEach(b=>pressed(b,b.dataset.r===kind));
+ const R=FG.R,n=FG.V.length;let best=null;
+ for(let t=0;t<4000;t++){const c=Array(n).fill(-1);let ok=true;for(let i=0;i<R.length;i++){const opts=[0,1,2,3].filter(k=>k!==c[R[(i-1+R.length)%R.length]]&&(i<R.length-1||k!==c[R[0]]));if(!opts.length){ok=false;break}c[R[i]]=opts[Math.floor(rnd()*opts.length)]}
+  if(!ok)continue;let bad=false;for(const r of R)for(const w of fadj[r])if(c[w]===c[r])bad=true;if(bad)continue;
+  const cnt=count(fadj,c,50);const want=kind==='stuck'?cnt===0:kind==='tricky'?cnt===1:cnt>=3;
+  if(want&&kind==='stuck'){if(!best)best=c;if([0,1,2].some(p=>{const x=analyze(c,p);return x.layouts.length&&x.fixedAll})){best=c;break}if(t>1500)break;continue}
+  if(want){best=c;break}}
+ if(!best){fcol=Array(n).fill(-1);fdraw();fsay(`No ${kind==='stuck'?'stuck':'such'} ring coloring found in 4,000 random tries at this size. ${kind==='stuck'?'Stuck colorings get rarer as n grows; try a smaller n.':''}`);return}
+ fcol=best;rsel=null;ch.show=null;ch.li=0;if(ch.on){const A=[0,1,2].map(p=>analyze(fcol,p));let b=0;A.forEach((x,p)=>{if((x.nfix/(x.layouts.length||1e9))>(A[b].nfix/(A[b].layouts.length||1e9)))b=p});ch.p=b}chainPanel();fdraw();
+ fsay(kind==='stuck'?'This ring coloring does <b>not</b> fit: no coloring of the inside works. Try it, then press "Show Kempe chains" (right) to see how swaps outside the ring make it fit.':kind==='tricky'?'This ring coloring fits in exactly one way. Find it.':'This ring coloring fits in several ways. Color the inside.')}
+function fsay(t){$('fmsg2').innerHTML=t}
+function fdraw(){const s=$('fs');s.innerHTML='';const V=FG.V;
+ 
+ for(const [a,b] of FG.E){const A=V[a].p,B=V[b].p;const bad=fcol[a]>=0&&fcol[a]===fcol[b];const ring=V[a].ring&&V[b].ring;
+  el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:bad?'var(--bad)':ring?'var(--mute)':'var(--ink)','stroke-width':bad?.03:ring?.008:.012,'stroke-dasharray':ring?'.03 .02':''},s)}
+ drawChains(s);
+ const nv=V.length,r=nv>34?.055:.07;
+ V.forEach((v,i)=>{const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':(v.ring?'ring ':'inside ')+i},s);
+  el('circle',{cx:v.p[0],cy:v.p[1],r:r*1.6,fill:'transparent'},g);
+  el('circle',{cx:v.p[0],cy:v.p[1],r:v.ring?r*.85:r,fill:fcol[i]<0?'var(--panel)':K[fcol[i]],stroke:rsel===i?'var(--ink)':v.ring?'var(--mute)':'var(--ink)','stroke-width':rsel===i?.025:.01,'stroke-dasharray':v.ring&&fcol[i]<0?'.02 .015':''},g);
+  if(!v.ring)el('text',{x:v.p[0],y:v.p[1]+r*.38,'text-anchor':'middle','font-size':r*1.05,'font-weight':700,fill:fcol[i]<0?'var(--ink)':'#fff','pointer-events':'none'},g,String(fadj[i].length));
+  const go=()=>fclick(i);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+ fstatus()}
+function fclick(i){const v=FG.V[i];
+ if(rsw){if(!v.ring){fsay('Pick a ring country (a small circle on the outside).');return}
+  if(rsel!==null&&rsel!==i&&fcol[i]!==fcol[rsel]){ringSwap(fcol[i]);return}
+  if(rsel===i){rsel=null;fdraw();fsay('Unpicked. Click a ring country to start a swap.');return}
+  rsel=i;fdraw();fsay(`Ring country picked (${KN[fcol[i]]}). Now click a ring country of the other color, or pick the color below.`);return}
+ if(v.ring){fsay('Ring countries are fixed. Color the inside, or use "Swap a ring run".');return}
+ fcol[i]=fcol[i]===fcur?-1:fcur;fdraw()}
+function rswapState(){const need=count(fadj,FG.V.map((v,i)=>v.ring?fcol[i]:-1),1)===0;const b=$('rswap');b.disabled=!need;
+ b.title=need?'This ring coloring does not fit. Click a ring country, then one of the other color: swaps that stretch of the ring':'Not needed: this ring coloring already fits';
+ if(!need&&rsw){rsw=false;rsel=null;pressed(b,false)}}
+function fstatus(){rswapState();const inside=FG.V.map((v,i)=>v.ring?-1:i).filter(i=>i>=0);const left=inside.filter(i=>fcol[i]<0).length;let bad=0;for(const [a,b] of FG.E)if(fcol[a]>=0&&fcol[a]===fcol[b])bad++;
+ if(!left&&!bad)fsay('<span class="ok">Fits!</span> Every inside country has a color and no neighbors clash.')}
+function ringSwap(k){const a=fcol[rsel];if(k===a){fsay('Pick a different color.');return}
+  // swap the maximal run of the ring containing rsel colored a or k
+  const R=FG.R,L=R.length,p=R.indexOf(rsel);const inP=x=>fcol[x]===a||fcol[x]===k;
+  let idx=[];if(R.every(inP))idx=R.slice();else{let lo=p,hi=p;while(inP(R[(lo-1+L)%L]))lo--;while(inP(R[(hi+1)%L]))hi++;for(let q=lo;q<=hi;q++)idx.push(R[(q%L+L)%L])}
+  for(const x of idx)fcol[x]=fcol[x]===a?k:a;
+  FG.V.forEach((v,i)=>{if(!v.ring)fcol[i]=-1});rsel=null;ch.show=null;ch.li=0;chainPanel();const cnt=count(fadj,fcol,5000);fdraw();
+  fsay(`Swapped ${KN[a]} and ${KN[k]} on a run of ${idx.length} ring countr${idx.length===1?'y':'ies'}. The new ring coloring ${cnt?`<span class="ok">fits</span> (${cnt>=5000?'5,000+':cnt} way${cnt===1?'':'s'}). Color the inside.`:'<span class="no">still does not fit</span>. Try another swap.'}`)}
+function fpick(k){if(k>=0&&rsw&&rsel!==null){ringSwap(k);return}
+ fcur=k;palette($('fpal'),fpick,()=>fcur)}
+palette($('fpal'),fpick,()=>fcur);
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>ringCol(b.dataset.r));
+$('rswap').onclick=()=>{rsw=!rsw;rsel=null;pressed($('rswap'),rsw);fdraw();fsay(rsw?'Click a ring country, then a ring country of the other color (or pick that color below). The unbroken stretch of the ring in those two colors swaps.':'Back to coloring the inside.')};
+$('fclr').onclick=()=>{FG.V.forEach((v,i)=>{if(!v.ring)fcol[i]=-1});fdraw();fsay('Inside cleared.')};
+$('freveal').onclick=()=>{const s=solve(fadj,fcol.map((c,i)=>FG.V[i].ring?c:-1));if(!s){fsay('<span class="no">No solution:</span> this ring coloring does not fit. That is the case the proof handles with Kempe swaps.');return}fcol=s;fdraw();fsay('One solution shown.')};
+/* ---------- Kempe chains around the ring ---------- */
+const PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+let ch={on:false,p:0,L:[],li:0,show:null,info:null};
+function ncPart(m){// all noncrossing partitions of 0..m-1, as block-id arrays
+ const out=[];const b=Array(m).fill(-1);
+ function rec(i,nb){if(i===m){out.push(b.slice());return}
+  for(let k=0;k<=nb;k++){// try joining block k (if allowed) or new block
+   if(k<nb){let ok=true;// noncrossing: no element j<i of another block k2 that has members after the last member of k... check crossing pairs
+    let last=-1;for(let j=0;j<i;j++)if(b[j]===k)last=j;
+    for(let j=last+1;j<i;j++){const k2=b[j];for(let t=0;t<last;t++)if(b[t]===k2){ok=false;break}if(!ok)break}
+    // also any block with elements between last and i must not continue after i (ensured later) and must be closed: blocks opened between last and i must not reappear later
+    if(!ok)continue;b[i]=k;
+    // mark blocks strictly inside (last,i) as closed
+    rec(i+1,nb);b[i]=-1}
+   else{b[i]=nb;rec(i+1,nb+1);b[i]=-1}}}
+ rec(0,0);
+ return out.filter(p=>{for(let a=0;a<m;a++)for(let c=a+1;c<m;c++)for(let x=c+1;x<m;x++)for(let y=x+1;y<m;y++)if(p[a]===p[x]&&p[c]===p[y]&&p[a]!==p[c])return false;return true})}
+const ncCache={};
+function runsOf(cls){// cls over ring positions; returns runs (arrays of ring positions) starting at a class boundary
+ const L=cls.length;let s=0;while(s<L&&cls[s]===cls[(s-1+L)%L])s++;if(s===L)return [[...Array(L).keys()]];
+ const runs=[];let cur=[s];for(let q=1;q<L;q++){const i=(s+q)%L;if(cls[i]===cls[cur[cur.length-1]])cur.push(i);else{runs.push(cur);cur=[i]}}runs.push(cur);return runs}
+const extMemo=new Map();
+function fits(c){const key=FG.R.map(r=>c[r]).join('');if(extMemo.has(key))return extMemo.get(key);
+ const v=count(fadj,FG.V.map((x,i)=>x.ring?c[i]:-1),1)>0;extMemo.set(key,v);return v}
+function analyze(c,p){// for pairing p: runs, layouts, which swaps fix
+ const R=FG.R,cls=R.map(r=>PAIRS[p][0].includes(c[r])?0:1),runs=runsOf(cls);const n=runs.length;
+ if(n<2)return{runs,layouts:[],fixedAll:false,nfix:0,tooMany:false};
+ const m=n/2;if(m>8)return{runs,layouts:[],tooMany:true};
+ const P=ncCache[m]||(ncCache[m]=ncPart(m));
+ const swapFix=new Map();
+ const tryBlock=(runIdx)=>{const key=runIdx.join(',');if(swapFix.has(key))return swapFix.get(key);
+  const cc=c.slice();for(const ri of runIdx){const pr=PAIRS[p][cls[runs[ri][0]]];for(const q of runs[ri]){const v=R[q];cc[v]=cc[v]===pr[0]?pr[1]:pr[0]}}
+  const ok=fits(cc);swapFix.set(key,ok);return ok};
+ const layouts=P.map(part=>{// X runs = even joint index 0,2,..; Y = odd
+  const xb={};part.forEach((k,t)=>(xb[k]=xb[k]||[]).push(2*t));
+  // Kreweras complement for Y runs: Y_s (joint 2s+1) ~ Y_t iff no X block has members both inside X_{s+1..t} and outside
+  const ypar=[...Array(m).keys()];const f=x=>ypar[x]===x?x:(ypar[x]=f(ypar[x]));
+  for(let s=0;s<m;s++)for(let t=s+1;t<m;t++){let ok=true;for(const k in xb){const ins=xb[k].filter(j=>j/2>=s+1&&j/2<=t).length;if(ins&&ins<xb[k].length){ok=false;break}}if(ok)ypar[f(t)]=f(s)}
+  const yb={};for(let s=0;s<m;s++)(yb[f(s)]=yb[f(s)]||[]).push(2*s+1);
+  const blocks=Object.values(xb).concat(Object.values(yb));
+  const fix=blocks.filter(bl=>tryBlock(bl));
+  return{blocks,fix}});
+ const nfix=layouts.filter(l=>l.fix.length).length;
+ return{runs,layouts,nfix,fixedAll:nfix===layouts.length}}
+function chainPanel(){const box=$('chainBox');if(!ch.on){box.hidden=true;return}box.hidden=false;
+ const A=[0,1,2].map(p=>analyze(fcol,p));ch.A=A;
+ $('chPairs').innerHTML=A.map((a,p)=>{const lab=PAIRS[p].map(q=>q.map(k=>KL[k]).join('')).join(' | ');
+  const st=a.tooMany?'too many layouts':!a.layouts.length?'one run: no swap changes anything':`${a.nfix} of ${a.layouts.length} layouts fixed by one swap`;
+  return `<button data-p="${p}" aria-pressed="${p===ch.p}"><b>${lab}</b><br><span style="font-size:12.5px">${st}</span></button>`}).join('');
+ [...$('chPairs').children].forEach(b=>b.onclick=()=>{ch.p=+b.dataset.p;ch.li=0;ch.show=null;chainPanel();fdraw()});
+ const a=A[ch.p];
+ if(!a.layouts.length){$('chLay').textContent=a.tooMany?'Too many layouts to list at this size.':'Pick another pairing.';ch.cur=null;return}
+ ch.li=(ch.li+a.layouts.length)%a.layouts.length;const L=a.layouts[ch.li];ch.cur={a,L};
+ $('chLay').innerHTML=`Layout ${ch.li+1} of ${a.layouts.length}: ${(k=>k===1?'1 chain joins':k+' chains join')(L.blocks.filter(b=>b.length>1).length)} two or more runs. `+(L.fix.length?`<span class="ok">${L.fix.length===1?'1 swap fixes':L.fix.length+' swaps fix'} it.</span>`:'<span class="no">No single swap fixes this layout.</span> The proof needs a further round here, or this coloring is one the reducer never produces.')}
+function drawChains(s){if(!ch.on||!ch.cur)return;const {a,L}=ch.cur;const R=FG.R,V=FG.V,n=a.runs.length;
+ const ang=q=>{const p=V[R[q]].p;return Math.atan2(p[1],p[0])};
+ const runMid=ri=>{const r=a.runs[ri];const q=r[Math.floor((r.length-1)/2)];return r.length%2?ang(q):(ang(r[r.length/2-1])+((ang(r[r.length/2])-ang(r[r.length/2-1])+3*Math.PI)%(2*Math.PI)-Math.PI)/2)};
+ const cls=ri=>ri%2===0?0:1;const pairCol=ri=>PAIRS[ch.p][PAIRS[ch.p][0].includes(fcol[R[a.runs[0][0]]])?cls(ri):1-cls(ri)];
+ // run underlines
+ a.runs.forEach((r,ri)=>{const pc=pairCol(ri);const a0=ang(r[0]),a1=ang(r[r.length-1]);let d=(a1-a0+4*Math.PI)%(2*Math.PI);if(r.length===1)d=0;const R0=1.13;
+  const st=a0-.07,en=a0+d+.07,big=en-st>Math.PI?1:0;
+  el('path',{d:`M${R0*Math.cos(st)} ${R0*Math.sin(st)} A${R0} ${R0} 0 ${big} 1 ${R0*Math.cos(en)} ${R0*Math.sin(en)}`,fill:'none',stroke:K[pc[0]],'stroke-width':.035,'stroke-linecap':'round'},s);
+  el('path',{d:`M${R0*Math.cos(st)} ${R0*Math.sin(st)} A${R0} ${R0} 0 ${big} 1 ${R0*Math.cos(en)} ${R0*Math.sin(en)}`,fill:'none',stroke:K[pc[1]],'stroke-width':.035,'stroke-dasharray':'.04 .04','stroke-linecap':'butt'},s)});
+ // chains: connect consecutive members of each block by nested outside arcs (radius grows with span)
+ const order=[];L.blocks.forEach(b=>{for(let i=0;i+1<b.length;i++)order.push([b[i],b[i+1],b])});
+ const show=ch.show;
+ for(const [x,y,b] of order){const span=y-x;const Rr=1.18+.024*Math.min(span,10);const t0=runMid(x),t1=runMid(y);let d=(t1-t0+4*Math.PI)%(2*Math.PI);const big=d>Math.PI?1:0;
+  const pc=pairCol(x),hl=show&&show===b;
+  el('path',{d:`M${1.13*Math.cos(t0)} ${1.13*Math.sin(t0)} L${Rr*Math.cos(t0)} ${Rr*Math.sin(t0)} A${Rr} ${Rr} 0 ${big} 1 ${Rr*Math.cos(t1)} ${Rr*Math.sin(t1)} L${1.13*Math.cos(t1)} ${1.13*Math.sin(t1)}`,fill:'none',stroke:K[pc[0]],'stroke-width':hl?.034:.02,'stroke-opacity':show&&!hl?.5:1},s);
+  el('path',{d:`M${1.13*Math.cos(t0)} ${1.13*Math.sin(t0)} L${Rr*Math.cos(t0)} ${Rr*Math.sin(t0)} A${Rr} ${Rr} 0 ${big} 1 ${Rr*Math.cos(t1)} ${Rr*Math.sin(t1)} L${1.13*Math.cos(t1)} ${1.13*Math.sin(t1)}`,fill:'none',stroke:K[pc[1]],'stroke-width':hl?.034:.02,'stroke-dasharray':'.035 .035','stroke-opacity':show&&!hl?.5:1},s)}
+ if(show){for(const ri of show){const r=a.runs[ri];for(const q of r){const p=V[R[q]].p;el('circle',{cx:p[0],cy:p[1],r:.1,fill:'none',stroke:'var(--ink)','stroke-width':.02,'stroke-dasharray':'.03 .02'},s)}}}}
+$('chOn').onclick=()=>{ch.on=!ch.on;pressed($('chOn'),ch.on);ch.show=null;ch.li=0;
+ if(ch.on){const A=[0,1,2].map(p=>analyze(fcol,p));let best=0;A.forEach((x,p)=>{if((x.nfix/(x.layouts.length||1e9))>(A[best].nfix/(A[best].layouts.length||1e9)))best=p});ch.p=best}
+ chainPanel();fdraw();if(ch.on)fsay('Outside the ring, each two-color chain joins some runs of the ring. Arcs show one way they could join; chains cannot cross. Step through every layout. For each, find a chain whose swap makes the ring fit.')};
+$('chPrev').onclick=()=>{ch.li--;ch.show=null;chainPanel();fdraw()};
+$('chNext').onclick=()=>{ch.li++;ch.show=null;chainPanel();fdraw()};
+$('chFind').onclick=()=>{if(!ch.cur)return;const f=ch.cur.L.fix;if(!f.length){fsay('No single swap fixes this layout.');return}ch.show=f[0];fdraw();
+ fsay(`Swap this chain: its ${ch.show.length} run${ch.show.length>1?'s':''} are circled. Then the ring fits.`)};
+$('chDo').onclick=()=>{if(!ch.cur)return;if(!ch.show){const f=ch.cur.L.fix;if(!f.length){fsay('No single swap fixes this layout.');return}ch.show=f[0]}const {a}=ch.cur;const R=FG.R;
+ for(const ri of ch.show){const pc=PAIRS[ch.p][PAIRS[ch.p][0].includes(fcol[R[a.runs[ri][0]]])?0:1];for(const q of a.runs[ri]){const v=R[q];fcol[v]=fcol[v]===pc[0]?pc[1]:pc[0]}}
+ FG.V.forEach((v,i)=>{if(!v.ring)fcol[i]=-1});ch.show=null;ch.li=0;chainPanel();fdraw();
+ fsay('Swapped. The ring now fits: color the inside, or press "Show a solution". (In a real map the swap also recolors the chain outside, which stays proper.)')};
+
+build();
+})();
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

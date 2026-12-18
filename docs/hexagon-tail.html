@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The hexagon-tail family for every n</title>
+<style>
+/* VOICE work: a research note for one mathematician, dense and exact
+   IDEA a printed plate from a graph-theory atlas, colored with the four map colors
+   PICTURE the configuration itself, redrawn live for each hub degree n, with reducer, contract and coloring overlays
+   COLOR white ground, near-black ink, the four colors red blue amber green as working colors, blue leads
+   TYPE Figtree 800 for titles and figures, Figtree for text
+   LAYOUT title and figures across the top; plate left two thirds, controls and notes right; stack below 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8eaee);--mut:light-dark(#545d69,#9aa3ae);--line:light-dark(#d9dde3,#2a3038);--soft:light-dark(#f2f4f7,#171b21);--a:#e6261f;--b:#0a5cff;--c:#ffb400;--d:#00a05a;--five:light-dark(#ffffff,#1d232b);--six:light-dark(#cfd8e6,#33405a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--mut);max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-top:22px}
+.fg{border-top:3px solid var(--ink);padding-top:8px}
+.fg b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1}
+.fg span{font-size:14px;color:var(--mut)}
+.fg.ok{border-color:var(--d)}.fg.run{border-color:var(--c)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.tag.s{color:var(--b)}.tag.l{color:light-dark(#1a7f37,#4ac26b)}.tag.o{color:light-dark(#9a6a00,#ffb400)}.tag.k{color:var(--d)}
+.plate{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.svgbox{background:var(--soft);border-radius:10px;padding:8px}
+.svgbox svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nrow{display:flex;align-items:center;gap:12px}
+.nrow b{font-size:40px;font-weight:800;line-height:1;width:2.2ch;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--b);height:44px}
+.note{border-left:3px solid var(--line);padding-left:12px;font-size:15px}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.words button{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:600;padding:0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Figtree,system-ui,sans-serif}
+.cap{font-size:14px;color:var(--mut);margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.w{white-space:normal;text-align:left}
+.scroll{overflow-x:auto}
+.hl td{background:color-mix(in srgb,var(--b) 10%,transparent)}
+.dep{display:inline-block;min-width:2.2em;text-align:center;border-radius:5px;font-weight:600;font-variant-numeric:tabular-nums}
+.line{position:relative;margin:8px 0 0;padding-left:46px}
+.line::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:8px;border-radius:4px;background:var(--b)}
+.st{position:relative;padding:0 0 22px}
+.st::before{content:"";position:absolute;left:-40px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--b)}
+.st.done::before{background:var(--b)}
+.st.open::before{border-color:var(--c)}
+.st p{font-size:15px;margin:2px 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:860px){.plate,.two,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.nrow b{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){.svgbox svg *{transition:opacity .25s}}
+</style>
+<style id="figsize">#pl{max-height:min(56vh,460px)!important;width:auto!important;max-width:100%!important;height:auto;display:block;margin-left:auto;margin-right:auto}</style><link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#ebf2fb}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html" aria-current="page">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header class="famhead"><div class="wrap">
+<p class="fh-kick">Families · hexagon tail</p>
+<h1>The hexagon tail is reducible for every hub degree</h1>
+<p class="fh-lede">A hub of degree n with a run of n − 4 pentagons, three ring countries and a hexagon. One reducer per parity keeps the Kempe depth bounded as n grows (3 for even n), and the symbolic engine closes both parities for all n at once.</p>
+<div class="fh-novel"><span class="fh-nh">Believed to be a new result</span>Reducibility of the hexagon-tail family for every hub degree n ≥ 6, proven in Lean.</div>
+<div class="fh-stats"><div><b>Every n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_h6_from6</code>, no hypotheses, standard axioms only</span></div><div><b>n = 6 to 9</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">one program <code>h6U n</code> builds every member, hub 6 included, with the family's own exact certificates; a shape theorem (<code>h6_shape_allN</code>) checks every n ≥ 6. These members are RSST configurations 8, 38, 344 and 583</span></div><div><b>Even n ≥ 10</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">all 525 coloring classes win by round 3</span></div><div><b>Odd n ≥ 11</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every class wins; exact runs at n = 13 to 19 top out at level 4</span></div></div>
+</div></header>
+<section class="band" style="padding:6px 0 0"><div class="wrap"><div class="brief" style="background:#fff;border:1px solid #e3e0d8;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.55"><b>The proof in brief.</b> Same plan as the n−3 fan. One reducer per parity merges the hub with chosen ring countries; every coloring of the smaller map is then repaired by a bounded number of rounds of Kempe swaps, whatever n is: at most three for even n and five for odd n in the class proof. The ring colorings form a regular language, so one finite check covers every n ≥ 6, and Lean checks it. More on the method: <a href="method.html">How the proofs work</a>.</div></div></section>
+
+
+
+
+
+<section class="band" style="padding-top:0"><div class="wrap plate">
+<figure style="margin:0">
+<div class="svgbox"><svg id="pl" viewBox="0 0 640 640" role="img" aria-label="The configuration at the chosen hub degree, with the chosen overlay"></svg></div>
+<figcaption class="cap" id="plcap"></figcaption>
+</figure>
+<div class="ctl">
+<div><h3>Hub degree</h3>
+<div class="nrow"><b id="nv">10</b><input id="nr" type="range" min="8" max="16" step="1" value="10" aria-label="Hub degree n"></div></div>
+<div><h3>Show</h3>
+<div class="seg" id="vw">
+<button data-v="cfg" aria-pressed="true">Configuration</button>
+<button data-v="red">Merge reducer</button>
+<button data-v="ctr">Contract</button>
+<button data-v="col">Hardest colorings</button>
+</div></div>
+<div class="note" id="vt"></div>
+<div id="wl"></div>
+<div class="legend" id="lg"></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>The reducer keeps depth 3; the configuration alone does not</h2>
+<div class="fig" id="dfig"><svg id="ds" role="img" aria-label="Kempe depth by hub degree: bare configuration rising from 5 to over 7, reducer flat at 3"></svg></div>
+<p class="cap">Depth = the number of Kempe rounds needed before every coloring is fixed. Without a reducer the depth keeps growing (above 7 by n = 13); with the reducer it stays at 3, so one finite check can cover every n.</p>
+</div>
+<div>
+<h2>Colorings the reducer allows, by level</h2>
+<div class="scroll"><table id="lt"></table></div>
+<p class="cap">Canonical ring colorings (colors renamed in order of appearance). Level 0 extends inside; level ℓ reaches a lower level with one Kempe interchange whatever the outside chains do. The top level stays at 3 while the counts triple with each step of 2.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The proof, step by step</h2>
+<div class="line">
+<div class="st done"><h3>1. The reducer</h3><p>For each parity, the reducer contracts a sparse forest: a spider from the hub through every second pentagon, plus a few fixed edges near the hexagon. An arity-aware form of the port's Lemma B shows the contraction is legal for every hub degree.</p></div>
+<div class="st done"><h3>2. Which ring colorings extend</h3><p>One automaton (590 states) reads a ring coloring of any length and accepts exactly those that extend inside. It agrees with brute force on all 597,871 colorings at n = 13.</p></div>
+<div class="st done"><h3>3. Classes</h3><p>The ring colorings the reducer allows are cut into finitely many classes: which letters occur in the repeating stretch, plus the 8-letter tail near the hexagon. That gives 525 classes for even n and 854 for odd n.</p></div>
+<div class="st done"><h3>4. One Kempe step per class</h3><p>For each class, one check covers every length and every way the outside Kempe chains can run: a single swap always lands in a lower class, ending at colorings that extend. No even class needs more than three steps, and no odd class more than five.</p></div>
+<div class="st done"><h3>5. Every coloring is covered</h3><p>An automaton inclusion shows that every coloring the reducer allows is in one of the won classes, for every n of that parity.</p></div>
+<div class="st done"><h3>6. Lean</h3><p>Steps 1 to 5 are all checked by the Lean kernel. Hubs 6 to 9 use the family's own exact certificates on the same program <code>h6U</code>, rebuilt during the build. Controls (drop one class, or allow only colorings that extend at once) are proven false. <span class="tag l">LEAN-PROVEN</span></p></div>
+</div>
+<p class="cap">Independent checks: every allowed coloring for n = 10 to 18 lies in a won class, and the port's own checker accepts our reducers for RSST's configurations 38, 344 and 583.</p>
+</div></section>
+
+
+<section id="confnums" class="confnums" style="padding:28px max(5vw,16px);max-width:1100px;margin:0 auto"><h2>Configuration numbers</h2><p>The members of this family that appear in the Robertson, Sanders, Seymour and Thomas list of 633 configurations.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:15px;margin:8px 0"><tr><th style="text-align:left;padding:4px 14px 4px 0">Hub degree n</th><td style="padding:4px 10px">6</td><td style="padding:4px 10px">7</td><td style="padding:4px 10px">8</td><td style="padding:4px 10px">9</td></tr><tr><th style="text-align:left;padding:4px 14px 4px 0">Configuration in the 633</th><td style="padding:4px 10px"><b>8</b></td><td style="padding:4px 10px"><b>38</b></td><td style="padding:4px 10px"><b>344</b></td><td style="padding:4px 10px"><b>583</b></td></tr></table></div></section>
+<footer class="band"><div class="wrap foot">
+<p>Labels: LEAN-PROVEN = checked by the Lean kernel, standard axioms only; CHECKED = an independent exact program agrees; SEARCH-ONLY = our engines found it, with the audits listed. Lean sources: <code>lean/Families/HexTail/</code>.</p>
+</div></footer>
+
+<script>
+{
+const D = {"n": {"8": {"r": 10, "k": 2, "hub": 1, "inner": [[-0.2006, 0.0539], [0.2811, -0.0778], [-0.2168, -0.4182], [-0.5722, 0.0048], [-0.3977, 0.393], [-0.0976, 0.3675], [0.1382, 0.5175], [0.5075, 0.3957]], "ring": [[0.309, 0.9511], [0.809, 0.5878], [1.0, 0.0], [0.809, -0.5878], [0.309, -0.9511], [-0.309, -0.9511], [-0.809, -0.5878], [-1.0, -0.0], [-0.809, 0.5878], [-0.309, 0.9511]], "deg": [5, 8, 6, 6, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]], "ER": [[1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [2, 6], [3, 6], [3, 7], [3, 8], [4, 8], [4, 9], [5, 9], [6, 9], [6, 0], [7, 0], [7, 1], [7, 2]], "blocks": [[1, 9]], "chords": [[1, 3], [1, 4], [1, 6], [1, 7], [4, 6]], "S": [["i", 1, 5], ["i", 1, 7], ["i", 1, 2], ["r", 2, 5], ["r", 5, 9], ["r", 7, 1], ["r", 3, 7]], "levels": [[0, 46], [1, 43], [2, 3], [3, 4]], "top": ["abcadacadb", "abcadbadcb", "abcdabdacb", "abcdadcdab"]}, "9": {"r": 11, "k": 3, "hub": 1, "inner": [[-0.2593, 0.0813], [0.2059, -0.1198], [-0.3527, -0.3679], [-0.6125, 0.0878], [-0.4078, 0.4316], [-0.1296, 0.3747], [0.0949, 0.5209], [0.398, 0.4308], [0.6518, 0.1386]], "ring": [[0.2817, 0.9595], [0.7557, 0.6549], [0.9898, 0.1423], [0.9096, -0.4154], [0.5406, -0.8413], [0.0, -1.0], [-0.5406, -0.8413], [-0.9096, -0.4154], [-0.9898, 0.1423], [-0.7557, 0.6549], [-0.2817, 0.9595]], "deg": [5, 9, 6, 6, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]], "ER": [[1, 3], [1, 4], [1, 5], [2, 5], [2, 6], [2, 7], [3, 7], [3, 8], [3, 9], [4, 9], [4, 10], [5, 10], [6, 10], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [8, 3]], "blocks": [[0, 2], [5, 7, 9]], "chords": [[0, 4], [0, 5]], "S": [["i", 1, 6], ["i", 1, 8], ["r", 6, 0], ["r", 8, 2], ["i", 0, 2], ["i", 0, 4], ["r", 2, 5], ["r", 2, 7], ["r", 4, 9]], "levels": [[0, 82], [1, 18], [2, 6], [3, 2]], "top": ["abacbcbcdcd", "abacbdcdcdb"]}, "10": {"r": 12, "k": 4, "hub": 1, "inner": [[-0.3005, 0.12], [0.1459, -0.1318], [-0.4534, -0.2961], [-0.6338, 0.1669], [-0.4102, 0.4702], [-0.1509, 0.3909], [0.0689, 0.5305], [0.3497, 0.4613], [0.5679, 0.2349], [0.6705, -0.1208]], "ring": [[0.2588, 0.9659], [0.7071, 0.7071], [0.9659, 0.2588], [0.9659, -0.2588], [0.7071, -0.7071], [0.2588, -0.9659], [-0.2588, -0.9659], [-0.7071, -0.7071], [-0.9659, -0.2588], [-0.9659, 0.2588], [-0.7071, 0.7071], [-0.2588, 0.9659]], "deg": [5, 10, 6, 6, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]], "ER": [[1, 4], [1, 5], [1, 6], [2, 6], [2, 7], [2, 8], [3, 8], [3, 9], [3, 10], [4, 10], [4, 11], [5, 11], [6, 11], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [9, 4]], "blocks": [[1, 3, 11]], "chords": [[3, 5], [3, 6], [3, 8], [3, 9], [6, 8]], "S": [["i", 1, 5], ["i", 1, 7], ["i", 1, 9], ["i", 1, 2], ["r", 2, 7], ["r", 5, 11], ["r", 7, 1], ["r", 9, 3], ["r", 3, 9]], "levels": [[0, 140], [1, 133], [2, 7], [3, 8]], "top": ["ababcadacadb", "ababcadbadcb", "ababcdabdacb", "ababcdadcdab", "abcbdacadacb", "abcbdacbacdb", "abcbdcabcadb", "abcbdcacdcab"]}, "11": {"r": 13, "k": 5, "hub": 1, "inner": [[-0.3272, 0.1618], [0.1015, -0.1292], [-0.5246, -0.2171], [-0.6416, 0.2389], [-0.4071, 0.5061], [-0.1643, 0.4103], [0.0508, 0.5416], [0.3169, 0.4852], [0.5298, 0.2943], [0.6324, 0.0122], [0.6029, -0.3382]], "ring": [[0.2393, 0.9709], [0.6631, 0.7485], [0.935, 0.3546], [0.9927, -0.1205], [0.823, -0.5681], [0.4647, -0.8855], [-0.0, -1.0], [-0.4647, -0.8855], [-0.823, -0.5681], [-0.9927, -0.1205], [-0.935, 0.3546], [-0.6631, 0.7485], [-0.2393, 0.9709]], "deg": [5, 11, 6, 6, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10]], "ER": [[1, 5], [1, 6], [1, 7], [2, 7], [2, 8], [2, 9], [3, 9], [3, 10], [3, 11], [4, 11], [4, 12], [5, 12], [6, 12], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [10, 5]], "blocks": [[0, 2, 4], [7, 9, 11]], "chords": [[0, 6], [0, 7]], "S": [["i", 1, 6], ["i", 1, 8], ["i", 1, 10], ["r", 6, 0], ["r", 8, 2], ["r", 10, 4], ["i", 0, 2], ["i", 0, 4], ["r", 2, 7], ["r", 2, 9], ["r", 4, 11]], "levels": [[0, 256], [1, 48], [2, 15], [3, 5]], "top": ["ababacbcbcdcd", "ababacbdcdcdb", "abacadbcdcdcb", "abacadcbdbdbc", "abacadcdcdbdb"]}, "12": {"r": 14, "k": 6, "hub": 1, "inner": [[-0.3431, 0.2025], [0.0697, -0.1201], [-0.573, -0.1384], [-0.6401, 0.3031], [-0.4002, 0.5384], [-0.1717, 0.4298], [0.0378, 0.553], [0.2908, 0.5057], [0.5004, 0.3386], [0.6172, 0.092], [0.6148, -0.1925], [0.4863, -0.5007]], "ring": [[0.2225, 0.9749], [0.6235, 0.7818], [0.901, 0.4339], [1.0, 0.0], [0.901, -0.4339], [0.6235, -0.7818], [0.2225, -0.9749], [-0.2225, -0.9749], [-0.6235, -0.7818], [-0.901, -0.4339], [-1.0, -0.0], [-0.901, 0.4339], [-0.6235, 0.7818], [-0.2225, 0.9749]], "deg": [5, 12, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11]], "ER": [[1, 6], [1, 7], [1, 8], [2, 8], [2, 9], [2, 10], [3, 10], [3, 11], [3, 12], [4, 12], [4, 13], [5, 13], [6, 13], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [11, 4], [11, 5], [11, 6]], "blocks": [[1, 3, 5, 13]], "chords": [[5, 7], [5, 8], [5, 10], [5, 11], [8, 10]], "S": [["i", 1, 5], ["i", 1, 7], ["i", 1, 9], ["i", 1, 11], ["i", 1, 2], ["r", 2, 9], ["r", 5, 13], ["r", 7, 1], ["r", 9, 3], ["r", 11, 5], ["r", 3, 11]], "levels": [[0, 424], [1, 409], [2, 15], [3, 16]], "top": ["abababcadacadb", "abababcadbadcb", "abababcdabdacb", "abababcdadcdab", "ababcbdacadacb", "ababcbdacbacdb", "ababcbdcabcadb", "ababcbdcacdcab"]}, "13": {"r": 15, "k": 7, "hub": 1, "inner": [[-0.351, 0.2404], [0.0471, -0.109], [-0.6042, -0.0638], [-0.6324, 0.3595], [-0.3908, 0.567], [-0.1749, 0.4481], [0.0283, 0.5638], [0.2691, 0.5235], [0.4744, 0.3754], [0.6019, 0.1534], [0.6276, -0.1041], [0.5434, -0.3603], [0.3481, -0.6104]], "ring": [[0.2079, 0.9781], [0.5878, 0.809], [0.866, 0.5], [0.9945, 0.1045], [0.9511, -0.309], [0.7431, -0.6691], [0.4067, -0.9135], [0.0, -1.0], [-0.4067, -0.9135], [-0.7431, -0.6691], [-0.9511, -0.309], [-0.9945, 0.1045], [-0.866, 0.5], [-0.5878, 0.809], [-0.2079, 0.9781]], "deg": [5, 13, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12]], "ER": [[1, 7], [1, 8], [1, 9], [2, 9], [2, 10], [2, 11], [3, 11], [3, 12], [3, 13], [4, 13], [4, 14], [5, 14], [6, 14], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [11, 4], [11, 5], [12, 5], [12, 6], [12, 7]], "blocks": [[0, 2, 4, 6], [9, 11, 13]], "chords": [[0, 8], [0, 9]], "S": [["i", 1, 6], ["i", 1, 8], ["i", 1, 10], ["i", 1, 12], ["r", 6, 0], ["r", 8, 2], ["r", 10, 4], ["r", 12, 6], ["i", 0, 2], ["i", 0, 4], ["r", 2, 9], ["r", 2, 11], ["r", 4, 13]], "levels": [[0, 796], [1, 132], [2, 33], [3, 11]], "top": ["abababacbcbcdcd", "abababacbdcdcdb", "ababacadbcdcdcb", "ababacadbdbdcdc", "ababacadcbdbdbc", "ababacadcdcdbdb", "abacabadbcdcdcb", "abacabadbdbdcdc"]}, "14": {"r": 16, "k": 8, "hub": 1, "inner": [[-0.3534, 0.2746], [0.0313, -0.0977], [-0.6226, 0.005], [-0.6206, 0.409], [-0.38, 0.5921], [-0.1752, 0.4646], [0.0214, 0.5735], [0.2509, 0.5389], [0.4509, 0.4067], [0.5854, 0.2053], [0.6323, -0.0332], [0.5835, -0.2737], [0.4415, -0.4868], [0.2057, -0.6755]], "ring": [[0.1951, 0.9808], [0.5556, 0.8315], [0.8315, 0.5556], [0.9808, 0.1951], [0.9808, -0.1951], [0.8315, -0.5556], [0.5556, -0.8315], [0.1951, -0.9808], [-0.1951, -0.9808], [-0.5556, -0.8315], [-0.8315, -0.5556], [-0.9808, -0.1951], [-0.9808, 0.1951], [-0.8315, 0.5556], [-0.5556, 0.8315], [-0.1951, 0.9808]], "deg": [5, 14, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12], [1, 13], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]], "ER": [[1, 8], [1, 9], [1, 10], [2, 10], [2, 11], [2, 12], [3, 12], [3, 13], [3, 14], [4, 14], [4, 15], [5, 15], [6, 15], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [11, 4], [11, 5], [12, 5], [12, 6], [13, 6], [13, 7], [13, 8]], "blocks": [[1, 3, 5, 7, 15]], "chords": [[7, 9], [7, 10], [7, 12], [7, 13], [10, 12]], "S": [["i", 1, 5], ["i", 1, 7], ["i", 1, 9], ["i", 1, 11], ["i", 1, 13], ["i", 1, 2], ["r", 2, 11], ["r", 5, 15], ["r", 7, 1], ["r", 9, 3], ["r", 11, 5], ["r", 13, 7], ["r", 3, 13]], "levels": [[0, 1280], [1, 1249], [2, 31], [3, 32]], "top": ["ababababcadacadb", "ababababcadbadcb", "ababababcdabdacb", "ababababcdadcdab", "abababcbdacadacb", "abababcbdacbacdb", "abababcbdcabcadb", "abababcbdcacdcab"]}, "15": {"r": 17, "k": 9, "hub": 1, "inner": [[-0.352, 0.3052], [0.0201, -0.0873], [-0.6318, 0.0676], [-0.6064, 0.4522], [-0.3684, 0.614], [-0.1735, 0.4794], [0.0164, 0.5821], [0.2353, 0.5523], [0.4296, 0.4336], [0.5681, 0.2503], [0.631, 0.0286], [0.6094, -0.2013], [0.5048, -0.4096], [0.3258, -0.5747], [0.0692, -0.7054]], "ring": [[0.1837, 0.983], [0.5264, 0.8502], [0.798, 0.6026], [0.9618, 0.2737], [0.9957, -0.0923], [0.8952, -0.4457], [0.6737, -0.739], [0.3612, -0.9325], [0.0, -1.0], [-0.3612, -0.9325], [-0.6737, -0.739], [-0.8952, -0.4457], [-0.9957, -0.0923], [-0.9618, 0.2737], [-0.798, 0.6026], [-0.5264, 0.8502], [-0.1837, 0.983]], "deg": [5, 15, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12], [1, 13], [1, 14], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]], "ER": [[1, 9], [1, 10], [1, 11], [2, 11], [2, 12], [2, 13], [3, 13], [3, 14], [3, 15], [4, 15], [4, 16], [5, 16], [6, 16], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [11, 4], [11, 5], [12, 5], [12, 6], [13, 6], [13, 7], [14, 7], [14, 8], [14, 9]], "blocks": [[0, 2, 4, 6, 8], [11, 13, 15]], "chords": [[0, 10], [0, 11]], "S": [["i", 1, 6], ["i", 1, 8], ["i", 1, 10], ["i", 1, 12], ["i", 1, 14], ["r", 6, 0], ["r", 8, 2], ["r", 10, 4], ["r", 12, 6], ["r", 14, 8], ["i", 0, 2], ["i", 0, 4], ["r", 2, 11], ["r", 2, 13], ["r", 4, 15]]}, "16": {"r": 18, "k": 10, "hub": 1, "inner": [[-0.348, 0.3324], [0.0123, -0.0779], [-0.6343, 0.1241], [-0.5908, 0.4901], [-0.3566, 0.6331], [-0.1707, 0.4924], [0.0127, 0.5896], [0.2218, 0.5639], [0.4102, 0.4568], [0.5508, 0.2895], [0.6257, 0.0836], [0.6256, -0.1357], [0.5502, -0.342], [0.4072, -0.5117], [0.2074, -0.6298], [-0.0561, -0.7087]], "ring": [[0.1736, 0.9848], [0.5, 0.866], [0.766, 0.6428], [0.9397, 0.342], [1.0, 0.0], [0.9397, -0.342], [0.766, -0.6428], [0.5, -0.866], [0.1736, -0.9848], [-0.1736, -0.9848], [-0.5, -0.866], [-0.766, -0.6428], [-0.9397, -0.342], [-1.0, -0.0], [-0.9397, 0.342], [-0.766, 0.6428], [-0.5, 0.866], [-0.1736, 0.9848]], "deg": [5, 16, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], "E": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12], [1, 13], [1, 14], [1, 15], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 15]], "ER": [[1, 10], [1, 11], [1, 12], [2, 12], [2, 13], [2, 14], [3, 14], [3, 15], [3, 16], [4, 16], [4, 17], [5, 17], [6, 17], [6, 0], [7, 0], [7, 1], [8, 1], [8, 2], [9, 2], [9, 3], [10, 3], [10, 4], [11, 4], [11, 5], [12, 5], [12, 6], [13, 6], [13, 7], [14, 7], [14, 8], [15, 8], [15, 9], [15, 10]], "blocks": [[1, 3, 5, 7, 9, 17]], "chords": [[9, 11], [9, 12], [9, 14], [9, 15], [12, 14]], "S": [["i", 1, 5], ["i", 1, 7], ["i", 1, 9], ["i", 1, 11], ["i", 1, 13], ["i", 1, 15], ["i", 1, 2], ["r", 2, 13], ["r", 5, 17], ["r", 7, 1], ["r", 9, 3], ["r", 11, 5], ["r", 13, 7], ["r", 15, 9], ["r", 3, 15]]}}, "Ddepth": {"7": 5, "8": 6, "9": 6, "10": 7, "11": 7, "12": 7, "13": 99}, "fams": [{"m": "111,126,248,526", "best": {}, "ring0": 11}, {"m": "111,404,600,632", "best": {}, "ring0": 11}, {"m": "120,149,273,546", "best": {}, "ring0": 12}, {"m": "14,18,81,384", "best": {}, "ring0": 11}, {"m": "2,24,324,567,622,633", "best": {"6": 1, "7": 1, "8": 4, "9": 3, "10": 3}, "ring0": 7}, {"m": "2,5,27,329,572", "best": {"7": 2, "8": 3, "9": 4}, "ring0": 8}, {"m": "24,27,113,405", "best": {"7": 2, "8": 2}, "ring0": 9}, {"m": "26,111,402,598", "best": {"7": 6, "8": 6}, "ring0": 9}, {"m": "26,112,403,599", "best": {"8": 6}, "ring0": 10}, {"m": "26,32,120,416", "best": {"7": 7}, "ring0": 10}, {"m": "26,328,571,624", "best": {"8": 99, "9": 6}, "ring0": 9}, {"m": "26,35,119,415", "best": {"7": 5}, "ring0": 10}, {"m": "26,36,126,413", "best": {"7": 99}, "ring0": 10}, {"m": "32,58,156,472", "best": {}, "ring0": 11}, {"m": "35,337,578,628", "best": {"8": 6}, "ring0": 10}, {"m": "35,61,157,473", "best": {}, "ring0": 11}, {"m": "4,26,327,570,623", "best": {"7": 5, "8": 6, "9": 5}, "ring0": 8}, {"m": "4,7,32,335,577", "best": {"7": 7, "8": 6}, "ring0": 9}, {"m": "47,76,191,496", "best": {}, "ring0": 12}, {"m": "7,13,53,361", "best": {"7": 6}, "ring0": 10}, {"m": "7,14,51,360", "best": {"7": 5}, "ring0": 10}, {"m": "8,38,344,583", "best": {"8": 2, "9": 3}, "ring0": 9}]};
+const COL = ['var(--a)','var(--b)','var(--c)','var(--d)'];
+const S = {n:10, v:'cfg', w:0};
+const pl = document.getElementById('pl');
+const C = 320, R = 268;
+const xy = p => [C + p[0]*R, C - p[1]*R];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const TXT = {
+ cfg: n => `Hub of degree ${n} (dark), its run of ${n-4} fives, the inner pentagon and two hexagons (shaded). The ${n+2} ring countries are numbered from the growing stretch (blue band, ${n-6} positions): one more country each time n goes up by one.`,
+ red: n => n%2===0 ? `Even n: merge every second stretch country with the last ring country (one blue star), and join the five chords drawn. The inside is thrown away; any coloring of the smaller map gives a ring coloring with those countries equal.` : `Odd n: merge every second stretch country (blue star) and three alternate tail countries (red star), plus two chords. Same shape as the heptagon family's odd reducer.`,
+ ctr: n => n%2===0 ? `Contract E2: the hub spider runs through every second five to the stretch; it also takes the first hexagon and one five, and a second class joins the other hexagon to one ring country. Each class is a tree and no triangle has two contracted edges.` : `Contract O1: hub spider through the other parity of fives, and a tree from the first hexagon through the inner pentagon to the far five and three tail countries. Its ring colorings are exactly the merge reducer's.`,
+ col: n => `The colorings that need all 3 Kempe rounds. Pick one to color the ring. The periodic part alternates one color with the others; the hard part sits in the 8-letter tail.`
+};
+function comps(Sx){ const p={}; const f=x=>{while(p[x]!==undefined&&p[x]!==x)x=p[x];return x}; for(const e of Sx){const a='i'+e[1], b=(e[0]==='i'?'i':'q')+e[2]; p[a]??=a; p[b]??=b; const fa=f(a), fb=f(b); if(fa!==fb)p[fa]=fb;} const out={}; let k=0; const id={}; for(const x in p){const r=f(x); id[r]??=k++; out[x]=id[r];} return out; }
+function draw(){
+ const d = D.n[S.n], n = S.n, r = d.r, k = d.k;
+ const I = d.inner.map(xy), Q = d.ring.map(xy);
+ const fade = (S.v==='red'||S.v==='col') ? .14 : 1;
+ let s = '';
+ const a0 = Math.PI/2 - 2*Math.PI*(-0.5)/r, a1 = Math.PI/2 - 2*Math.PI*(k-0.5)/r;
+ const P = a => [C+Math.cos(a)*R, C-Math.sin(a)*R];
+ const [sx,sy] = P(a0), [ex,ey] = P(a1);
+ s += `<path d="M${sx} ${sy} A${R} ${R} 0 ${k>r/2?1:0} 1 ${ex} ${ey}" fill="none" stroke="var(--b)" stroke-opacity=".22" stroke-width="26" stroke-linecap="round"/>`;
+ s += `<polygon points="${Q.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+ s += `<g opacity="${fade}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.4">` + d.E.map(([u,v])=>`<line x1="${I[u][0]}" y1="${I[u][1]}" x2="${I[v][0]}" y2="${I[v][1]}"/>`).join('') + d.ER.map(([u,q])=>`<line x1="${I[u][0]}" y1="${I[u][1]}" x2="${Q[q][0]}" y2="${Q[q][1]}"/>`).join('') + '</g>';
+ if (S.v==='ctr'){
+  const cp = comps(d.S), cc = ['var(--b)','var(--a)','var(--d)'];
+  s += d.S.map(e=>{const A=I[e[1]], B=e[0]==='i'?I[e[2]]:Q[e[2]]; return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${cc[cp['i'+e[1]]%3]}" stroke-width="7" stroke-linecap="round"/>`}).join('');
+ }
+ if (S.v==='red'){
+  const bc = ['var(--b)','var(--a)'];
+  d.blocks.forEach((b,j)=>{ if(b.length<2) return; let cx=0, cy=0; b.forEach(q=>{cx+=Q[q][0]; cy+=Q[q][1]}); cx=C+(cx/b.length-C)*.5; cy=C+(cy/b.length-C)*.5;
+   s += b.map(q=>`<line x1="${Q[q][0]}" y1="${Q[q][1]}" x2="${cx}" y2="${cy}" stroke="${bc[j%2]}" stroke-width="4"/>`).join('') + `<circle cx="${cx}" cy="${cy}" r="9" fill="${bc[j%2]}"/>`; });
+  s += d.chords.map(([x,y])=>`<line x1="${Q[x][0]}" y1="${Q[x][1]}" x2="${Q[y][0]}" y2="${Q[y][1]}" stroke="var(--d)" stroke-width="3.5" stroke-dasharray="9 6"/>`).join('');
+ }
+ const word = (S.v==='col' && d.top) ? d.top[Math.min(S.w, d.top.length-1)] : null;
+ Q.forEach((p,q)=>{ const f = word ? COL['abcd'.indexOf(word[q])] : 'var(--bg)';
+  const lp = [C+(p[0]-C)*1.085, C+(p[1]-C)*1.085];
+  s += `<circle cx="${p[0]}" cy="${p[1]}" r="${word?13:9}" fill="${f}" stroke="currentColor" stroke-width="2"/>`;
+  s += `<text x="${lp[0]}" y="${lp[1]+4}" font-size="13" text-anchor="middle" fill="currentColor" opacity=".7">${q}</text>`; });
+ s += `<g opacity="${fade}">` + I.map((p,v)=>{ const g=d.deg[v], hub=v===d.hub; const fill = hub?'currentColor':g===6?'var(--six)':'var(--five)';
+  return `<circle cx="${p[0]}" cy="${p[1]}" r="${hub?22:15}" fill="${fill}" stroke="currentColor" stroke-width="2"/><text x="${p[0]}" y="${p[1]+5}" font-size="${hub?16:13}" font-weight="800" text-anchor="middle" fill="${hub?'var(--bg)':'currentColor'}">${g}</text>`}).join('') + '</g>';
+ pl.innerHTML = s;
+ document.getElementById('nv').textContent = n;
+ document.getElementById('vt').textContent = TXT[S.v](n);
+ const lv = d.levels ? d.levels.map(([l,c])=>`${c} at level ${l}`).join(', ') : 'exact levels not computed at this ring size';
+ document.getElementById('plcap').textContent = `n = ${n}: ring of ${r}, ${d.inner.length} inner countries. ${S.v==='ctr'?'Contracted edges: '+d.S.length+'. ':''}Reducer colorings: ${lv}.`;
+ const wl = document.getElementById('wl');
+ if (S.v==='col'){
+  if (!d.top){ wl.innerHTML = '<p class="note">Exact levels go up to n = 14; move the slider down to see colorings.</p>'; }
+  else { wl.innerHTML = `<div class="words">${d.top.map((w,i)=>`<button data-w="${i}" aria-pressed="${i===Math.min(S.w,d.top.length-1)}">${esc(w.slice(0,k))}<span style="opacity:.5">|</span>${esc(w.slice(k))}</button>`).join('')}</div>`; }
+ } else wl.innerHTML = '';
+ const lg = {cfg:[['var(--five)','five'],['var(--six)','hexagon'],['currentColor','hub, degree n']], red:[['var(--b)','merged set'],['var(--a)','second merged set (odd n)'],['var(--d)','chord']], ctr:[['var(--b)','first color class'],['var(--a)','second color class']], col:[['var(--a)','a'],['var(--b)','b'],['var(--c)','c'],['var(--d)','d']]}[S.v];
+ document.getElementById('lg').innerHTML = lg.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+}
+document.getElementById('nr').addEventListener('input', e=>{S.n=+e.target.value; S.w=0; draw()});
+document.getElementById('vw').addEventListener('click', e=>{const b=e.target.closest('button'); if(!b) return; S.v=b.dataset.v; for(const x of document.querySelectorAll('#vw button')) x.setAttribute('aria-pressed', x===b); draw()});
+document.getElementById('wl').addEventListener('click', e=>{const b=e.target.closest('button[data-w]'); if(!b) return; S.w=+b.dataset.w; draw()});
+draw();
+
+const lt = document.getElementById('lt');
+const ns = Object.keys(D.n).map(Number).filter(n=>D.n[n].levels);
+lt.innerHTML = '<tr><th>n</th><th>ring</th><th>level 0</th><th>1</th><th>2</th><th>3</th></tr>' + ns.map(n=>{const m=Object.fromEntries(D.n[n].levels); return `<tr><td>${n}</td><td>${D.n[n].r}</td>${[0,1,2,3].map(l=>`<td>${(m[l]||0).toLocaleString()}</td>`).join('')}</tr>`}).join('');
+
+const ds = document.getElementById('ds');
+const dd = () => {
+ const W = ds.clientWidth, H = ds.clientHeight, L = 34, Rm = 96, T = 16, B = 34;
+ const xs = n => L + (n-7)/(14-7)*(W-L-Rm), ys = v => T + (8-v)/8*(H-T-B);
+ let s = '';
+ for (let v=0; v<=8; v+=2) s += `<line x1="${L}" x2="${W-Rm}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${L-8}" y="${ys(v)+5}" font-size="13" text-anchor="end" fill="var(--mut)">${v}</text>`;
+ for (let n=7; n<=14; n++) if (W>=520 || n%2===0) s += `<text x="${xs(n)}" y="${H-10}" font-size="13" text-anchor="middle" fill="var(--mut)">n = ${n}</text>`;
+ const cfg = Object.entries(D.Ddepth).map(([n,v])=>[+n, v>7?8:v]);
+ s += `<polyline points="${cfg.map(([n,v])=>xs(n)+','+ys(v)).join(' ')}" fill="none" stroke="var(--mut)" stroke-width="2.5"/>` + cfg.map(([n,v])=>`<circle cx="${xs(n)}" cy="${ys(v)}" r="5" fill="var(--bg)" stroke="var(--mut)" stroke-width="2.5"/>`).join('');
+ const red = ns.map(n=>[n, Math.max(...D.n[n].levels.map(x=>x[0]))]);
+ s += `<polyline points="${red.map(([n,v])=>xs(n)+','+ys(v)).join(' ')}" fill="none" stroke="var(--b)" stroke-width="4"/>` + red.map(([n,v])=>`<circle cx="${xs(n)}" cy="${ys(v)}" r="6" fill="var(--b)"/>`).join('');
+ const lc = cfg[cfg.length-1], lr = red[red.length-1];
+ s += `<text x="${xs(lc[0])+10}" y="${ys(lc[1])+5}" font-size="14" fill="var(--mut)">bare, over 7</text><text x="${xs(lr[0])+10}" y="${ys(lr[1])+5}" font-size="14" font-weight="600" fill="var(--b)">reducer, 3</text>`;
+ ds.innerHTML = s;
+};
+const dro = new ResizeObserver(dd); dro.observe(ds);
+
+const V = {'8,38,344,583':'flat 3, both parities (this page)','24,27,113,405':'flat 3 odd, 4 even (heptagon, done earlier)','2,24,324,567,622,633':'n − 3 fan: flat only at 5 to 6, creeps by n = 15','2,5,27,329,572':'flat only at 5 to 6'};
+const ft = document.getElementById('ft');
+const cols = [6,7,8,9,10];
+const shade = v => v>=99 ? 'background:var(--line)' : `background:color-mix(in srgb,var(--a) ${Math.min(90,v*13)}%,transparent)`;
+const fams = D.fams.slice().sort((a,b)=>(a.ring0-b.ring0) || a.m.localeCompare(b.m));
+if(ft)ft.innerHTML = `<tr><th>family (RSST numbers)</th><th>first ring</th>${cols.map(n=>`<th>n = ${n}</th>`).join('')}<th>grown formula</th></tr>` + fams.map(f=>`<tr class="${f.m==='8,38,344,583'?'hl':''}"><td>${esc(f.m.replace(/,/g,', '))}</td><td>${f.ring0}</td>${cols.map(n=>{const v=f.best[n]; return `<td>${v===undefined?'':`<span class="dep" style="${shade(v)}">${v>=99?'>7':v}</span>`}</td>`}).join('')}<td class="w">${esc(V[f.m] || (Object.keys(f.best).length?'none at depth 4 or less':'not scanned: first member too large'))}</td></tr>`).join('');
+}
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

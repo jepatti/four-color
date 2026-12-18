@@ -1,0 +1,3 @@
+# extra hubcap splits found by hubsplit_search.py (Dec 2 2026): hat at the rotation index, k=5
+(Part.cons .pr79 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr55 .pr59 Part.nil))))))))	hat	0	5
+(Part.cons .pr67 .pr59 (Part.cons .pr67 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr55 .pr69 (Part.cons .pr55 .pr69 Part.nil))))))))	hat	0	5

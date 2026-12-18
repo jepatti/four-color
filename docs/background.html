@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph concepts</title>
+<style>
+/* VOICE: a patient textbook chapter you can poke: classical ideas, stated exactly, each with its source.
+   IDEA: a cabinet of six working models, one per tool of the proof.
+   PICTURE: each section's figure is a live model: real maps you click, swap, flip and recolor.
+   COLOR and TYPE: white and ink with ultramarine for structure; four map colors used only for colorings; Spectral + Inter.
+   LAYOUT: one reading column, each model full width beside its controls above 900px, stacked below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e9e7f2);--mute:light-dark(#5d5a66,#a3a1b3);--rule:light-dark(#dedce6,#2a2b3d);--acc:light-dark(#1d2bd8,#8c96ff);--soft:light-dark(#f3f3fa,#151729);--panel:light-dark(#fff,#12142a);--c0:#e4572e;--c1:#f2b134;--c2:#2a9d8f;--c3:#4361ee;--hl:light-dark(#14110f,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(22px,2.6vw,36px) max(5vw,16px)}.alt{background:var(--soft)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:500 clamp(32px,5vw,48px)/1.08 Spectral,serif;margin:0 0 12px;text-wrap:balance}
+h2{font:500 30px/1.15 Spectral,serif;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:70ch}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;font:14px Inter,sans-serif;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--acc)}
+#topicnav{z-index:40;background:var(--page,#fff);justify-content:center;padding:10px 20px}
+@media(min-width:700px){#topicnav{position:sticky;top:var(--navh,0px)}}
+section[id]{scroll-margin-top:calc(var(--navh,0px) + 56px)}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.card svg{width:100%;height:auto;max-height:520px;display:block;margin:auto;touch-action:manipulation}
+.ui{font:15px/1.5 Inter,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{background:var(--soft);border-left:3px solid var(--acc);padding:10px 14px;margin:10px 0;min-height:3em}
+.alt .msg{background:var(--panel)}
+.src{font:14px/1.5 Inter,sans-serif;color:var(--mute);margin-top:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 8px;display:flex;gap:2px;align-items:center}
+.chips i{width:10px;height:10px;border-radius:50%;display:block}
+.big{font:600 28px Inter,sans-serif;font-variant-numeric:tabular-nums}
+svg text{font-family:Inter,sans-serif}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:no-preference){svg .fx{transition:none}
+svg,svg *{-webkit-tap-highlight-color:transparent}
+svg :focus:not(:focus-visible){outline:none}}
+</style><link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#fdf6e3}</style>
+</head><body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html" aria-current="page">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<nav id="topicnav" aria-label="Topics"><a href="#mapnet">Maps and graphs</a><a href="#kempe">Kempe chains</a><a href="#hyper">Hypermaps</a><a href="#discharge">Discharging</a><a href="#reduce">Reducibility</a><a href="#tait">Tait colorings</a><a href="#flip">Flips and contractions</a><a href="#dartlab">Darts at work</a></nav>
+
+<header class="band"><div class="wrap">
+<h1>Graph concepts</h1>
+<p class="lede">The standard ideas the proofs on this site use. None of them are ours. They are the tools every proof of the theorem uses, from Kempe in 1879 to the Lean proof our work builds on. Each section has a small working model built on a real example: click it.</p>
+
+</div></header>
+
+<section class="band" id="mapnet"><style>
+#mapnet .mn{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:14px}
+@media(max-width:820px){#mapnet .mn{grid-template-columns:minmax(0,1fr)}}
+#mapnet .bd{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:8px}
+#mapnet svg{width:100%;height:auto;display:block;user-select:none;touch-action:manipulation}
+#mapnet .side{display:flex;flex-direction:column;gap:10px}
+#mapnet .lab{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#mapnet input[type=range]{width:100%}
+#mapnet .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:-4px}
+#mapnet .row{display:flex;gap:8px;flex-wrap:wrap}
+#mapnet .msg{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:15px;min-height:70px}
+#mapnet table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}
+#mapnet td,#mapnet th{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+#mapnet th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+</style><div class="wrap">
+<h2>Start here: a map is a graph</h2>
+<p class="lede">The theorem is about maps, but every proof works with a simpler picture. Put a dot in each country. Join two dots with a line when their countries share a border. The coloring question does not change: give each dot a color so that dots joined by a line differ. Mathematicians call this picture a <b>graph</b> (it is a network of dots and lines), and that is the word the rest of this site uses. Drag the slider to watch one turn into the other.</p>
+<div class="mn">
+<div class="bd"><svg id="mnsvg" viewBox="0 0 640 400" role="img" aria-label="A small map and its graph"></svg></div>
+<div class="side">
+<span class="lab">Map to graph</span>
+<input type="range" id="mnt" min="0" max="100" value="0" aria-label="Map to graph">
+<div class="ends"><span>Map</span><span>Graph</span></div>
+<div class="row"><button id="mncol" type="button">Four-color it</button><button id="mnclr" type="button">Clear colors</button><button id="mnnew" type="button">New map</button></div>
+<div class="msg" id="mnmsg" aria-live="polite">Tap a country (or its dot) to see its neighbors.</div>
+</div>
+</div>
+<table>
+<thead><tr><th>On the map</th><th>In the graph</th><th>Word used on this site</th></tr></thead>
+<tbody>
+<tr><td>A country</td><td>A dot</td><td>vertex</td></tr>
+<tr><td>Two countries sharing a stretch of border</td><td>A line between their dots</td><td>edge</td></tr>
+<tr><td>How many countries border this one</td><td>How many lines meet at the dot</td><td>degree (a degree-5 vertex is a country with five neighbors)</td></tr>
+<tr><td>A corner where three countries meet</td><td>A triangle of three lines</td><td>face, triangulation</td></tr>
+<tr><td>A small patch of countries</td><td>A small piece of graph</td><td>configuration; its center dot is the <b>hub</b>, the dots around it the <b>ring</b></td></tr>
+</tbody></table>
+<p class="small" style="margin-top:12px">Countries that touch only at a single point do not count as neighbors, so they get no line. Every graph drawn from a map can be drawn without lines crossing (each line passes through its shared border). The proofs may assume three countries meet at every corner, because a corner where four or more meet can be shrunk into a tiny extra country without making the map easier to color; then every face of the graph is a triangle. Make your own on the <a href="voronoi.html">Voronoi and dual</a> page.</p>
+</div>
+<script>
+(()=>{const W=640,H=400,NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const K=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
+let seed=11,pts,cells,adj,col,sel=-1;
+function rng(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function cell(i){let poly=[[0,0],[W,0],[W,H],[0,H]];const [px,py]=pts[i];
+ for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j],mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py,f=v=>(v[0]-mx)*nx+(v[1]-my)*ny,out=[];
+  for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length],fa=f(a),fb=f(b);if(fa<=0)out.push(a);
+   if((fa<0&&fb>0)||(fa>0&&fb<0)){const t=fa/(fa-fb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}poly=out}
+ return poly}
+function build(){cells=pts.map((_,i)=>cell(i));adj=pts.map(()=>new Set());
+ cells.forEach((c,i)=>{const [px,py]=pts[i];c.forEach((v,k)=>{const w=c[(k+1)%c.length];if(Math.hypot(v[0]-w[0],v[1]-w[1])<2)return;
+  for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j],mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py,nl=Math.hypot(nx,ny),f=u=>Math.abs(((u[0]-mx)*nx+(u[1]-my)*ny)/nl);
+   if(f(v)<1e-4&&f(w)<1e-4){adj[i].add(j);adj[j].add(i);break}}})})}
+function relax(){build();pts=cells.map((c,i)=>{let a=0,x=0,y=0;for(let k=0;k<c.length;k++){const p=c[k],q=c[(k+1)%c.length],cr=p[0]*q[1]-q[0]*p[1];a+=cr;x+=(p[0]+q[0])*cr;y+=(p[1]+q[1])*cr}return a?[x/(3*a),y/(3*a)]:pts[i]})}
+function make(){pts=[];for(let i=0;i<11;i++)pts.push([50+rng()*(W-100),40+rng()*(H-80)]);relax();relax();relax();build();col=pts.map(()=>-1);sel=-1;draw();$('mnmsg').textContent='Tap a country (or its dot) to see its neighbors.'}
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function draw(){const t=+$('mnt').value/100,s=$('mnsvg');s.innerHTML='';const nb=sel>=0?adj[sel]:new Set();
+ cells.forEach((c,i)=>{const [cx,cy]=pts[i],k=1-0.55*t,pp=c.map(v=>[(cx+(v[0]-cx)*k).toFixed(1),(cy+(v[1]-cy)*k).toFixed(1)].join(',')).join(' ');
+  el('polygon',{points:pp,fill:col[i]<0?'#e9e7e0':K[col[i]],'fill-opacity':(1-0.8*t).toFixed(2),stroke:i===sel?'#191919':nb.has(i)?'#191919':'#fff','stroke-width':i===sel?4:nb.has(i)?2.5:3,'stroke-dasharray':nb.has(i)?'7 4':'none','stroke-linejoin':'round','data-i':i,style:'cursor:pointer'},s)});
+ const g=el('g',{'pointer-events':'none',opacity:Math.min(1,t*1.6).toFixed(2)},s);
+ adj.forEach((a,i)=>a.forEach(j=>{if(i<j){const h=(i===sel||j===sel);el('line',{x1:pts[i][0],y1:pts[i][1],x2:pts[j][0],y2:pts[j][1],stroke:'#191919','stroke-width':h?3.5:1.8},g)}}));
+ pts.forEach((p,i)=>el('circle',{cx:p[0],cy:p[1],r:(4+9*t).toFixed(1),fill:t<.15?'rgba(25,25,25,.55)':(col[i]<0?'#fff':K[col[i]]),stroke:t<.15?'none':'#191919','stroke-width':i===sel?3.5:1.6,'data-i':i,style:'cursor:pointer'},s))}
+function four(){const n=pts.length,c=Array(n).fill(-1);
+ function go(k){if(k===n)return true;let b=-1,bs=-1;for(let i=0;i<n;i++)if(c[i]<0){const s=new Set([...adj[i]].map(j=>c[j]).filter(x=>x>=0)).size;if(s>bs||(s===bs&&adj[i].size>adj[b].size)){b=i;bs=s}}
+  for(let x=0;x<4;x++){if([...adj[b]].some(j=>c[j]===x))continue;c[b]=x;if(go(k+1))return true;c[b]=-1}return false}
+ go(0);col=c;draw();$('mnmsg').textContent='Four colors, and no line joins two dots of the same color. That is the same as saying no two neighboring countries match.'}
+$('mnsvg').addEventListener('click',e=>{const i=e.target.dataset.i;if(i===undefined){sel=-1;draw();return}sel=+i;draw();const d=adj[sel].size;
+ $('mnmsg').innerHTML=`This country has <b>${d}</b> neighbors (dashed outlines), so its dot has <b>${d}</b> lines: it is a degree-${d} vertex.`});
+$('mnt').oninput=draw;$('mncol').onclick=four;$('mnclr').onclick=()=>{col=pts.map(()=>-1);draw()};$('mnnew').onclick=make;
+make();})();
+</script>
+</section>
+
+<section class="band alt" id="kempe"><div class="wrap">
+<h2>1. Kempe chains</h2>
+<p class="lede">Pick a vertex and a second color. Its <b>Kempe chain</b> is every vertex you can reach from it using only those two colors. Swapping the two colors along the whole chain keeps the coloring valid, and can free a color somewhere else. Kempe (1879) used such swaps to color a vertex with five neighbors; Heawood (1890) showed that doing two swaps in a row needs more care, and every proof since handles that with reducibility.</p>
+<div class="lab">
+<div class="card"><svg id="kSvg" viewBox="-1.25 -1.25 2.5 2.5" aria-label="Errera map with Kempe chains"></svg></div>
+<div class="ui">
+<p>Vertex <b>v</b> is uncolored, and its five neighbors use all four colors. Click a vertex, choose a second color to see its chain, then swap it. Can you free a color for v?</p>
+<div class="row" id="kPair"></div>
+<div class="row"><button id="kSwap" disabled>Swap this chain</button><button id="kReset">Reset coloring</button></div>
+<div class="msg" id="kMsg"></div>
+</div></div>
+<p class="src">Sources: A. B. Kempe, Amer. J. Math. 2 (1879); P. J. Heawood, Quart. J. Math. 24 (1890). The graph is adapted from a map by A. Errera (1921).</p>
+</div></section>
+
+<section class="band" id="hyper"><div class="wrap">
+<h2>2. Hypermaps: a map as three permutations</h2>
+<p class="lede">Gonthier and Werner's proof (and Chris Emery's Lean 4 port of it, which we build on) never draws a map. It cuts each edge into two <b>darts</b> and records three permutations of the darts: <b>edge</b> (the other half of the same edge), <b>node</b> (turn round the dart's vertex) and <b>face</b> (walk round a face), with edge ∘ node ∘ face = identity. Vertices, edges and faces are just the cycles of these permutations, and planarity becomes a count.</p>
+<div class="lab">
+<div class="card"><svg id="hSvg" viewBox="-1.2 -1.2 2.4 2.4" aria-label="Hypermap darts"></svg></div>
+<div class="ui">
+<div class="row" id="hMaps"></div>
+<p>Click a dart (an arrow). Then step it along a permutation:</p>
+<div class="row"><button id="hE">edge</button><button id="hN">node</button><button id="hF">face</button></div>
+<p><span class="sw" style="background:var(--c0)"></span>its edge partner · <span class="sw" style="background:var(--c2)"></span>its node cycle · <span class="sw" style="background:var(--c3)"></span>its face cycle</p>
+<div class="msg" id="hMsg"></div>
+</div></div>
+<p class="src">Source: G. Gonthier, "Formal proof: the four-color theorem", Notices AMS 55 (2008). Every cycle above is computed from the three permutations, not from the drawing. To see darts at work in our own proof, read <a href="fan-n2.html">darts in the n−2 fan lemma</a>.</p>
+</div></section>
+
+<section class="band alt" id="discharge"><div class="wrap">
+<h2>3. Discharging: charges that must land somewhere</h2>
+<p class="lede">Give each vertex of a triangulation the charge 6 − degree. Euler's formula makes the total exactly +12, so some charge is positive. <b>Discharging rules</b> move charge without changing the total; if every vertex not in a known configuration ends at 0 or below, some configuration must appear. Here is the oldest example, Wernicke's 1904 rule: <i>every degree-5 vertex sends 1/5 to each neighbor of degree 7 or more.</i> It proves that every triangulation has a degree-5 vertex next to a vertex of degree 5 or 6.</p>
+<div class="lab">
+<div class="card"><svg id="dSvg" viewBox="-1.2 -1.2 2.4 2.4" aria-label="Wheel with charges"></svg></div>
+<div class="ui">
+<p>Hub degree:</p><div class="row" id="dDeg"></div>
+<p>Click a neighbor to change its degree (5, 6, 7, 8).</p>
+<div class="row"><span>Hub charge after the rule:</span> <span class="big" id="dQ"></span></div>
+<div class="msg" id="dMsg"></div>
+</div></div>
+<p class="src">Sources: P. Wernicke, Math. Ann. 58 (1904); H. Heesch (1969) for discharging as a method. RSST's proof uses 32 rules in the same spirit; our share rule adds one more.</p>
+</div></section>
+
+<section class="band" id="reduce"><div class="wrap">
+<h2>4. Reducibility: the Birkhoff diamond</h2>
+<p class="lede">A configuration is <b>reducible</b> if it can't occur in a smallest counterexample. The test: color the ring around it (here 6 vertices) in every possible way. Some ring colorings extend straight into the inside. The others must be turned into ones that do by Kempe swaps outside the ring. If that always works, the configuration is <b>D-reducible</b>. Birkhoff (1913) showed this for the diamond of four degree-5 vertices, the first configuration ever proven reducible this way.</p>
+<div class="lab">
+<div class="card"><svg id="bSvg" viewBox="-1.25 -1.15 2.5 2.3" aria-label="Birkhoff diamond"></svg></div>
+<div class="ui">
+<p>Ring colorings, up to renaming the colors (<span id="bCount"></span>). Pick one:</p>
+<div class="chips" id="bChips"></div>
+<div class="msg" id="bMsg"></div>
+</div></div>
+<p class="src">Source: G. D. Birkhoff, Amer. J. Math. 35 (1913). The counts are computed on this page by trying every inside coloring. The Kempe-swap half of the check is not shown here.</p>
+</div></section>
+
+<section class="band alt" id="tait"><div class="wrap">
+<h2>5. Tait: four face colors are three edge colors</h2>
+<p class="lede">Label the four colors with the pairs of bits 00, 01, 10, 11. On a map where three edges meet at every corner, color each edge with the sum (bitwise XOR) of the two faces on its sides. Neighboring faces differ, so the sum is never 00: every edge gets one of three colors, and the three edges at each corner all differ. It works backwards too. Tait (1880) used this to restate the theorem as a statement about edges.</p>
+<div class="lab">
+<div class="card"><svg id="tSvg" viewBox="-1.2 -1.2 2.4 2.4" aria-label="Dodecahedron face and edge coloring"></svg></div>
+<div class="ui">
+<p>Click a face to change its color.</p>
+<div class="row"><button id="tAuto">Color it properly</button><button id="tFaces" aria-pressed="true">Show faces</button></div>
+<p><span class="sw" style="background:var(--c0)"></span>00 <span class="sw" style="background:var(--c1)"></span>01 <span class="sw" style="background:var(--c2)"></span>10 <span class="sw" style="background:var(--c3)"></span>11 · an edge takes the color of the sum</p>
+<div class="msg" id="tMsg"></div>
+</div></div>
+<p class="src">Source: P. G. Tait, Proc. Roy. Soc. Edinburgh 10 (1880). The map is the dodecahedron; the outer ring is its twelfth face.</p>
+</div></section>
+
+<section class="band" id="flip"><div class="wrap">
+<h2>6. Flips and contractions</h2>
+<p class="lede">Two moves reshape a triangulation. A <b>flip</b> swaps the diagonal of the quadrilateral made by two triangles. A <b>contraction</b> shrinks an edge to a point, merging its two ends. A contraction makes the map smaller, so in a smallest counterexample the smaller map is colorable, and the trick is to lift its coloring back. Our fan lemma for even n flips one edge and then contracts, following Franklin's 1922 merge.</p>
+<div class="lab">
+<div class="card"><svg id="fSvg" viewBox="-1.2 -1.2 2.4 2.4" aria-label="Triangulated patch"></svg></div>
+<div class="ui">
+<div class="row"><button id="fModeF" aria-pressed="true">Flip</button><button id="fModeC" aria-pressed="false">Contract</button><button id="fReset">Reset</button></div>
+<p>Click an inside edge. Numbers are vertex degrees within the patch.</p>
+<div class="msg" id="fMsg"></div>
+</div></div>
+<p class="src">Sources: K. Wagner (1936) on flips; P. Franklin, Amer. J. Math. 44 (1922).</p>
+</div></section>
+
+<section class="band" id="dartlab"><style>#dartlab{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#0d1530,#e8ecf8);--mute:light-dark(#56607a,#9aa6c6);--line:light-dark(#d5dbea,#26345e);--band:#0b1f4b;--acc:#e0115f;--teal:light-dark(#2aa7ad,#4fc1c6);--ring:light-dark(#e6e9f2,#1f2b52);--hub:light-dark(#0b1f4b,#3b5bdb);--ok:light-dark(#11804a,#47c98a)}
+#dartlab :root[data-theme=dark]{color-scheme:dark}
+#dartlab *{box-sizing:border-box;min-width:0}
+#dartlab{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+#dartlab h1,#dartlab h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+#dartlab h1{font-size:clamp(32px,4.4vw,50px)}
+#dartlab h2{font-size:clamp(24px,2.6vw,32px)}
+#dartlab .band{padding:clamp(22px,2.6vw,36px) max(5vw,16px)}
+#dartlab .top{background:var(--band);color:#fff}
+#dartlab .top p{max-width:70ch;color:#d9e0f5;margin:.3em 0}
+#dartlab .top b{color:#fff}
+#dartlab .wrap{max-width:1240px;margin:0 auto}
+#dartlab .lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){#dartlab .lab{grid-template-columns:minmax(0,1fr)}
+}
+#dartlab .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+#dartlab .fig svg{width:100%;height:auto;display:block;touch-action:manipulation}
+#dartlab .tabs,#dartlab .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#dartlab button,#dartlab select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#dartlab button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] #dartlab button[aria-pressed=true]{background:#3b5bdb;border-color:#3b5bdb}
+#dartlab button:focus-visible,#dartlab select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#dartlab .lbl{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+#dartlab .LP{color:var(--ok)}
+#dartlab .SO{color:#c77700}
+#dartlab .CK{color:var(--teal)}
+#dartlab code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+#dartlab .side h2{font-size:24px}
+#dartlab .side p{margin:.5em 0}
+#dartlab .read{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;white-space:pre-wrap}
+#dartlab .good{color:var(--ok);font-weight:600}
+#dartlab .bad{color:var(--acc);font-weight:600}
+#dartlab .note{color:var(--mute);font-size:14px}
+#dartlab table{border-collapse:collapse;width:100%;font-size:15px}
+#dartlab th,#dartlab td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#dartlab th{font-size:14px;color:var(--mute);font-weight:600}
+#dartlab .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+#dartlab .two p{max-width:70ch}
+#dartlab .scroll{overflow-x:auto}
+#dartlab svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+@media(max-width:600px){#dartlab table{font-size:13px}
+#dartlab .stack thead{display:none}
+#dartlab .stack tr{display:grid;padding-block:10px}
+#dartlab .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+#dartlab .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}
+#dartlab .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){#dartlab *{transition:none!important;animation:none!important}
+}
+#dartlab h2{font-family:"Red Hat Display",system-ui,sans-serif}#dartlab .inner{padding:24px 0 0}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><div class="wrap">
+<h2>7. Darts at work: the n−2 fan as the Lean proof sees it</h2>
+<p>The Lean port stores every map as three permutations of <b>darts</b> (half-edges), as in section 2. Here is one real configuration, the <a href="fan-n2.html">n−2 fan</a>, for any n: step through its darts, the contract, the lifted paths and the flip used for even n. The hand proof is on the fan's own page.</p>
+<div class="lab inner">
+<div class="card fig">
+ <div class="tabs" role="group" aria-label="View">
+  <button data-v="darts">1 Darts</button><button data-v="adj">2 Adjacency</button><button data-v="ctr">3 Kernel edges</button><button data-v="contract">4 Contract</button><button data-v="lift">5 Lifted path</button><button data-v="flip">6 Flip</button>
+ </div>
+ <div class="row">
+  <label>Hub size n <select id="nsel"><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
+  <span id="subwrap" class="row" style="margin:0"></span>
+ </div>
+ <svg id="fig" viewBox="0 0 600 600" role="img" aria-label="The n-2 fan configuration"></svg>
+ <p class="note">Circles are faces (countries): <span style="color:var(--hub)">&#9679;</span> hub, <span style="color:var(--teal)">&#9679;</span> the n-2 pentagons, gray = ring faces. Numbers are the port's face positions (ring 0 .. n, then kernel).</p>
+</div>
+<div class="card side" id="side" aria-live="polite"></div>
+</div>
+
+<div class="two inner">
+<div><h2>What a dart is</h2>
+<p>Cut every edge of a map in half. Each half, attached to the vertex at its end, is a dart. A cubic map with E edges has 2E darts. The port (Gonthier's hypermaps) keeps three permutations of them: <code>edge</code> swaps the two halves of an edge, <code>node</code> turns once round a vertex, and <code>face</code> walks once round a country. They are tied by one law, <code>node (face (edge x)) = x</code>, so any two of them fix the third.</p>
+<p>A coloring is a color per dart that is constant along <code>face</code> and changes across <code>edge</code>. A contract is a list of darts whose edges may join two faces of the same color. View 1 lets you step a dart by each permutation and check the law.</p></div>
+<div><h2>Why the Lean work needs names</h2>
+<p>Inside a configuration the port builds the map from a construction program (<code>R</code>, <code>Y</code>, <code>H</code> steps) and its checkers work on bit masks, not on darts. Our tools run the same program on face <em>names</em>: <code>adjE</code> lists which faces touch, <code>ctrE</code> lists the kernel edges in the order the contract mask uses, and <code>IsP</code> pins each dart to its face position. Then a statement such as "every lifted dart runs along a selected edge" can be proven once for every n, by algebra on the closed forms, instead of by <code>decide</code> on one n at a time.</p></div>
+</div>
+
+<div class="inner">
+<h2>The dart lemmas, one line each</h2>
+<p class="note">Lean sources: <code>lean/Families/Fan2/</code>. All LEAN-PROVEN items build with standard axioms only.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Lean name</th><th>What it says</th><th>Why it matters</th><th>Label</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</div>
+<script>{
+const M={};
+M.kf=(m,j)=>m+7+j;
+M.ychainE=(a,s,i,z)=>i==0?[[s,a],[s,z],[a,z]]:[[s,a],[s,s+1],...M.ychainE(a,s+1,i-1,z)];
+M.blocksE=(m,j,i)=>{const k=M.kf;let o=[];for(let t=0;t<i;t++){const jj=j+t;o.push([3+jj,k(m,3+jj)],[3+jj,k(m,4+jj)],[3+jj,4+jj])}return o};
+M.headE=m=>{const k=(j)=>M.kf(m,j);return [[1,0],[1,k(0)],[1,2],[0,m+6],[0,k(1)],[0,k(0)],[m+5,m+4],[m+5,k(2)],[m+5,m+6],[m+6,k(2)],[m+6,k(1)],[2,k(0)],[2,k(3)],[2,3],[k(0),k(1)],[k(0),k(3)]]};
+M.fanE=m=>[...M.headE(m),...M.blocksE(m,0,m+1),[m+4,M.kf(m,m+4)],[m+4,M.kf(m,2)],...M.ychainE(M.kf(m,1),M.kf(m,3),m+1,M.kf(m,2))];
+M.cblocksE=(m,j,i)=>{const k=M.kf;let o=[];for(let t=0;t<i;t++){const jj=j+t;o.push([3+jj,k(m,4+jj)],[k(m,3+jj),k(m,4+jj)],[4+jj,k(m,4+jj)])}return o};
+M.cheadE=m=>{const k=(j)=>M.kf(m,j);return [[1,k(0)],[0,k(0)],[2,k(0)],[0,k(1)],[m+6,k(1)],[k(0),k(1)],[m+5,k(2)],[m+4,k(2)],[m+6,k(2)],[k(2),k(1)],[2,k(3)],[k(0),k(3)],[3,k(3)],[k(1),k(3)]]};
+M.ctailE=m=>{let o=[[M.kf(m,m+4),M.kf(m,2)]];for(let x=M.kf(m,4);x<M.kf(m,4)+m+1;x++)o.push([M.kf(m,1),x]);return o};
+M.ctrFanE=m=>[...M.cheadE(m),...M.cblocksE(m,0,m+1),...M.ctailE(m)];
+const rg=(n)=>[...Array(n).keys()];
+M.fanCC=U=>[1,2,6,9,16,...rg(U).map(i=>22+6*i),6*U+21,...rg(U).map(i=>6*U+23+2*i)];
+M.fccP=(b,d,l,W)=>[0,5,6,...(b?[9]:[]),...rg(W+1).map(i=>14+6*i),...(d?[6*W+17]:[]),...rg(W).map(t=>6*W+18+2*t),...(l?[8*W+18]:[])];
+M.build=n=>{
+  const m=n-6,R=m+7,N=2*m+12,hub=m+8;
+  const key=(a,b)=>a<b?a+','+b:b+','+a;
+  const es=new Map();for(const [a,b] of M.fanE(m))es.set(key(a,b),[Math.min(a,b),Math.max(a,b)]);
+  const adj=rg(N).map(()=>new Set());for(const [a,b] of es.values()){adj[a].add(b);adj[b].add(a)}
+  const hn=[...adj[hub]];let cyc=[0],prev=-1,cur=0;
+  while(cur!==R-1){const nx=[...adj[cur]].filter(x=>hn.includes(x)&&x!==prev&&!cyc.includes(x)&&!(cur===0&&x===R-1&&cyc.length<n-1));prev=cur;cur=nx[0];cyc.push(cur)}
+  const outer=[];for(let j=0;j+1<cyc.length;j++){const a=cyc[j],b=cyc[j+1];const c=[...adj[a]].filter(x=>adj[b].has(x)&&x<R&&x!==hub&&!hn.includes(x));outer.push([j,c[0]])}
+  const tris=[];for(let a=0;a<N;a++)for(const b of adj[a])if(b>a)for(const c of adj[b])if(c>b&&adj[a].has(c))tris.push([a,b,c]);
+  return {m,R,N,hub,edges:[...es.values()],adj,cyc,outer,tris,ctr:M.ctrFanE(m)};
+};
+M.layout=(g,W,H)=>{
+  const cx=W/2,cy=H/2,r1=Math.min(W,H)*0.26,r2=Math.min(W,H)*0.43,n=g.cyc.length,P={};
+  P[g.hub]=[cx,cy];
+  const ang=j=>Math.PI/2+Math.PI/n+2*Math.PI*j/n; // gap between R-1 and 0 at bottom
+  g.cyc.forEach((f,j)=>P[f]=[cx+r1*Math.cos(ang(j)),cy+r1*Math.sin(ang(j))]);
+  g.outer.forEach(([j,f])=>{const a=ang(j+0.5);P[f]=[cx+r2*Math.cos(a),cy+r2*Math.sin(a)]});
+  return P;
+};
+M.darts=(g,P)=>{
+  // dart = (triangle T, side {a,b}); vertex of the cubic map = triangle of countries
+  const D=[],tk=t=>t.join('-');
+  const cen=t=>[(P[t[0]][0]+P[t[1]][0]+P[t[2]][0])/3,(P[t[0]][1]+P[t[1]][1]+P[t[2]][1])/3];
+  const byEdge=new Map();
+  g.tris.forEach((t,ti)=>{const c=cen(t);
+    const sides=[[t[0],t[1]],[t[1],t[2]],[t[0],t[2]]];
+    // order sides counter-clockwise (screen: y down) by angle of side midpoint
+    const am=s=>Math.atan2((P[s[0]][1]+P[s[1]][1])/2-c[1],(P[s[0]][0]+P[s[1]][0])/2-c[0]);
+    sides.sort((u,v)=>am(u)-am(v));
+    sides.forEach(s=>{const id=D.length;D.push({t:ti,s:[Math.min(...s),Math.max(...s)],c});const k=D[id].s.join(',');(byEdge.get(k)||byEdge.set(k,[]).get(k)).push(id)})
+    const b=D.length-3;for(let i=0;i<3;i++)D[b+i].node=b+(i+1)%3;
+  });
+  for(const ids of byEdge.values()){if(ids.length==2){D[ids[0]].edge=ids[1];D[ids[1]].edge=ids[0]}else D[ids[0]].edge=null}
+  const ninv=x=>D.findIndex(d=>d.node===x);
+  D.forEach((d,i)=>{d.face=d.edge==null?null:ninv(d.edge)});
+  // country of a dart: the country on the side reached by face steps = the one shared by T and face(T)
+  D.forEach(d=>{const [a,b]=d.s,mx=(P[a][0]+P[b][0])/2-d.c[0],my=(P[a][1]+P[b][1])/2-d.c[1];
+    const cr=mx*(P[a][1]-d.c[1])-my*(P[a][0]-d.c[0]);d.country=cr>0?a:b;d.other=cr>0?b:a});
+  return D;
+};
+M.paths=(g,cc)=>{ // simple paths in the contract graph: lifted dart paths
+  const E=cc.map(i=>[i,...g.ctr[i]]);const out=[];
+  const go=(path,used)=>{out.push(path.slice());const last=path.length?path[path.length-1]:null;
+    for(const [i,a,b] of E){if(used.has(i))continue;for(const [t,h] of [[a,b],[b,a]]){
+      if(last&&last[2]!==t)continue;const faces=path.length?[path[0][1],...path.map(d=>d[2])]:[t];
+      if(faces.includes(h))continue;if(!last&&false)continue;used.add(i);path.push([i,t,h]);go(path,used);path.pop();used.delete(i)}}};
+  go([],new Set());return out.filter(p=>p.length);
+};
+M.apex=(g,p)=>{const f=[p[0][1],...p.map(d=>d[2])];return [...Array(g.N).keys()].filter(c=>!f.includes(c)&&p.every(d=>g.adj[c].has(d[1])&&g.adj[c].has(d[2])))};
+M.frCC=W=>[0,5,6,9,...rg(W+1).map(i=>14+6*i),17+6*W,...rg(W+1).map(t=>18+6*W+2*t)];
+{
+const $=s=>document.querySelector(s),svg=$('#fig'),side=$('#side');
+const st={n:7,v:'darts',sub:'A',dart:null,S:new Set(),ki:0,pi:0,after:false};
+const NS='http://www.w3.org/2000/svg';
+const pal=['#e0115f','#2aa7ad','#f2a900','#6a4cff','#2f9e44','#d9480f'];
+const T={
+ darts:`<h2>1. Darts and the three permutations</h2><p>Each small arrow is a dart: it sits at a vertex (where three countries meet) and points along one edge, on the side of the country it belongs to. Tap an arrow, then step it.</p><div class="row"><button id="bE">edge</button><button id="bN">node</button><button id="bF">face</button></div><div class="read" id="rd"></div><p>Darts on the outer ends lead out of the configuration to the rest of the map, so they have no partner here. <span class="lbl LP">port definitions</span></p>`,
+ adj:`<h2>2. Face adjacency on names: <code>adjE</code></h2><p>Tap faces to build a set S. Teal rings mark every face with a neighbor in S. <code>cpadj_eq_nbr</code> says the port's own mask operation <code>cpadj</code> computes exactly this set, for <em>any</em> R/Y/H program, once the program has been run on names with <code>adjE</code>. <code>adjE_fan</code> gives the fan's list in closed form, <code>fanE m</code>, for every n = m + 6.</p><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> AdjEdges.lean, FanEdges.lean</p>`,
+ ctr:`<h2>3. Kernel edges in mask order: <code>ctrE</code></h2><p>A contract is a bit mask over kernel edges, in the order the port's <code>ctrenum</code> walks them. <code>ctrE</code> lists those edges as face pairs; <code>ctrE_fan</code> gives the fan's list in closed form (<code>ctrFanE m</code>, length 4m + 19). Edges between two ring faces are not kernel edges, so they are not in the list (dashed).</p><div class="row"><button id="kP">previous</button><button id="kN">next</button></div><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> CtrEdges.lean, CtrFan.lean</p>`,
+ contract:`<h2>4. A contract and its band</h2><p>Thick magenta edges are the selected kernel edges; faces of one color get merged. <code>ctrband_eq_band</code>: the port's contract band (its <code>ctrband</code> mask) is exactly the set of faces met by selected edges (outlined). The port also needs the contract <em>sparse</em>: no vertex may have two contracted sides.</p><div class="read" id="rd"></div><p>Odd n uses <code>fanCC U</code> (FanContract.lean). Even n uses Franklin's merge, which is not sparse, so the Lean proof uses three sparse pieces A, B, C (EvenMask.lean, <code>fccP</code>) and a flip (view 6). <span class="lbl LP">LEAN-PROVEN</span></p>`,
+ lift:`<h2>5. Lifted darts and <code>NoLongLiftB4</code></h2><p>The port's <code>liftDarts</code> turns each selected edge i into two lifted darts (i, tail face, head face), one each way. A lifted path chains darts head to tail with different edges and all faces distinct. If the contract allowed a long one, contracting in a minimal counterexample could make a ring of 5 or more that is not ruled out. <code>NoLongLiftB4</code> forbids any 5-dart path, and any 4-dart path whose faces all touch one outside "apex" face.</p><p><code>fan_dart</code> / <code>fan_dartG</code>: every lifted dart of any fan contract runs along a selected kernel edge, so lifted paths are just paths in the small graph drawn here.</p><div class="row"><button id="pN">next longest path</button></div><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> for <code>cfFanOdd U</code> and the even pieces A, B, C, every n (FanNoLift.lean, EvenNoLift.lean). Path counts on this page: <span class="lbl SO">SEARCH-ONLY</span></p>`,
+ flip:`<h2>6. The flip route for even n</h2><p>Franklin's merge for even n contracts all three sides of one triangle of faces (hub and two pentagons), so it is not sparse and the port cannot express it. The fix: flip the one edge between the two pentagons first. <code>flip</code> moves six darts so that edge now joins the hub to a ring face; <code>FlipOK.pbpp</code> says the map stays planar, bridgeless and cubic.</p><div class="row"><button id="fB">before</button><button id="fA">after flip</button></div><div class="read" id="rd"></div><p><code>ccColoring_unflip</code> reads a coloring of the flipped map back as a coloring of the original for the full merge. <code>contractRing_avoid</code> says any contract ring of the merge avoiding the flipped edge is a ring of one of the sparse pieces A, B or C, and those pass <code>NoLongLiftB4</code>. <span class="lbl LP">LEAN-PROVEN</span> FlipEdge, FlipUnflip, FlipRing, FanEvenAllN.</p>`
+};
+const rows=[
+['edge, node, face; node (face (edge x)) = x','The port\'s hypermap: a map is three permutations of darts.','Everything below is phrased with these.','port','LP'],
+['liftDarts, liftCheckB4, noLongLiftB4_of_check (Lean632)','Lifted darts are (edge, tail face, head face) triples; the Boolean check decides NoLongLiftB4.','Turns the contract-ring condition into a finite check on a config.','LEAN-PROVEN','LP'],
+['adjE, cpadj_eq_nbr (allN/AdjEdges)','Run any R/Y/H program on face names to list face adjacencies; the port\'s cpadj on any mask equals "has a neighbor in the set".','Symbolic adjacency of ANY configuration, every n.','LEAN-PROVEN','LP'],
+['ctrE, ctrband_eq_band (allN/CtrEdges)','Kernel edges as face pairs in ctrenum order; the contract band is the set of faces met by selected edges.','Reason about contracts with names instead of masks.','LEAN-PROVEN','LP'],
+['fan_dart, fan_dartG (allN/FanDarts, even/EvenNoLift)','Every lifted dart of cc* (odd), and of ANY contract on fanProg (m+6), runs along a selected kernel edge.','Reduces NoLongLift for a fan to paths in a small graph.','LEAN-PROVEN','LP'],
+['ring_nbr_pos, ring_kernel_hub, hub_nbr, fan_ring_near (FanAdj, FanNoLift, EvenNoLift)','Which ring faces each face touches; every ring face has a kernel neighbor next to the hub; hence every two ring faces are within distance 4.','Makes the lift link plain face equality, so the path check is pure graph theory.','LEAN-PROVEN','LP'],
+['fanOdd_noLongLiftB4, fanP_noLongLiftB4','NoLongLiftB4 for the odd contract cc* and for the even pieces A, B, C, every n.','One of the five fields of CReducibleLiftB4.','LEAN-PROVEN','LP'],
+['flip, FlipOK.pbpp, flipOK_of_cubic (Flip/FlipEdge, FlipUnflip)','The Whitehead flip of one edge moves six darts and keeps planar, bridgeless, plain, precubic; every dart of a cubic map without a loop is flippable.','Any reducer that needs a non-sparse merge.','LEAN-PROVEN','LP'],
+['ccColoring_unflip, ccColoring_node_closed (FlipUnflip)','A contract coloring of the flipped map, read back, is one of the original for d :: cc (or cc); two contracted sides at a node force the third.','Brings the coloring back across the flip.','LEAN-PROVEN','LP'],
+['contractRing_avoid, noContractRing_flip\' (FlipRing)','Contract rings of a merge that is non-sparse at one node and avoid its third side are rings of one of three sparse sub-contracts.','Safety of Franklin\'s merge from the existing checker.','LEAN-PROVEN','LP'],
+['kernel_double_dart, kernel_no_digon_end, face_face_of_ends (EmbedDarts)','In an embedded config, two kernel darts with the same pair of faces are equal; a kernel edge\'s two ends have different third faces.','Turns face-level facts into dart identities, any config.','LEAN-PROVEN','LP'],
+['IsP, isP_ctrenum, kernel_of_isP, adjRow_of_isP (FranklinDarts)','Locates any dart of a config map by the position of its face; kernel-edge darts lie on their band faces.','How the flip darts dc, node dc, node² dc are found from face names.','LEAN-PROVEN','LP'],
+['not_embed_reducible_flip_cfg, not_embed_fanEven, not_embed_fan_n2','Flip-then-contract reduction with every hypothesis on the config; the n-2 fan never embeds in a minimal counterexample, every n ≥ 6.','The headline result these tools were built for.','LEAN-PROVEN','LP'],
+['ringTrace_lower1/2 (ValencyLoweringGeom)','For two hypermaps linked by a face map σ on darts, colorings restrict and the ring trace projects.','Dart-level transfer between a smaller and a bigger map.','LEAN-PROVEN','LP'],
+['This page\'s pictures and counts','JavaScript copies of fanE, ctrFanE, fanCC, fccP, frCC; dart model built from the triangles (count matches Euler, node(face(edge x)) = x on every dart, n = 6..10).','Illustration only; also shows Franklin\'s full merge has a 5-dart lifted path.','SEARCH-ONLY','SO']];
+$('#tbl').innerHTML=rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="lbl ${r[4]}">${r[3]}</span></td></tr>`).join('');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ccOf=(n,sub)=>{if(n%2)return M.fanCC((n-7)/2);const W=(n-6)/2;return {A:M.fccP(true,false,false,W),B:M.fccP(false,false,true,W),C:M.fccP(false,true,false,W),Full:M.frCC(W)}[sub]};
+function classes(g,cc){const p=[...Array(g.N).keys()],f=x=>p[x]===x?x:(p[x]=f(p[x]));for(const i of cc){const [a,b]=g.ctr[i];p[f(a)]=f(b)}const c={};let k=0;const big={};for(let x=0;x<g.N;x++){const r=f(x);big[r]=(big[r]||0)+1}for(let x=0;x<g.N;x++){const r=f(x);if(big[r]>1){if(!(r in c))c[r]=k++;}}return x=>{const r=f(x);return r in c?pal[c[r]%pal.length]:null}}
+function nonSparse(g,cc){const K=new Set(cc.map(i=>g.ctr[i].slice().sort((a,b)=>a-b).join(',')));return g.tris.filter(t=>[[t[0],t[1]],[t[0],t[2]],[t[1],t[2]]].filter(([a,b])=>K.has(a+','+b)).length>=2)}
+function draw(){
+ const n=st.n,g=M.build(n),P=M.layout(g,600,600),D=M.darts(g,P),W=(n-6)/2,even=n%2==0;
+ svg.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+ const v=st.v,cc=ccOf(n,st.sub),col=classes(g,cc),R=n>8?15:18;
+ let edges=g.edges.map(e=>e.slice()),flipNew=null,dc=null;
+ if(even){dc=g.ctr[17+6*W];const ap=[...g.adj[dc[0]]].filter(x=>g.adj[dc[1]].has(x));flipNew=ap.slice().sort((a,b)=>a-b);}
+ if(v==='flip'&&even&&st.after){edges=edges.filter(([a,b])=>!(dc.includes(a)&&dc.includes(b)));edges.push(flipNew)}
+ const kset=new Set(g.ctr.map(e=>e.slice().sort((a,b)=>a-b).join(',')));
+ const sel=new Set((v==='contract'||v==='lift'||(v==='flip'&&even))?(v==='flip'?M.frCC(W).filter(i=>!(st.after&&i===17+6*W)):cc).map(i=>g.ctr[i].slice().sort((a,b)=>a-b).join(',')):[]);
+ const fade=v==='darts';
+ for(const [a,b] of edges){const k=Math.min(a,b)+','+Math.max(a,b),on=sel.has(k),isNew=flipNew&&v==='flip'&&st.after&&k===flipNew.join(',');
+  el('line',{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:isNew?'var(--ok)':on?'var(--acc)':'var(--mute)','stroke-width':isNew?5:on?6:1.6,'stroke-dasharray':kset.has(k)||isNew?'':'5 5',opacity:fade?.18:on||isNew?1:.55})}
+ if(v==='flip'&&even&&!st.after){const [a,b]=dc;el('line',{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:'var(--ok)','stroke-width':3,'stroke-dasharray':'2 6','stroke-linecap':'round'})}
+ if(v==='ctr'){const e=g.ctr[st.ki%g.ctr.length];el('line',{x1:P[e[0]][0],y1:P[e[0]][1],x2:P[e[1]][0],y2:P[e[1]][1],stroke:'var(--acc)','stroke-width':6})}
+ // lifted path arrows
+ let paths=[],longest=[];
+ if(v==='lift'){paths=M.paths(g,cc);const L=Math.max(...paths.map(p=>p.length));longest=paths.filter(p=>p.length===L);
+  const p=longest[st.pi%longest.length];p.forEach((d,j)=>{const [x1,y1]=P[d[1]],[x2,y2]=P[d[2]],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),o=R+4;
+   el('line',{x1:x1+dx*o/l,y1:y1+dy*o/l,x2:x2-dx*o/l,y2:y2-dy*o/l,stroke:'var(--ink)','stroke-width':3,'marker-end':'url(#ah)'});
+   const t=el('text',{x:(x1+x2)/2+dy/l*14,y:(y1+y2)/2-dx/l*14+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'var(--ink)'});t.textContent=j+1})}
+ // faces
+ const nb=new Set();if(v==='adj')for(const [a,b] of g.edges){if(st.S.has(a))nb.add(b);if(st.S.has(b))nb.add(a)}
+ const band=new Set();if(v==='contract')for(const i of cc)g.ctr[i].forEach(x=>band.add(x));
+ for(let f=0;f<g.N;f++){const [x,y]=P[f],ring=f<g.R,hub=f===g.hub;
+  let fill=hub?'var(--hub)':ring?'var(--ring)':'var(--teal)';if((v==='contract')&&col(f))fill=col(f);if(v==='adj'&&st.S.has(f))fill='var(--acc)';
+  const c=el('circle',{cx:x,cy:y,r:R,fill,stroke:band.has(f)?'var(--ink)':v==='adj'&&nb.has(f)?'var(--teal)':'var(--panel)','stroke-width':band.has(f)?3:v==='adj'&&nb.has(f)?5:2,opacity:fade?.35:1});
+  c.dataset.f=f;if(v==='adj'){c.style.cursor='pointer';c.setAttribute('tabindex','0')}
+  const t=el('text',{x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:hub||(!ring&&v!=='contract')||(v==='adj'&&st.S.has(f))||(v==='contract'&&col(f))?'#fff':'var(--ink)','pointer-events':'none',opacity:fade?.6:1});t.textContent=f}
+ // darts
+ if(v==='darts'){if(st.dart==null||st.dart>=D.length)st.dart=D.findIndex(d=>d.country===g.hub&&d.edge!=null);const cur=st.dart;
+  for(const [ti,t] of g.tris.entries()){const c=D.find(d=>d.t===ti).c;el('circle',{cx:c[0],cy:c[1],r:3.5,fill:'var(--ink)'})}
+  D.forEach((d,i)=>{const [a,b]=d.s,mx=(P[a][0]+P[b][0])/2,my=(P[a][1]+P[b][1])/2,dx=mx-d.c[0],dy=my-d.c[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+   const ext=d.edge==null?1.35:1,cx=P[d.country][0]-mx,cy=P[d.country][1]-my,cl=Math.hypot(cx,cy),ox=cx/cl*4,oy=cy/cl*4;
+   el('line',{x1:d.c[0],y1:d.c[1],x2:d.c[0]+dx*ext,y2:d.c[1]+dy*ext,stroke:'var(--ink)','stroke-width':1.4,opacity:.5});
+   const a1=el('line',{x1:d.c[0]+ux*6+ox,y1:d.c[1]+uy*6+oy,x2:d.c[0]+dx*.85*ext+ox,y2:d.c[1]+dy*.85*ext+oy,stroke:i===cur?'var(--acc)':'var(--hub)','stroke-width':i===cur?4:2.2,'marker-end':'url(#ah)'});
+   const hit=el('line',{x1:d.c[0]+ox*2,y1:d.c[1]+oy*2,x2:d.c[0]+dx*ext+ox*2,y2:d.c[1]+dy*ext+oy*2,stroke:'transparent','stroke-width':14,'data-d':i});hit.style.cursor='pointer'})}
+ side.innerHTML=T[v];sub();read(g,D,cc,paths,longest,dc,flipNew);
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ bind(g,D,longest);
+}
+function sub(){const w=$('#subwrap');w.innerHTML='';if(st.n%2==0&&(st.v==='contract'||st.v==='lift')){w.innerHTML=['A','B','C','Full'].map(s=>`<button data-s="${s}" aria-pressed="${st.sub===s}">${s==='Full'?'Franklin full':'piece '+s}</button>`).join('')}}
+function read(g,D,cc,paths,longest,dc,flipNew){const r=$('#rd');if(!r)return;const v=st.v,n=st.n;
+ if(v==='darts'){const x=st.dart;if(x==null){r.textContent=`${D.length} darts in the drawn part (${g.tris.length} vertices x 3). Tap an arrow.`;return}
+  const d=D[x],e=d.edge,f=d.face,nn=d.node,id=i=>i==null?'leaves the configuration':'dart '+i;
+  const law=e!=null&&D[e].face!=null?D[D[e].face].node===x:null;
+  r.innerHTML=`dart ${x}: at vertex {${g.tris[d.t].join(', ')}}, in country ${d.country}\nedge -> ${id(e)}\nnode -> ${id(nn)}\nface -> ${id(f)}\n`+(law==null?'law not checkable here (outer end)':`node(face(edge ${x})) = ${D[D[e].face].node}  <span class="good">= x ✓</span>`);return}
+ if(v==='adj'){const nb=new Set();for(const [a,b] of g.edges){if(st.S.has(a))nb.add(b);if(st.S.has(b))nb.add(a)}r.textContent=`S = {${[...st.S].sort((a,b)=>a-b).join(', ')}}\ncpadj(S) = nbr(fanE ${n-6}, S) = {${[...nb].sort((a,b)=>a-b).join(', ')}}\nfanE ${n-6} has ${g.edges.length} edges.`;return}
+ if(v==='ctr'){const i=st.ki%g.ctr.length,e=g.ctr[i];r.textContent=`ctrFanE ${n-6} has ${g.ctr.length} = 4·${n-6} + 19 kernel edges\nindex ${i}: faces (${e[0]}, ${e[1]})`;return}
+ if(v==='contract'){const ns=nonSparse(g,cc),b=new Set();cc.forEach(i=>g.ctr[i].forEach(x=>b.add(x)));
+  r.innerHTML=`${n%2?'fanCC '+(n-7)/2:(st.sub==='Full'?'frCC '+(n-6)/2:'fccP piece '+st.sub)} = [${cc.join(', ')}]\nedges: ${cc.map(i=>'('+g.ctr[i].join(',')+')').join(' ')}\nband = {${[...b].sort((a,b)=>a-b).join(', ')}}\n`+(ns.length?`<span class="bad">not sparse</span> at vertex {${ns[0].join(', ')}}: two or three sides contracted`:'<span class="good">sparse</span>: no vertex has two contracted sides');return}
+ if(v==='lift'){const L=longest[0].length,p=longest[st.pi%longest.length],five=paths.filter(p=>p.length>=5).length,four=paths.filter(p=>p.length===4),ap=four.filter(p=>M.apex(g,p).length).length;
+  r.innerHTML=`${paths.length} lifted paths (directed). Longest: ${L} darts.\nshown: ${p.map(d=>`(${d[0]}: ${d[1]}→${d[2]})`).join(' ')}\n5-dart paths: ${five?`<span class="bad">${five}</span>`:'<span class="good">0</span>'}\n4-dart paths with an apex face: ${ap?`<span class="bad">${ap}</span>`:`<span class="good">0</span> of ${four.length}`}`;return}
+ if(v==='flip'){if(n%2){r.textContent='The flip route is only needed for even n. Pick n = 6, 8 or 10.';return}
+  const W=(n-6)/2;r.innerHTML=`flipped edge dc = ctrFanE[${17+6*W}] = faces (${dc.join(', ')})\nits two ends meet faces ${flipNew.join(' and ')}\n${st.after?`after: ${dc.join(' and ')} no longer touch; ${flipNew.join(' and ')} now do (green).\nThe rest of Franklin's merge is now sparse.`:`before: Franklin's merge (magenta) contracts two sides of the triangle {${[g.hub,...dc].sort((a,b)=>a-b).join(', ')}}; dotted green = dc.`}\npieces: A = merge minus one side, B = minus the other, C = minus both, plus dc`}}
+function bind(g,D,longest){
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ const step=k=>{if(st.dart==null)return;const t=D[st.dart][k];if(t!=null){st.dart=t;draw()}};
+ on('#bE',()=>step('edge'));on('#bN',()=>step('node'));on('#bF',()=>step('face'));
+ on('#kP',()=>{st.ki=(st.ki+g.ctr.length-1)%g.ctr.length;draw()});on('#kN',()=>{st.ki=(st.ki+1)%g.ctr.length;draw()});
+ on('#pN',()=>{st.pi++;draw()});on('#fB',()=>{st.after=false;draw()});on('#fA',()=>{st.after=true;draw()});
+ const fb=$('#fB'),fa=$('#fA');if(fb){fb.setAttribute('aria-pressed',!st.after);fa.setAttribute('aria-pressed',st.after)}
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.sub=b.dataset.s;st.pi=0;draw()});
+}
+svg.addEventListener('click',e=>{const t=e.target;if(t.dataset.d!=null){st.dart=+t.dataset.d;draw()}else if(st.v==='adj'&&t.dataset.f!=null){const f=+t.dataset.f;st.S.has(f)?st.S.delete(f):st.S.add(f);draw()}});
+svg.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&st.v==='adj'&&t.dataset.f!=null){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{st.v=b.dataset.v;if(st.v==='flip'&&st.n%2){st.n=6;$('#nsel').value='6'}draw()});
+$('#nsel').onchange=e=>{st.n=+e.target.value;st.dart=null;st.S=new Set([st.n+2]);st.ki=0;st.pi=0;draw()};
+st.S=new Set([st.n+2]);st.dart=null;draw();
+}
+
+}</script>
+</div></section>
+<script>{
+const NS='http://www.w3.org/2000/svg';
+const C=i=>`var(--c${i})`;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const hel=(t,p)=>{const e=document.createElement(t);if(p)p.appendChild(e);return e};
+const $=id=>document.getElementById(id);
+const pressed=(b,on)=>b.setAttribute('aria-pressed',on?'true':'false');
+
+/* ---------- 1. Kempe ---------- */
+const E={"adj":[[1,2,3,4,5],[0,5,6,7,8,2],[0,1,8,9,3],[0,2,9,10,4],[0,3,10,11,5],[0,4,11,12,6,1],[1,5,12,13,7],[1,6,13,14,8],[1,7,14,15,9,2],[2,8,15,10,3],[3,9,15,11,4],[4,10,15,16,12,5],[5,11,16,13,6],[6,12,16,14,7],[7,13,16,15,8],[8,14,16,11,10,9],[11,15,14,13,12]],"pos":[[0.0,0.33],[0.3644,0.5016],[0.3138,0.102],[0.0,0.0],[-0.3138,0.102],[-0.3644,0.5016],[0.0,0.9],[0.856,0.2781],[0.5897,-0.1916],[0.194,-0.267],[-0.194,-0.267],[-0.5897,-0.1916],[-0.856,0.2781],[0.0,0.0],[0.529,-0.7281],[0.0,-0.62],[-0.529,-0.7281]],"v":3,"far":13,"ring":[0,2,9,10,4],"col":[2,0,3,-1,3,1,3,2,1,0,1,0,2,1,0,2,3],"esc":[[0,2,4],[0,1,6]],"escc":[[2,3],[3,0]]};
+const kv=E.v,kfar=E.far,kring=E.ring,kadj=E.adj.map((ns,u)=>u===E.far?[]:ns.filter(w=>w!==E.far));
+const kpos=E.pos.map(([x,y])=>[x,-y]);
+let kEsc=0,kcol=E.col.slice(),ksel=null,kpair=null,kchain=new Set(),kfixed=[];
+function chainOf(col,s,a,b){const seen=new Set([s]),st=[s];while(st.length){const u=st.pop();for(const w of kadj[u])if(w!==kv&&!seen.has(w)&&(col[w]===a||col[w]===b)){seen.add(w);st.push(w)}}return seen}
+function ringCols(c){return kring.map(r=>c[r])}
+function kDraw(){const s=$('kSvg');s.innerHTML='';
+  const P=u=>kpos[u];
+ for(let u=0;u<kadj.length;u++)for(const w of kadj[u]){if(w<u)continue;if(u===kv||w===kv)continue;
+  let a,b;if(u===kfar||w===kfar){const o=u===kfar?w:u;a=P(o);const r=Math.hypot(...a);b=[a[0]/r*1.03,a[1]/r*1.03]}else{a=P(u);b=P(w)}
+  const inC=kchain.has(u)&&kchain.has(w);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:inC?'var(--hl)':'var(--rule)','stroke-width':inC?.035:.012},s)}
+ for(const r of kring){el('line',{x1:0,y1:0,x2:P(r)[0],y2:P(r)[1],stroke:'var(--mute)','stroke-width':.008,'stroke-dasharray':'.03 .03'},s)}
+ el('circle',{cx:0,cy:0,r:.07,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':.012,'stroke-dasharray':'.025 .02'},s);
+ el('text',{x:0,y:.022,'text-anchor':'middle','font-size':.06,fill:'var(--ink)'},s).textContent='v';
+ for(let u=0;u<kadj.length;u++){if(u===kv||u===kfar)continue;const [x,y]=P(u);
+  const g=el('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':'vertex '+u},s);
+  if(kchain.has(u))el('circle',{cx:x,cy:y,r:.1,fill:'none',stroke:'var(--hl)','stroke-width':.02},g);
+  if(ksel===u)el('circle',{cx:x,cy:y,r:.125,fill:'none',stroke:'var(--acc)','stroke-width':.02},g);
+  el('circle',{cx:x,cy:y,r:.075,fill:C(kcol[u]),stroke:'var(--panel)','stroke-width':.015,class:'fx'},g);
+  el('text',{x:x,y:y+.022,'text-anchor':'middle','font-size':.06,fill:'#fff','font-weight':600},g).textContent=u;
+  const pick=()=>{ksel=u;kpair=null;kchain=new Set();kPairs();kDraw();kSay(`Vertex ${u} is color ${cn(kcol[u])}. Choose a second color.`)};
+  g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})}
+ kStatus()}
+const cn=i=>['red','amber','green','blue'][i];
+function kSay(t){$('kMsg').innerHTML=t+'<br><span style="color:var(--mute)">'+kRingTxt()+'</span>'}
+function kRingTxt(){const rc=ringCols(kcol),used=new Set(rc);return used.size<4?`The five neighbors of v use ${used.size} colors, so v can be colored ${cn([0,1,2,3].find(c=>!used.has(c)))}.`:'The five neighbors of v use all four colors: v cannot be colored yet.'}
+function kStatus(){}
+function kPairs(){const r=$('kPair');r.innerHTML='';if(ksel===null)return;
+ for(let c=0;c<4;c++){if(c===kcol[ksel])continue;const b=hel('button');b.innerHTML=`<span class="sw" style="background:${C(c)}"></span>${cn(kcol[ksel])}/${cn(c)}`;pressed(b,kpair===c);
+  b.onclick=()=>{kpair=c;kchain=chainOf(kcol,ksel,kcol[ksel],c);$('kSwap').disabled=false;kPairs();kDraw();
+   kSay(`The ${cn(kcol[ksel])}/${cn(c)} chain from ${ksel} has ${kchain.size} vertices: ${[...kchain].sort((a,b)=>a-b).join(', ')}.`)};r.appendChild(b)}}
+function swapSet(K,a,b){for(const u of K)kcol[u]=kcol[u]===a?b:a}
+$('kSwap').onclick=()=>{if(ksel===null||kpair===null)return;const a=kcol[ksel],b=kpair;swapSet(kchain,a,b);kchain=chainOf(kcol,ksel,kcol[ksel],a);kpair=a;kPairs();kDraw();kSay('Swapped. The coloring is still proper.')};
+$('kReset').onclick=()=>{kEsc=0;kcol=E.col.slice();ksel=null;kpair=null;kchain=new Set();$('kSwap').disabled=true;kPairs();kDraw();kSay('Back to the starting coloring.')};
+kDraw();kSay('Start by clicking one of v\'s neighbors.');
+
+/* ---------- geometry helpers for embedded maps ---------- */
+function rot(pos,adj){return adj.map((ns,u)=>ns.slice().sort((a,b)=>Math.atan2(pos[a][1]-pos[u][1],pos[a][0]-pos[u][0])-Math.atan2(pos[b][1]-pos[u][1],pos[b][0]-pos[u][0])))}
+function hyper(pos,edges){const n=pos.length,adj=Array.from({length:n},()=>[]);for(const [a,b] of edges){adj[a].push(b);adj[b].push(a)}
+ const R=rot(pos,adj),D=[],id=new Map();for(const [a,b] of edges){for(const [u,w] of [[a,b],[b,a]]){id.set(u+','+w,D.length);D.push([u,w])}}
+ const e=D.map(([u,w])=>id.get(w+','+u));
+ const nd=D.map(([u,w])=>{const r=R[u],i=r.indexOf(w);return id.get(u+','+r[(i+1)%r.length])});
+ const ninv=[];nd.forEach((x,i)=>ninv[x]=i);
+ const f=D.map((_,i)=>ninv[e[i]]); /* edge∘node∘face = id, edge an involution */
+ return{D,e,n:nd,f,R}}
+function cycles(p){const seen=new Set(),out=[];for(let i=0;i<p.length;i++){if(seen.has(i))continue;const c=[];let j=i;while(!seen.has(j)){seen.add(j);c.push(j);j=p[j]}out.push(c)}return out}
+
+/* ---------- 2. Hypermaps ---------- */
+const ring=(k,r,off=0)=>Array.from({length:k},(_,i)=>[r*Math.cos(2*Math.PI*i/k-Math.PI/2+off),r*Math.sin(2*Math.PI*i/k-Math.PI/2+off)]);
+const HM={
+ 'Wheel (hub + 5)':{pos:[[0,0],...ring(5,.95)],edges:[...[1,2,3,4,5].map(i=>[0,i]),...[1,2,3,4,5].map(i=>[i,i%5+1])]},
+ 'Square with a diagonal':{pos:[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],edges:[[0,1],[1,2],[2,3],[3,0],[0,2]]},
+ 'Cube':{pos:[...ring(4,.95,Math.PI/4),...ring(4,.42,Math.PI/4)],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}};
+let hName='Wheel (hub + 5)',H,hSel=0;
+function hBuild(){const m=HM[hName];H=hyper(m.pos,m.edges);H.pos=m.pos;hSel=0;hDraw()}
+function dartGeom(i){const [u,w]=H.D[i],a=H.pos[u],b=H.pos[w],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L*.045,ny=dx/L*.045,s=.16/L,t=.84;
+ return[a[0]+dx*s+nx,a[1]+dy*s+ny,a[0]+dx*t+nx,a[1]+dy*t+ny]}
+function hDraw(){const s=$('hSvg');s.innerHTML='';
+ const defs=el('defs',{},s);for(const [k,c] of [['m',"var(--mute)"],['e',C(0)],['n',C(2)],['f',C(3)],['s','var(--hl)']]){const mk=el('marker',{id:'ah'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:4,markerHeight:4,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0L10,5L0,10z',fill:c},mk)}
+ for(const [a,b] of HM[hName].edges){el('line',{x1:H.pos[a][0],y1:H.pos[a][1],x2:H.pos[b][0],y2:H.pos[b][1],stroke:'var(--rule)','stroke-width':.02},s)}
+ const nc=new Set(cycles(H.n).find(c=>c.includes(hSel))),fc=new Set(cycles(H.f).find(c=>c.includes(hSel)));
+ H.D.forEach((_,i)=>{const [x1,y1,x2,y2]=dartGeom(i);let k='m';if(fc.has(i))k='f';if(nc.has(i))k='n';if(H.e[hSel]===i)k='e';if(i===hSel)k='s';
+  const col={m:'var(--mute)',e:C(0),n:C(2),f:C(3),s:'var(--hl)'}[k];
+  el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':k==='s'?.03:.018,'marker-end':`url(#ah${k})`},s);
+  const hit=el('line',{x1,y1,x2,y2,stroke:'transparent','stroke-width':.09,style:'cursor:pointer'},s);hit.addEventListener('click',()=>{hSel=i;hDraw()})});
+ H.pos.forEach(([x,y])=>el('circle',{cx:x,cy:y,r:.05,fill:'var(--ink)'},s));
+ const nn=cycles(H.n).length,ne=cycles(H.e).length,nf=cycles(H.f).length,d=H.D.length;
+ const ok=[...H.D.keys()].every(i=>H.e[H.n[H.f[i]]]===i);
+ $('hMsg').innerHTML=`${d} darts. Cycles: node ${nn}, edge ${ne}, face ${nf} (the outside counts as a face). Check edge∘node∘face = identity on every dart: ${ok?'yes':'no'}.<br>Euler: node + edge + face − darts = ${nn}+${ne}+${nf}−${d} = <b>${nn+ne+nf-d}</b>. Gonthier calls a hypermap planar exactly when this is 2.`}
+['hE','hN','hF'].forEach((b,j)=>$(b).onclick=()=>{hSel=[H.e,H.n,H.f][j][hSel];hDraw()});
+for(const k in HM){const b=hel('button',$('hMaps'));b.textContent=k;b.onclick=()=>{hName=k;[...$('hMaps').children].forEach(x=>pressed(x,x===b));hBuild()};pressed(b,k===hName)}
+hBuild();
+
+/* ---------- 3. Discharging (Wernicke) ---------- */
+let dDeg=5,dN=[7,7,7,7,7];
+function dSet(d){dDeg=d;dN=Array(d).fill(7).map((x,i)=>d>=7&&i%2===0&&i<d-1?5:x);dDraw()}
+function dDraw(){const s=$('dSvg');s.innerHTML='';const P=ring(dDeg,.85);
+ P.forEach((p,i)=>{const q=P[(i+1)%dDeg];el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--rule)','stroke-width':.015},s);el('line',{x1:0,y1:0,x2:p[0],y2:p[1],stroke:'var(--rule)','stroke-width':.015},s)});
+ let flow=0;
+ P.forEach((p,i)=>{const dn=dN[i];let arrow=0;if(dn===5&&dDeg>=7)arrow=1;if(dDeg===5&&dn>=7)arrow=-1;
+  if(arrow){flow+=arrow;const m=[p[0]*.5,p[1]*.5];el('text',{x:m[0]+(p[1]>0?.06:-.06)*0,y:m[1]-.03,'text-anchor':'middle','font-size':.07,fill:'var(--acc)','font-weight':600},s).textContent=arrow>0?'1/5 in':'1/5 out';}
+  const g=el('g',{style:'cursor:pointer',role:'button',tabindex:0,'aria-label':'neighbor degree '+dn},s);
+  el('circle',{cx:p[0],cy:p[1],r:.12,fill:dn===5?C(0):dn===6?C(1):dn===7?C(2):C(3)},g);
+  el('text',{x:p[0],y:p[1]+.035,'text-anchor':'middle','font-size':.1,fill:'#fff','font-weight':600},g).textContent=dn;
+  const cyc=()=>{dN[i]=dn===8?5:dn+1;dDraw()};g.addEventListener('click',cyc);g.addEventListener('keydown',e=>{if(e.key==='Enter'){cyc()}})});
+ el('circle',{cx:0,cy:0,r:.16,fill:'var(--ink)'},s);el('text',{x:0,y:.04,'text-anchor':'middle','font-size':.12,fill:'var(--bg)','font-weight':600},s).textContent=dDeg;
+ let q;if(dDeg===5)q=1-dN.filter(x=>x>=7).length/5;else if(dDeg===6)q=0;else q=6-dDeg+dN.filter(x=>x===5).length/5;
+ $('dQ').textContent=(Math.abs(q)<1e-9?'0':(q>0?'+':'')+q.toFixed(1).replace('.0',''));
+ const pairs=[];if(dDeg===5)dN.forEach((x,i)=>{if(x<=6)pairs.push(`hub–${x}`)});if(dDeg<=6)dN.forEach(x=>{if(x===5)pairs.push(`hub–5`)});
+ dN.forEach((x,i)=>{const y=dN[(i+1)%dDeg];if((x===5&&y<=6)||(y===5&&x<=6))pairs.push(`${x}–${y} on the rim`)});
+ const start=6-dDeg;
+ $('dMsg').innerHTML=`Start charge 6 − ${dDeg} = ${start}. `+(pairs.length?`<b>A degree-5 vertex touches a 5 or 6 here</b> (${[...new Set(pairs)].slice(0,3).join('; ')}): that is Wernicke's configuration, so we are done.`:(q<=1e-9?`No 5–5 or 5–6 pair, and the hub ends at ${$('dQ').textContent} ≤ 0. Try as you like: without such a pair, no vertex stays positive, which contradicts the total of +12.`:`Hub still positive.`))}
+for(const d of [5,6,7,8,9,10]){const b=hel('button',$('dDeg'));b.textContent=d;b.onclick=()=>{[...$('dDeg').children].forEach(x=>pressed(x,x===b));dSet(d)};pressed(b,d===5)}
+dSet(5);
+
+/* ---------- 4. Birkhoff diamond ---------- */
+const BP={r:[[-1.05,0],[-.5,-.9],[.5,-.9],[1.05,0],[.5,.9],[-.5,.9]],a:[-.48,0],b:[0,-.45],d:[.48,0],c:[0,.45]};
+const IN=['a','b','c','d'],RN=6;
+const inAdj={a:['b','c'],b:['a','c','d'],c:['a','b','d'],d:['b','c']};
+const ringAdj={a:[0,1,5],b:[1,2],d:[2,3,4],c:[4,5]};
+function canonRing(){const out=[];const rec=(arr)=>{if(arr.length===RN){if(arr[RN-1]!==arr[0])out.push(arr.slice());return}const mx=Math.max(-1,...arr);for(let c=0;c<=Math.min(3,mx+1);c++){if(arr.length&&arr[arr.length-1]===c)continue;arr.push(c);rec(arr);arr.pop()}};rec([]);return out}
+function extend(rc){for(let m=0;m<256;m++){const v={a:m&3,b:m>>2&3,c:m>>4&3,d:m>>6&3};let ok=true;
+ for(const x of IN){for(const y of inAdj[x])if(v[x]===v[y])ok=false;for(const r of ringAdj[x])if(v[x]===rc[r])ok=false}if(ok)return v}return null}
+const BR=canonRing(),BX=BR.map(extend),nExt=BX.filter(Boolean).length;
+$('bCount').textContent=`${BR.length} of them, ${nExt} extend directly`;
+let bSel=0;
+function bDraw(){const s=$('bSvg');s.innerHTML='';const rc=BR[bSel],ex=BX[bSel],P=k=>typeof k==='number'?BP.r[k]:BP[k];
+ const E2=[];for(let i=0;i<6;i++)E2.push([i,(i+1)%6]);for(const x of IN){for(const y of inAdj[x])if(x<y)E2.push([x,y]);for(const r of ringAdj[x])E2.push([x,r])}
+ for(const [u,w] of E2){const a=P(u),b=P(w);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:typeof u==='number'&&typeof w==='number'?'var(--ink)':'var(--rule)','stroke-width':typeof u==='number'&&typeof w==='number'?.025:.015},s)}
+ BP.r.forEach((p,i)=>{el('circle',{cx:p[0],cy:p[1],r:.1,fill:C(rc[i]),class:'fx'},s)});
+ for(const x of IN){const p=BP[x];el('circle',{cx:p[0],cy:p[1],r:.1,fill:ex?C(ex[x]):'var(--panel)',stroke:ex?'none':'var(--mute)','stroke-width':.015,'stroke-dasharray':ex?'':'.03 .02',class:'fx'},s);
+  el('text',{x:p[0],y:p[1]+.03,'text-anchor':'middle','font-size':.08,fill:ex?'#fff':'var(--mute)'},s).textContent='5'}
+ $('bMsg').innerHTML=ex?'This ring coloring <b>extends</b> straight to the four inner vertices (one way shown).':'This ring coloring <b>does not extend</b>: no coloring of the four inner vertices fits. Here Birkhoff swaps a Kempe chain outside the ring to reach a ring coloring that does.';
+ [...$('bChips').children].forEach((b,i)=>pressed(b,i===bSel))}
+BR.forEach((rc,i)=>{const b=hel('button',$('bChips'));b.setAttribute('aria-label','ring coloring '+(i+1));b.innerHTML=rc.map(c=>`<i style="background:${C(c)}"></i>`).join('')+(BX[i]?'':' ✕');b.onclick=()=>{bSel=i;bDraw()}});
+bDraw();
+
+/* ---------- 5. Tait ---------- */
+const TP=[...ring(5,1),...ring(5,.68),...ring(5,.5,Math.PI/5),...ring(5,.25,Math.PI/5)];
+const TE=[];for(let i=0;i<5;i++){TE.push([i,(i+1)%5],[i,5+i],[5+i,10+i],[5+i,10+(i+4)%5],[10+i,15+i],[15+i,15+(i+1)%5])}
+const TH=hyper(TP,TE),TF=cycles(TH.f).map(c=>c.map(d=>TH.D[d][0]));
+const faceOf=[];cycles(TH.f).forEach((c,k)=>c.forEach(d=>faceOf[d]=k));
+const area=f=>{let A=0;f.forEach((u,i)=>{const v=f[(i+1)%f.length];A+=TP[u][0]*TP[v][1]-TP[v][0]*TP[u][1]});return A/2};
+const outer=TF.map(f=>Math.abs(area(f))).reduce((m,a,i,arr)=>a>arr[m]?i:m,0);
+const fAdj=TF.map(()=>new Set());TH.D.forEach((_,d)=>{fAdj[faceOf[d]].add(faceOf[TH.e[d]])});
+function tColor(){const c=Array(TF.length).fill(-1);const rec=k=>{if(k===TF.length)return true;for(let x=0;x<4;x++){if([...fAdj[k]].some(j=>c[j]===x))continue;c[k]=x;if(rec(k+1))return true}c[k]=-1;return false};rec(0);return c}
+let tc=tColor(),tShow=true;
+function tDraw(){const s=$('tSvg');s.innerHTML='';
+ if(tShow){const g=el('circle',{cx:0,cy:0,r:1.17,fill:C(tc[outer]),style:'cursor:pointer',class:'fx'},s);g.addEventListener('click',()=>{tc[outer]=(tc[outer]+1)%4;tDraw()})}
+ el('polygon',{points:ring(5,1).map(p=>p.join(',')).join(' '),fill:'var(--panel)'},s);
+ TF.forEach((f,k)=>{if(k===outer)return;const g=el('polygon',{points:f.map(u=>TP[u].join(',')).join(' '),fill:tShow?C(tc[k]):'var(--panel)','fill-opacity':tShow?.55:1,style:'cursor:pointer',class:'fx'},s);g.addEventListener('click',()=>{tc[k]=(tc[k]+1)%4;tDraw()})});
+ let bad=0;const seen=new Set();
+ TH.D.forEach((_,d)=>{const key=Math.min(d,TH.e[d]);if(seen.has(key))return;seen.add(key);const [u,w]=TH.D[d],x=tc[faceOf[d]]^tc[faceOf[TH.e[d]]];if(!x)bad++;
+  el('line',{x1:TP[u][0],y1:TP[u][1],x2:TP[w][0],y2:TP[w][1],stroke:x?C(x):'var(--ink)','stroke-width':x?.045:.02,'stroke-dasharray':x?'':'.03 .03','stroke-linecap':'round',style:'pointer-events:none'},s)});
+ TP.forEach(p=>el('circle',{cx:p[0],cy:p[1],r:.022,fill:'var(--ink)',style:'pointer-events:none'},s));
+ let corners=0;TP.forEach((_,u)=>{const cs=TH.R[u].map(w=>{const d=TH.D.findIndex(([a,b])=>a===u&&b===w);return tc[faceOf[d]]^tc[faceOf[TH.e[d]]]});if(cs.every(Boolean)&&new Set(cs).size===3)corners++});
+ $('tMsg').innerHTML=bad?`${bad} edge${bad>1?'s':''} (dashed) between two faces of the same color: the sum is 00, so that edge gets no color.`:`Faces properly colored, so every one of the 30 edges gets a color, and at ${corners} of the 20 corners the three edges all differ${corners===20?' (all of them)':''}.`}
+$('tAuto').onclick=()=>{tc=tColor();tDraw()};$('tFaces').onclick=()=>{tShow=!tShow;pressed($('tFaces'),tShow);tDraw()};
+tDraw();
+
+/* ---------- 6. Flips and contractions ---------- */
+const F0P=[[0,0],...ring(7,.55),...ring(7,1.02,Math.PI/7)];
+const F0T=[];for(let i=0;i<7;i++){const r=1+i,r2=1+(i+1)%7,o=8+i,o2=8+(i+6)%7;F0T.push([0,r,r2],[r,r2,o],[r,o,o2])}
+let FP,FT,fMode='F';
+function fReset(){FP=F0P.map(p=>p.slice());FT=F0T.map(t=>t.slice());fDraw();$('fMsg').textContent='A hub of degree 7 with its two rings. Flip or contract an inside edge.'}
+const ekey=(a,b)=>a<b?a+','+b:b+','+a;
+function fEdges(){const m=new Map();FT.forEach((t,i)=>{for(let j=0;j<3;j++){const k=ekey(t[j],t[(j+1)%3]);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}});return m}
+function cross(o,a,b){return(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])}
+function fDraw(){const s=$('fSvg');s.innerHTML='';const M=fEdges(),deg=new Map();
+ for(const [k,ts] of M){const [a,b]=k.split(',').map(Number);deg.set(a,(deg.get(a)||0)+1);deg.set(b,(deg.get(b)||0)+1);const inner=ts.length===2;
+  el('line',{x1:FP[a][0],y1:FP[a][1],x2:FP[b][0],y2:FP[b][1],stroke:inner?'var(--ink)':'var(--mute)','stroke-width':inner?.018:.012},s);
+  if(inner){const h=el('line',{x1:FP[a][0],y1:FP[a][1],x2:FP[b][0],y2:FP[b][1],stroke:'transparent','stroke-width':.08,style:'cursor:pointer'},s);
+   h.addEventListener('mouseenter',()=>h.setAttribute('stroke','color-mix(in srgb,var(--acc) 35%,transparent)'));h.addEventListener('mouseleave',()=>h.setAttribute('stroke','transparent'));
+   h.addEventListener('click',()=>fAct(a,b,ts))}}
+ for(const [u,d] of deg){const [x,y]=FP[u];const inner=u<8;
+  el('circle',{cx:x,cy:y,r:.075,fill:inner?(d===5?C(0):d===6?C(1):d===7?C(2):d>7?C(3):'var(--mute)'):'var(--panel)',stroke:inner?'none':'var(--mute)','stroke-width':.01},s);
+  el('text',{x,y:y+.025,'text-anchor':'middle','font-size':.07,fill:inner?'#fff':'var(--mute)','font-weight':600},s).textContent=d}}
+function fAct(a,b,ts){const [t1,t2]=ts.map(i=>FT[i]);const c=t1.find(x=>x!==a&&x!==b),d=t2.find(x=>x!==a&&x!==b);
+ if(fMode==='F'){const P=FP;if(Math.sign(cross(P[c],P[d],P[a]))===Math.sign(cross(P[c],P[d],P[b]))||Math.sign(cross(P[a],P[b],P[c]))===Math.sign(cross(P[a],P[b],P[d]))){$('fMsg').textContent='In this drawing the two triangles do not form a convex quadrilateral, so the new diagonal would cross other edges. Pick another edge.';return}
+  if(fEdges().has(ekey(c,d))){$('fMsg').textContent=`Vertices ${c} and ${d} are already joined, so this flip would make a double edge.`;return}
+  FT=FT.filter((_,i)=>!ts.includes(i));FT.push([a,c,d],[b,c,d]);$('fMsg').innerHTML=`Flipped: the diagonal now joins the two far corners. Both old ends lost one degree, both far corners gained one.`}
+ else{const keep=a,gone=b;FP[keep]=[(FP[a][0]+FP[b][0])/2,(FP[a][1]+FP[b][1])/2];
+  FT=FT.map(t=>t.map(x=>x===gone?keep:x)).filter(t=>new Set(t).size===3);const seen=new Set();FT=FT.filter(t=>{const k=t.slice().sort((x,y)=>x-y).join();if(seen.has(k))return false;seen.add(k);return true});
+  $('fMsg').innerHTML=`Contracted: the two ends merged into one vertex and the two triangles on the edge disappeared. The map has one vertex, three edges and two triangles fewer.`}
+ fDraw()}
+$('fModeF').onclick=()=>{fMode='F';pressed($('fModeF'),true);pressed($('fModeC'),false)};
+$('fModeC').onclick=()=>{fMode='C';pressed($('fModeC'),true);pressed($('fModeF'),false)};
+$('fReset').onclick=fReset;fReset();
+}</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script>
+(()=>{const n=document.getElementById('sitenav'),t=document.getElementById('topicnav');if(!n||!t)return;
+ const set=()=>{document.documentElement.style.setProperty('--navh',n.offsetHeight+'px');document.querySelectorAll('section[id]').forEach(x=>x.style.scrollMarginTop=(n.offsetHeight+t.offsetHeight+8)+'px')};
+ set();addEventListener('resize',set);if(window.ResizeObserver)new ResizeObserver(set).observe(n);})();
+</script>
+<script src="site.js"></script>
+</body></html>

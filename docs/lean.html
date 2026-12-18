@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lean 4CT spines compared</title>
+<style>
+/* VOICE work: an engineering comparison for a mathematician who builds these proofs
+   IDEA a wiring diagram of three proof spines laid side by side, layer for layer
+   PICTURE the spines themselves: one column per proof, nodes colored same / changed / new / absent, click for detail
+   COLOR ice ground, ink, hot pink for what is new, ink outline for changed
+   TYPE Space Grotesk + Inter
+   LAYOUT finding + four figures across the top, spines full width, detail panel beside (below on phones), then cost charts */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--panel:light-dark(#ffffff,#0c3242);--mute:light-dark(#4b6772,#9bb9c3);--rule:light-dark(#b7d3dd,#1f4b5c);--pink:#ff2e7e;--pinkbg:light-dark(#ffe0ec,#4a1630);--line:light-dark(#7a98a3,#5d8796)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:10px}
+.band{padding:clamp(24px,3.6vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:68ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:22px}
+.fg{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.fg b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.bar button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar button:focus-visible,.node:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--line);background:var(--panel)}
+.key .k-ch{background:#fde7a6;border:2.5px solid #d49b00}.key .k-new{background:var(--pink);border-color:var(--pink)}.key .k-no{border-style:dashed;background:transparent}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.spine{display:grid;column-gap:12px;row-gap:22px;overflow-x:auto;padding:4px 2px 8px}
+.colh{font:700 17px "Space Grotesk",sans-serif;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.colh small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.rl{font-size:13px;color:var(--mute);align-self:center;line-height:1.3}
+.rl b{display:block;color:var(--ink);font-size:14px}
+.node{position:relative;text-align:left;font:14px/1.35 Inter,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;width:100%;min-height:58px}
+.node b{display:block;font-size:14px;overflow-wrap:anywhere}
+.node .t{font-size:13px;color:var(--mute)}
+.node.ch{background:#fdeeb8;border:2.5px solid #d49b00}
+.node.new{background:var(--pinkbg);border:2.5px solid var(--pink)}
+.node.no{background:transparent;border:1.5px dashed var(--line);color:var(--mute)}
+.node.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--pink) 55%,transparent)}
+.node.link::before{content:"";position:absolute;left:50%;top:-24px;height:22px;border-left:2px solid var(--line)}
+.tag{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pink);margin:-2px 0 2px}
+.node.ch .tag{color:#8a5a00}
+.detail{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;position:sticky;top:calc(var(--navh,110px) + 12px)}
+.detail h3{font-size:20px;margin-bottom:6px}
+.detail p{margin:8px 0;font-size:15px}
+.lab{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;border:1.5px solid var(--ink);margin-right:6px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.track{height:26px;background:color-mix(in srgb,var(--rule) 45%,transparent);border-radius:4px;display:flex;overflow:hidden}
+.seg{height:100%}
+.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.s-cert{background:var(--ink)}.s-pres{background:var(--pink)}.s-new{background:#2aa7c9}.s-core{background:var(--line)}
+.lim{position:relative}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:2px solid var(--ink);font-family:"Space Grotesk",sans-serif}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hrow{grid-template-columns:5.5em minmax(0,1fr) 4.6em}}
+</style>
+<style>.mobonly{display:none}@media(max-width:699px){.mobonly{display:inline}}#spine.narrow .rl{overflow-wrap:anywhere}#spine.narrow{overflow-x:auto;font-size:13px;padding-bottom:6px}#spine.narrow .rl{position:sticky;left:0;z-index:1;background:var(--page,#fff)}</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#ecf6f0}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html" aria-current="page">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+<header class="band"><div class="wrap">
+<h1>Same top, new middle: our Lean proofs against Chris Emery's Lean 4 port</h1>
+<p style="font-size:20px;margin:6px 0 10px" id="leanhead"><b>125k lines of Lean in the <a href="https://github.com/jepatti/four-color">public repository</a></b> (proofs, generators and controls, each file counted once even where several proofs ship a copy; the port files we edited count in full). Across the whole project about <b>175k lines</b> of Lean were written directly and <b>24.7 million</b> more were generated.</p>
+<p><b>By hand</b> means source written directly as code: definitions, lemmas, proofs and the generator programs. <b>Generated</b> means files that those programs write out, mostly long lists of checked cases and certificates that no person reads. The repository keeps only the hand-written part and small input files; each build runs the generators to recreate the rest.</p>
+<p>We also wrote about <b>121k lines of Python</b> and <b>32k lines of C and C++</b>. Finding a proof is a search, and Lean is slow for searching, so the search ran in Python and C: unavoidability checks, reducibility engines, the share-rule receiver search, and the symbolic Kempe engine over regular languages. Their answers were then rewritten as Lean that the kernel checks, so no Python or C has to be trusted. That code is not in this first release.</p>
+<p class="lede">The statement and the assembly theorem are the same in all four proofs. Underneath, 616 adds two safety lemmas and four delete-and-refill reducers, and needs under a third of the port's peak memory. 558 adds the share rule on top and retires 58 more configurations, paying with many more discharging checks. All are LEAN-PROVEN with only the standard axioms.</p>
+<div class="figs">
+<div class="fg"><b>20.1 → 6.0 GB</b><span>peak memory of one module, port → 616</span></div>
+<div class="fg"><b>633 → 616 / 558</b><span>configurations, both LEAN-PROVEN unconditionally</span></div>
+<div class="fg"><b>7.9 → 5.8 / 16</b><span>module-hours to build: port → 616 / 558 static</span></div>
+<div class="fg"><b>115k → 119k / 433k</b><span>declarations checked by the audit</span></div>
+</div>
+</div></header>
+
+<section class="band" id="static-native" style="padding-top:0"><div class="wrap">
+<h2>Two ways to put the share rule into Lean: static and native</h2>
+<div class="sn">
+<div><h3>Static <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is compiled into ordinary discharging rules. Each way a face can pass charge to a neighbor is written out as an explicit rule line: 12,588 lines for 558. The port's unchanged discharging checks then treat them like any other rule. This is the 558 proof in the spines below.</p></div>
+<div><h3>Native <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is stated once, as a second discharging phase: after RSST's rules, a face still over its limit sends one unit wherever a donor pattern fits. One general lemma, <code>false_of_not_bad2</code>, shows that if every face passes two local checks, no face stays over its limit; the case checks bound what each hub can send and receive. Proven as <code>FourColor.Native558.fourColorTheorem</code>, standard axioms only.</p></div>
+</div>
+<p class="note">Both prove the same theorem for the same 558 configurations. Static is closer to the original proof's machinery. Native is closer to how the rule is defined, and writes out no receiver lines; both read the same 2,730 donor patterns (<a href="share-rule.html#onerule">is it one rule?</a>). More on the rule itself is on the <a href="share-rule.html">share rule page</a>.</p>
+</div></section>
+<style>.sn{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:8px 0 10px}.sn>div{background:#fff;border:1px solid var(--line,#e3e0d8);border-radius:10px;padding:12px 16px}.sn h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sn p{margin:0;font-size:15px}.snp{font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:999px;color:#fff}.snp.lp{background:#257de0}.snp.ck{background:#00a383}.snp.soon{background:#fff;color:#5f5f5f;border:1px solid #d9d6cc}</style>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>The spines, layer by layer</h2>
+<div class="bar" role="group" aria-label="Which proofs to compare">
+<button id="v-all" aria-pressed="true">All four</button>
+<button id="v-two" aria-pressed="false">Compare two:</button>
+<select id="vA" aria-label="First proof"><option value="port">Port</option><option value="v616">616</option><option value="v558">558 static</option><option value="n558">558 native</option></select>
+<span>vs</span>
+<select id="vB" aria-label="Second proof"><option value="port">Port</option><option value="v616" selected>616</option><option value="v558">558 static</option><option value="n558">558 native</option></select>
+</div>
+<div class="key"><span><i></i>same as <span id="keyref">port</span></span><span><i class="k-ch"></i>changed</span><span><i class="k-new"></i>new</span><span><i class="k-no"></i>not present</span><span>Click any box for detail.</span><span class="mobonly">Swipe the diagram sideways to see all four.</span></div>
+<div class="stage" style="margin-top:14px">
+<div class="spine" id="spine"></div>
+<aside class="detail" id="detail" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<div class="cols2">
+<div>
+<h2>Peak memory fell to 6 GB, then rose with the share rule</h2>
+<p class="note">Largest single module. Kernel memory grows with the work inside one declaration, and the port checks each big reducibility certificate as one declaration. We split those certificates into many small theorems, so no single check is large. The share rule adds hub checks that are harder to split; we broke the heaviest into proof trees.</p>
+<div id="peak"></div>
+</div>
+<div>
+<h2>The share rule moves the cost into discharging</h2>
+<p class="note">Module-hours by part of the proof: <span style="color:var(--ink)">■</span> reducibility certificates <span style="color:var(--pink)">■</span> presentations (unavoidability) <span style="color:#2aa7c9">■</span> new lemmas and reducers <span style="color:var(--line)">■</span> core.</p>
+<div id="hours"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Disk and build time to check it yourself</h2>
+<div class="scroll"><table><thead><tr><th>Proof</th><th class="num">Build output</th><th class="num">Module-hours</th></tr></thead><tbody>
+<tr><td>Shared by every build: Lean toolchain (2.9 GB) + Mathlib (8.5 GB)</td><td class="num">11.4 GB</td><td class="num">—</td></tr>
+<tr><td>616</td><td class="num">1.3 GB</td><td class="num">5.8</td></tr>
+<tr><td>558 static</td><td class="num">3.7 GB</td><td class="num">16.1</td></tr>
+<tr><td>558 native</td><td class="num">2.9 GB</td><td class="num">77 *</td></tr>
+<tr><td>n−3 fan</td><td class="num">0.8 GB</td><td class="num">1.1</td></tr>
+<tr><td>n−2 fan</td><td class="num">0.1 GB</td><td class="num">0.2 †</td></tr>
+<tr><td>Heptagon</td><td class="num">4.1 GB</td><td class="num">34.4</td></tr>
+<tr><td>Hexagon tail</td><td class="num">1.3 GB</td><td class="num">3.1</td></tr>
+<tr><td>n−4 fan (never D-reducible)</td><td class="num">0.1 GB</td><td class="num">0.1 †</td></tr>
+<tr><td>Seven neighbors, Mayer's 7s (most of Winn's lemma)</td><td class="num">0.3 GB</td><td class="num">0.5</td></tr>
+<tr><td>Mixed wheels, Bernhart's wheels, Winn's lemma in full</td><td class="num">1.0 GB</td><td class="num">0.6</td></tr>
+<tr><td>General lemmas</td><td class="num">0.05 GB</td><td class="num">0.1 †</td></tr>
+<tr><td>n−4 fan C*-irreducible</td><td class="num">0.08 GB</td><td class="num">0.1</td></tr>
+<tr><td>No map of only 5s and 7s (Heesch)</td><td class="num">2.7 GB</td><td class="num">3.2 †</td></tr>
+<tr style="font-weight:700;border-top:2px solid var(--ink)"><td>Total (all of ours)</td><td class="num">29.8 GB</td><td class="num">143</td></tr>
+<tr><td>Port (for comparison)</td><td class="num">1.2 GB</td><td class="num">7.9</td></tr></tbody></table></div>
+<p class="note">Module-hours add up each module's build time. Most were measured on our laptop (a 14-core Apple-silicon MacBook Pro, 24 GB). † = measured on a cloud machine instead (4 cores, about 15 GB of memory), usually slower per module. * = measured while other heavy jobs shared the laptop, so this is high: 558 static, with a similar build, took 16.1. The total leaves out the port.</p>
+</div></section>
+
+
+<section class="band" style="padding-top:0"><div class="wrap cols2">
+<div>
+<h2>How far to trust these numbers</h2>
+<ul class="c">
+<li><b>Different machines.</b> The port's 7.9 module-hours come from its authors' table. Ours are from our laptop (14-core Apple-silicon MacBook Pro, 24 GB) with several builds running at once, except those marked †, which ran on a cloud machine with 4 cores and about 15 GB. Rebuilt with our tooling on the laptop, the port's own 633 list took 4.8 module-hours with a 4.8 GB peak, so some of the time saving is hardware; the memory saving is not.</li>
+<li><b>Wall clock.</b> 616 rebuilds from source on a 24 GB laptop in about 2 h: 23 min to regenerate every generated file (all checksums match), then 1 h 46 min to build.</li>
+<li><b>Audit controls.</b> 558 static replaced the port's arity-10 anti-vacuity control with an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true, by decide +kernel); the arity-10 control was not kernel-checked for it. 616 and the port pass the original control.</li>
+<li><b>Module-hours</b> add up each module's own build time from the logs, so they carry some contention from parallel jobs.</li>
+</ul>
+</div>
+<div>
+<h2>Cross-checks</h2>
+<ul class="c">
+<li><b>Independent check of the peaks:</b> the low-memory certificates' 4.5 GB peak matches a separate measurement on another machine (4.1 to 5.2 GB).</li>
+<li><b>Module counts</b> are the full import closure of <code>FourColor.Complete</code>.</li>
+</ul>
+</div>
+</div></section>
+
+<script>
+{
+const V={port:{h:"Port",s:"corun1024/4ct"},v616:{h:"616",s:"best reducibility only"},v558:{h:"558 static",s:"share rule as exact rule lines"},n558:{h:"558 native",s:"share rule stated once"}};
+const R=[
+{g:"Top",l:"Statement",
+ port:["s","fourColorTheorem","every planar map is 4-colorable","FourColor.Complete states the theorem for the real plane. #print axioms: propext, Classical.choice, Quot.sound. LEAN-PROVEN."],
+ v616:["s","fourColorTheorem","same statement, now from 616","Same statement and axioms. Audit-clean: 118,668 declarations, no sorry, controls pass. LEAN-PROVEN, unconditional."],
+ v558:["s","fourColorTheorem","same statement, now from 558","Same statement and axioms. 4,326 modules; audit: 432,695 declarations, no sorry, no extra axioms. Audit control: an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true); the port's arity-10 control was not kernel-checked. Six tightened hub-7/8 fact controls all fail, as they should. LEAN-PROVEN, unconditional."]},
+{g:"Top",l:"Assembly",
+ port:["s","fourColorTheorem_of_checks","Reducibility + exclude5 … exclude11","Main.lean: the theorem follows from two computations, that every configuration is reducible and that each hub arity 5 to 11 is excluded by its presentation."],
+ v616:["s","fourColorTheorem_of_checks","Main.lean byte-identical","Main.lean is byte-identical to the port. Complete.lean changes one line: reducibility now comes from Reduce.Kept via reducibility_of_kept, not Reduce.All."],
+ v558:["s","fourColorTheorem_of_checks","Main.lean byte-identical","As for 616: Main.lean unchanged, Complete.lean takes reducibility from Reduce.Kept."]},
+{g:"Unavoidability",l:"No minimal counterexample",
+ port:["s","not_minimalCounterExample","charge bound at every dart","A positively charged face has arity 5 to 11, because at most five rules move charge across any edge (dscore1_le_five, dscore_cap1)."],
+ v616:["s","not_minimalCounterExample","unchanged","Unavoidability.lean identical to the port: 616 keeps the 32 RSST rules."],
+ v558:["c","not_minimalCounterExample","bound only into big faces","Changed: the at-most-five bound is proven only for receiving faces of arity 9 or more (recv_bound, dscore_cap_recv). With the share rule the bound fails for receivers of arity 5 to 8; the presentations handle those cases instead."]},
+{g:"Unavoidability",l:"Discharging rules",
+ port:["s","32 RSST rules","38 with multiplicity","Discharge.lean, 1,062 lines: the 32 rules of Robertson, Sanders, Seymour and Thomas."],
+ v616:["s","32 RSST rules","unchanged","Discharge.lean identical to the port."],
+ v558:["n","32 rules + share rule","12,588 rule lines","The final share-rule bundle: 58 retired configurations written as exact sender and receiver lines, CHECKED by RSST's unmodified program and now LEAN-PROVEN."]},
+{g:"Unavoidability",l:"Presentations, hubs 5 to 11",
+ port:["s","exclude5 … exclude11","398 modules, 4.05 module-h","Hubcap case checks over the 633 list. Heaviest module 9.0 GB."],
+ v616:["c","exclude5 … exclude11","374 modules, 1.92 module-h","Re-emitted for the 616 list (every Chk module changed). Heaviest 4.9 GB. Lookups go through the pruned quiz tree (KeptTree)."],
+ v558:["c","exclude5 … exclude11","about 14 module-h","Rebuilt for the 558 rules, with shared hub-7 and hub-8 facts proven once per hub and reused. Hub 7 alone has 2,393 check modules. Heaviest module 13.1 GB (a hub-7 rule check)."]},
+{g:"Unavoidability",l:"Quiz tree",
+ port:["s","TheQuizTree","all 633 configurations","redpartSound_theRedpart reads reducibility of every quiz-tree leaf."],
+ v616:["c","KeptTree","kept configurations only","not_fit_keptQuizTree: no kept quiz fits in a minimal counterexample; new configurations are discharged by not_embed lemmas inside RedpartSound."],
+ v558:["c","KeptTree","kept configurations only","Same mechanism; the quiz tree also carries the G1 to G4 quizzes (rooted as their parents' quizzes)."]},
+{g:"Reducibility",l:"Reducibility statement",
+ port:["s","Reduce.All","ReducibleInRange 0 633","One chain of 633 C-reducibility certificates."],
+ v616:["c","Reduce.Kept","kept old configs + new lemmas","Reducibility means every kept port configuration is C-reducible (cert_one per index); the 15 new configurations are proven separately."],
+ v558:["c","Reduce.Kept","kept old configs + new lemmas","543 kept port certificates plus 15 new configurations proven separately."]},
+{g:"Reducibility",l:"Port certificates",
+ port:["s","633 certificates","20.1 GB peak, 13 modules over 10 GB","344 modules, 3.74 module-h (authors' table). Heaviest: Hyb218B at 20.1 GB."],
+ v616:["c","601 kept","low-memory, 4.5 GB peak","The five heaviest certificates regenerated one chord per declaration (P/Q split) with unchanged statements: 20.1 → 4.5 GB."],
+ v558:["c","543 kept","low-memory certificates","Same low-memory certificates; 90 port configurations retired."]},
+{g:"Reducibility",l:"Safety lemmas A and B",
+ port:["x","—","none","The port has no extra reducibility lemmas."],
+ v616:["n","Lemma A, NearFour, Lemma B","11 new configurations","X, Y, Z, W and P164, P243, P315, P386, P475, P477, P500 via not_embed_cf…, using Lemma A (EmbedLift, LiftCheck), its distance-four extension NearFour, Lemma B, RingApart, ShortContract and FiveRing. LEAN-PROVEN (625 list."],
+ v558:["n","Lemma A, NearFour, Lemma B","11 new configurations","The same 11 configurations and lemmas as 616."]},
+{g:"Reducibility",l:"Delete-and-refill G1 to G4",
+ port:["x","—","none","No non-contraction reducers in the port."],
+ v616:["n","Genred G1 to G4","flip routes, 70 modules","G1, G2: flip-then-contract chord route (NotEmbedG). G3, G4: separating-plus-merging flip (SepMergeCfg, NotEmbedG3/G4). 0.09 module-h."],
+ v558:["n","Genred G1 to G4","flip routes","The v616 Genred overlay, as in 616."]},
+{g:"Reducibility",l:"Configurations",
+ port:["s","633","RSST list","The unavoidable set of Robertson, Sanders, Seymour and Thomas."],
+ v616:["c","616","601 kept + 15 new","32 port configurations retired by stronger reducibility."],
+ v558:["c","558","543 kept + 15 new","90 port configurations retired: 32 by stronger reducibility (as in 616) and 58 by the share rule."]}
+];
+{const O={"Statement":["s","fourColorTheorem","same statement, from 558, rule stated once","FourColor.Native558.fourColorTheorem. Same statement and axioms (propext, Classical.choice, Quot.sound). 3,761 modules, 0 failed, no sorry. Control CtlN7: lowering one hub-7 bound by 1 makes one check false in Lean, and 39 of 40 by evaluation, checked by #guard. LEAN-PROVEN."],
+"No minimal counterexample":["c","not_minimalCounterExample","native two-phase argument","Changed: after the RSST rules, the share rule runs once as a second phase. One general lemma, false_of_not_bad2, shows that if every face passes two local checks (a sender keeps what it owes, a receiver ends at or below zero) no face stays positive."],
+"Discharging rules":["n","32 rules + share rule stated once","no receiver lines; same 2,730 donor patterns","The share rule is written once in Lean (about 2,500 hand-written lines) over the 2,730 donor patterns, instead of as 12,588 rule lines."],
+"Presentations, hubs 5 to 11":["c","native hub checks","3,150 check modules","Hub 7: 2,591 modules (4.11M lines); hub 8: 375 (627k); hub 9: 131 (136k); hub 10: 35 (36k); hub 11: 7 (8k); plus 11 deep-split fixes (5.9k). Hubs 5 and 6 come from the port. Typical hub-7/8 module about 6.3 GB and 77 s; hub 9 median 38 s, max 10.9 GB; peak 17.1 GB."]};
+R.forEach(r=>{r.n558=O[r.l]||r.v558;});}
+let view="all",sel=[4,"n558"];
+const cols=()=>view==="all"?["port","v616","v558","n558"]:view;
+const rel=(r,c,C)=>{if(view==="all")return r[c][0];if(c===C[0])return "s";const a=r[C[0]],b=r[c];if(b[0]==="x")return a[0]==="x"?"s":"x";if(a[0]==="x")return "n";if(a[1]===b[1]&&a[2]===b[2])return "s";if(a[0]==="s"&&b[0]==="s")return "s";return b[0]==="n"&&a[0]!=="n"?"n":"c"};
+const sp=document.getElementById("spine"),dt=document.getElementById("detail");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls={s:"",c:"ch",n:"new",x:"no"},tagt={s:"",c:"changed",n:"new",x:""};
+function draw(){
+ const C=cols();
+ const nar=innerWidth<700;sp.classList.toggle("narrow",nar&&C.length>2);sp.style.gridTemplateColumns=nar&&C.length>2?`5.6em repeat(${C.length},7.4em)`:`minmax(6em,8.5em) repeat(${C.length},minmax(${C.length>3?"6.6em":C.length>2?"7.6em":"11em"},1fr))`;
+ let h=`<div></div>`+C.map(c=>`<div class="colh">${V[c].h}<small>${V[c].s}</small></div>`).join("");
+ R.forEach((r,i)=>{
+  const first=i===0||R[i-1].g!==r.g;
+  h+=`<div class="rl">${first?`<b>${esc(r.g)}</b>`:""}${esc(r.l)}</div>`;
+  C.forEach(c=>{const n=r[c];const on=sel[0]===i&&sel[1]===c;
+   const k=rel(r,c,C);h+=`<button class="node ${cls[k]} ${i?"link":""} ${on?"sel":""}" data-i="${i}" data-c="${c}">${tagt[k]?`<span class="tag">${tagt[k]}</span>`:""}<b>${esc(n[1]).replace(/_/g,"_<wbr>").replace(/([a-z])([A-Z])/g,"$1<wbr>$2")}</b><span class="t">${esc(n[2])}</span></button>`});
+ });
+ sp.innerHTML=h;
+ if(!C.includes(sel[1]))sel[1]=C[C.length-1];
+ show();
+}
+function show(){
+ const C=cols(),ref=view==="all"?"port":C[0],r=R[sel[0]],n=r[sel[1]],p=r[ref];
+ const st={s:"same as "+V[ref].h,c:"changed from "+V[ref].h,n:"new",x:"not present"}[rel(r,sel[1],C)];
+ dt.innerHTML=`<p class="note" style="margin:0">${esc(r.g)} · ${esc(V[sel[1]].h)}</p><h3>${esc(r.l)}</h3><span class="lab">${st}</span><p><b>${esc(n[1]).replace(/_/g,"_<wbr>").replace(/([a-z])([A-Z])/g,"$1<wbr>$2")}</b>: ${esc(n[3])}</p>`+(sel[1]!==ref?`<p class="note"><b>${esc(V[ref].h)}:</b> ${esc(p[1])}. ${esc(p[3])}</p>`:"");
+}
+sp.addEventListener("click",e=>{const b=e.target.closest(".node");if(!b)return;sel=[+b.dataset.i,b.dataset.c];draw();});
+const vA=document.getElementById("vA"),vB=document.getElementById("vB"),bAll=document.getElementById("v-all"),bTwo=document.getElementById("v-two");
+function setView(v){view=v;bAll.setAttribute("aria-pressed",String(v==="all"));bTwo.setAttribute("aria-pressed",String(v!=="all"));document.getElementById("keyref").textContent=v==="all"?"port":V[v[0]].h;draw();}
+bAll.onclick=()=>setView("all");bTwo.onclick=()=>setView([vA.value,vB.value]);vA.onchange=vB.onchange=()=>setView([vA.value,vB.value]);
+draw();
+
+const PK=[["Port (authors)",20.1],["616",6.0],["558 static",13.1],["558 native",17.1]];
+document.getElementById("peak").innerHTML=PK.map(([l,v])=>`<div class="hrow"><span>${l}</span><div class="track"><div class="seg ${l.startsWith("558")?"s-pres":"s-cert"}" style="width:${v/20.1*100}%"></div></div><span class="v">${v} GB</span></div>`).join("")+`<p class="note">A 24 GB laptop builds one 20 GB module at a time; at 6 GB it runs three at once. The 558 native peak is one hub-11 module; typical hub checks need about 6 GB.</p>`;
+const HR=[["Port (633)",[3.74,4.05,0,0.11]],["616",[3.93,1.92,0.12,0.16]],["558 static",[1.75,13.97,0,0.38]],["558 native (busy laptop)",[2.81,73.72,0.04,0.56]]];
+const mx=65,sc=["s-cert","s-pres","s-new","s-core"];
+document.getElementById("hours").innerHTML=HR.map(([l,a])=>{const t=a.reduce((x,y)=>x+y,0);return `<div class="hrow"><span>${l}</span><div class="track">${a.map((v,i)=>v?`<div class="seg ${sc[i]}" style="width:${v/mx*100}%" title="${v} h"></div>`:"").join("")}</div><span class="v">${l.includes("≈")?"≈"+Math.round(t):t.toFixed(1)} h</span></div>`}).join("")+`<p class="note">Certificates cost about the same in every proof (3 to 4 h). 616 halves the presentations; the share rule multiplies them (558 static about 3.5×, 558 native about 18× on a busy laptop). G1 to G4 add only 0.1 h.</p>`;
+
+const T=[
+["Status","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN"],
+["Configurations","633","616","558","558"],
+["Discharging rules","32 RSST","32 RSST","32 + share rule","32 + share rule (stated once)"],
+["New reducibility lemmas","none","A, NearFour, B, G1–G4","A, NearFour, B, G1–G4","A, NearFour, B, G1–G4"],
+["Modules in the proof","818","946","4,326","3,761"],
+["Declarations (audit)","115,342","118,668","432,695","—"],
+["Lean source in the proof","0.79M lines","0.82M lines","3.37M lines","5.81M lines"],
+["Build output (.olean)","1,074 MB","1.3 GB","3.7 GB","4.1 GB"],
+["Module-hours","7.9 (authors' table)","5.8","16.1","77 (on a busy laptop; high)"],
+["Peak memory, one module","20.1 GB","6.0 GB","13.1 GB","17.1 GB"],
+["Wall clock on a 24 GB laptop","6.3 h, 10 jobs, swapping","1 h 46 min, plus 23 min to regenerate","—","23 h at 3 jobs"]
+];
+if(document.getElementById("tbl"))document.getElementById("tbl").innerHTML=T.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n">${esc(c)}</td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

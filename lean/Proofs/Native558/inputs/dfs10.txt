@@ -1,0 +1,100 @@
+CASE 46 R p10_83
+L H
+L L
+S  hat 2 5
+CASE 47 R p10_84
+L H
+L L
+S  hat 2 5
+CASE 81 R p10_154
+L HHH
+L HHL
+L HLH
+L HLL
+L LLH
+L LLL
+S HH hat 4 5
+S HL hat 4 6
+L LH
+S LL spoke 2 7
+S H hat 3 5
+S L hat 3 5
+S  hat 2 5
+CASE 82 R p10_155
+L HH
+L HL
+L LH
+L LL
+S H hat 4 5
+S L hat 3 5
+S  hat 2 5
+CASE 167 R p10_325
+L HHH
+L HHL
+L LHH
+L LHL
+S HH spoke 8 6
+L HL
+S LH spoke 8 6
+L LL
+S H spoke 6 5
+S L spoke 6 5
+S  spoke 1 5
+CASE 168 R p10_326
+L HLHHH
+L HLHHL
+L LLHHH
+L LLHHL
+S HLHH hat 0 5
+L HLHL
+S LLHH hat 0 7
+L LLHL
+L LLLH
+L LLLL
+L HHH
+L HHL
+S HLH spoke 8 7
+L HLL
+L LHH
+L LHL
+S LLH spoke 8 7
+S LLL hat 0 6
+S HH spoke 8 6
+S HL spoke 8 6
+S LH spoke 8 6
+S LL spoke 8 6
+S H spoke 6 7
+S L spoke 6 7
+S  spoke 1 5
+CASE 180 R p10_338
+L H
+L L
+S  hat 3 5
+CASE 202 R p10_390
+L LH
+L LL
+L H
+S L hat 0 5
+S  spoke 6 7
+CASE 203 R p10_391
+L H
+L L
+S  spoke 6 6
+CASE 226 R p10_428
+L H
+L L
+S  hat 3 5
+CASE 227 R p10_429
+L H
+L L
+S  spoke 4 6
+CASE 277 R p10_538
+L H
+L L
+S  hat 0 5
+CASE 279 R p10_540
+L HH
+L HL
+S H spoke 5 7
+L L
+S  spoke 5 6

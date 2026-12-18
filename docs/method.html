@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the family proofs work</title>
+<style>
+:root{--k0:#e0464e;--k1:#f4c430;--k2:#3aa660;--k3:#3b7dd8;--ink:#191919;--mut:#5f5f5f;--rule:#e3e0d8}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;color:#191919}
+.band{padding:clamp(24px,4vw,44px) 0}.band+.band{border-top:1px solid var(--rule)}
+p{max-width:72ch}
+h2{font-size:clamp(23px,2.7vw,30px);margin:0 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+.small{font-size:14px;color:#4a4a4a}
+.lab{font-weight:600;display:block;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:#257de0}
+.seg,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{margin:6px 0}
+button{font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1.5px solid #d9d6cc;background:#fff;color:#191919;cursor:pointer}
+button[aria-pressed=true]{border-color:#257de0;background:#e8f1fc}
+button:focus-visible,input:focus-visible{outline:2px solid #257de0;outline-offset:2px}
+.strip{display:flex;flex-wrap:wrap;gap:3px;padding:8px 0 2px;margin-top:6px}
+.strip span{flex:0 0 auto;min-width:30px;text-align:center;font:600 13px/1.2 system-ui,sans-serif;padding:5px 3px;border-radius:5px;border:1.5px solid #d9d6cc;background:#fff}
+.strip span small{display:block;font-weight:400;font-size:10.5px;opacity:.8}
+.strip span.cur{outline:2.5px solid #191919;outline-offset:1px}
+.strip span.bad{outline:2.5px dashed #191919}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#191919;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;transform:translate(-50%,-120%);white-space:nowrap;opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin-top:6px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+svg text{font-family:system-ui,sans-serif}
+#dfa{width:100%;height:auto;display:block}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin-top:12px}
+#kemp{width:100%;height:auto;display:block;margin-top:6px;touch-action:manipulation}
+.claim{background:#fff;border-left:4px solid #257de0;border-radius:8px;padding:10px 14px;margin:6px 0 14px;max-width:70ch;font-size:16.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.steps div{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.steps b{display:block;margin-bottom:4px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.pipe{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:p}
+.pipe li button{width:100%;text-align:left;height:100%;font-weight:600;padding:10px 12px}
+.pipe li button small{display:block;font-weight:400;color:#5f5f5f;margin-top:3px}
+.read{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:12px 16px;max-width:780px}
+.read p{margin:0 0 8px}.read p:last-child{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin-top:6px}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:#5f5f5f;font-weight:600}
+td .fh-pill{margin-top:0}
+ul li{margin-bottom:6px;max-width:72ch}
+code{font-size:.92em}
+</style>
+<link rel="stylesheet" href="site.css">
+<style id="pagetint">:root{--page:#ecf6f0}</style>
+</head>
+<body>
+<nav id="sitenav" aria-label="Site"><style>
+#sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,Canvas 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#sitenav .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+#sitenav a{color:CanvasText;text-decoration:none;opacity:.72;padding:4px 0;white-space:nowrap}
+#sitenav a:hover,#sitenav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#sitenav a.home{font-weight:700;opacity:1;display:inline-block;width:96px;margin-right:0}
+#sitenav .br{flex-basis:100%;height:0}
+#sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+</style><div class="in">
+<a class="home" href="index.html">Four color</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html" aria-current="page">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+</div></nav>
+
+<header class="famhead"><div class="wrap">
+<p class="fh-kick">Families · How the proofs work</p>
+<h1>One proof for every hub degree: reducers, automata and Kempe chains</h1>
+<p class="fh-lede">A family of configurations has a member for every hub degree n, so it needs infinitely many reducibility proofs. Classical proofs check one size at a time. This page explains the method behind our family results: a reducer that grows with n, ring colorings read as words in a regular language, and a Kempe argument run on automata, so that one finite computation covers every length at once. Lean then replays it.</p>
+<div class="fh-novel"><span class="fh-nh">Believed to be a new result</span>Kempe-chain reducibility decided over regular languages, with jump reducers whose depth stays flat as n grows, and machine-checkable certificates that Lean turns into a theorem for every n. It proves the n−3 fan, the heptagon family and the hexagon-tail family.</div>
+<div class="fh-stats">
+<div><b>n−3 fan</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every n ≥ 6; 644 + 1,352 classes, depth 6 (even) and 8 (odd)</span></div>
+<div><b>Heptagon</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every n ≥ 5; depth 3 (odd, 88 classes) and 6 (even)</span></div>
+<div><b>Hexagon tail</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every n ≥ 6; depth 3 to 5</span></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>1. A reducer that grows with n</h2>
+<p>To prove a configuration reducible, delete it and <b>merge</b> some ring countries with the hub, so that the smaller map is still a proper map. That smaller map has a 4-coloring by minimality. The coloring hands back a coloring of the ring, the <b>ring word</b>, in which every merged country has the hub's color, called B below. If every such word can be turned, by Kempe swaps, into one that extends into the configuration, the configuration is reducible.</p>
+<p>For a family, the merge must be described for every n at once. The obvious choice is "the hub with every second country of the long stretch". Its trouble is that the number of swap rounds needed, the <b>depth</b>, keeps climbing as n grows. The fix is a <b>jump reducer</b>: one step of three, then steps of two. Try both on the n−3 fan.</p>
+<div class="two">
+ <div>
+  <label for="rn" class="lab">Hub degree n = <span id="rnv">14</span> (even)</label>
+  <input id="rn" type="range" min="10" max="24" step="2" value="14">
+  <div class="seg" role="group" aria-label="Reducer" style="margin-top:10px">
+   <button id="rJ" aria-pressed="true">Jump reducer</button><button id="rS" aria-pressed="false">Every second country</button>
+  </div>
+  <div class="strip" id="rstrip" aria-label="The stretch, merged countries shown in the hub's color"></div>
+  <p class="small" id="rread"></p>
+ </div>
+ <div>
+  <div class="chart" id="depth"><svg viewBox="0 0 460 260" role="img" aria-label="Depth against hub degree"></svg><div class="tip"></div></div>
+  <div class="legend"><span><i style="background:#f47230"></i>every second country (exact)</span><span><i style="background:#257de0"></i>jump reducer, even n</span><span><i style="background:#0a8f5a"></i>jump reducer, odd n</span></div>
+  <p class="small">Depth for the n−3 fan at fixed sizes. Jump-reducer points are upper bounds from a restricted run; the all-n proof below confirms 6 and 8 for every n.</p>
+ </div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>2. Every ring word has the same shape, whatever n is</h2>
+<p>With the jump reducer, the stretch of a ring word always reads <code>B y y B (y B)…(y B)</code>, where B is the hub's color and each y is any color except B, followed by a short fixed tail. Words of that shape, for every length at once, form a <b>regular language</b>: a tiny machine that reads the word letter by letter and remembers only a state can check it. The same machine works for n = 12 and for n = 1,000.</p>
+<div class="two">
+ <div>
+  <svg id="dfa" viewBox="0 0 520 190" role="img" aria-label="Automaton for the stretch pattern"></svg>
+  <p class="small">States 0 to 5. The loop between 4 and 5 is what lets one machine accept words of every length. Any wrong letter goes to a dead state (not drawn).</p>
+ </div>
+ <div>
+  <label for="an" class="lab">Hub degree n = <span id="anv">12</span></label>
+  <input id="an" type="range" min="10" max="40" step="2" value="12">
+  <div class="row" style="margin-top:8px"><button id="aNew">New word</button><button id="aStep">Read next letter</button><button id="aRun">Read all</button><button id="aBad">Spoil one letter</button></div>
+  <div class="strip" id="aword"></div>
+  <p id="astat" class="small"></p>
+ </div>
+</div>
+<p class="small">This machine checks only the hub-color pattern. The machines in the proofs also check that neighbors differ and read the tail. The real <b>extension automaton</b>, which accepts exactly the ring words that color into the configuration, has 174 states for the heptagon and 590 for the hexagon tail. Each one was checked against brute force at several fixed n.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>3. Kempe chains are nested, like brackets</h2>
+<p>Split the four colors into two pairs. The countries of one pair form <b>Kempe chains</b>: connected patches of countries in those two colors. Where a chain meets the ring it covers a run of consecutive ring countries. Outside the configuration we do not know which runs a chain joins. We do know chains cannot cross, so the joins are nested like matched brackets. Swapping the two colors on one chain gives another valid coloring. The proof has to work for <b>every</b> nested layout.</p>
+<div class="panel">
+ <div class="row"><span class="lab">Pair</span><span class="seg" id="kp" role="group" aria-label="Color pair"></span></div>
+ <div class="row"><button id="kPrev">Previous layout</button><span id="kIdx" class="small"></span><button id="kNext">Next layout</button><button id="kReset">Undo swaps</button></div>
+ <svg id="kemp" viewBox="0 0 520 215" role="img" aria-label="Ring word with chain layout"></svg>
+ <p class="small" id="kstat">Click a chain (an arc or one of its countries) to swap its two colors.</p>
+</div>
+<p class="small">The word here is a real ring word for the jump reducer at n = 12: stretch s0 to s9 with the hub color (red) on s0, s3, s5, s7, s9, then the three ring countries next to the hub. For a version that checks live whether the new word colors into the configuration, see the <a href="heptagon.html">heptagon page</a>.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>4. Swaps on whole languages, not single words</h2>
+<p>The engine answers one question about two regular languages W (words still to win) and V (words already won):</p>
+<div class="claim">for <b>every</b> word in W and <b>every</b> nested chain layout on it, <b>some</b> set of chains can be swapped so the word lands in V.</div>
+<p>It never lists words. It walks W's automaton and keeps short summaries of what V's automaton can do across a stretch: pairs of states, glued together the same way nested layouts are built, by putting runs side by side and wrapping one chain around others. It keeps only the smallest summaries. Because the summaries do not depend on length, the answer holds for every n.</p>
+<div class="steps">
+ <div><b>Classes</b>Cut the reducer's words into finitely many regular classes, keyed by which letters occur on the stretch (counts capped) and by the tail.</div>
+ <div><b>Level 0</b>The extension automaton: words that already color the configuration.</div>
+ <div><b>Level k</b>A class wins at level k when the step lands in level 0 or in classes won before level k. Extra "landing classes" that are not reducer words are proven the same way.</div>
+ <div><b>Done</b>When every reducer class has won, the largest level is the depth for every n.</div>
+</div>
+<div class="bars">
+ <div><h3>n−3 fan, even n: classes won per round</h3><div class="chart" id="barE"><svg viewBox="0 0 360 220" role="img" aria-label="Classes won per round, even n"></svg><div class="tip"></div></div></div>
+ <div><h3>n−3 fan, odd n: classes won per round</h3><div class="chart" id="barO"><svg viewBox="0 0 360 220" role="img" aria-label="Classes won per round, odd n"></svg><div class="tip"></div></div></div>
+</div>
+<p class="small">From the clean record runs, landing classes included: 644 classes in 6 rounds (even), 1,352 in 8 rounds (odd).</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>5. From search to a Lean theorem</h2>
+<p>The search is not trusted. Every link below is checked by the Lean kernel. Click a step for detail.</p>
+<ol class="pipe" id="pipe"></ol>
+<div class="read" id="pipeD" aria-live="polite"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Where it is used</h2>
+<div class="scroll"><table class="mstack">
+<thead><tr><th>Family</th><th>Parity</th><th>Reducer</th><th>Depth</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><a href="fan-n3.html">n−3 fan</a></td><td>even</td><td>JE: hub with s0, s3, s5, s7, … (jump)</td><td>6</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+<tr><td><a href="fan-n3.html">n−3 fan</a></td><td>odd</td><td>R1: the jump, plus one ring country merged with h<sub>a</sub></td><td>8</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+<tr><td><a href="heptagon.html">Heptagon</a></td><td>odd</td><td>C: hub with r1, r3, …, a second class of three, one chord</td><td>3</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+<tr><td><a href="heptagon.html">Heptagon</a></td><td>even</td><td>JE: hub with r1, r3, …, then a jump at the end</td><td>6</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+<tr><td><a href="hexagon-tail.html">Hexagon tail</a></td><td>each</td><td>one merge-and-chord contract per parity</td><td>3 to 5</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+<tr><td><a href="fan-n2.html">n−2 fan</a></td><td>even / odd</td><td>Franklin's merge / M*. A fixed pattern with depth 0 and 2, proved without automata.</td><td>0 / 2</td><td><span class="fh-pill lp">LEAN-PROVEN</span></td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How we tried to break it</h2>
+<ul>
+<li>Each extension automaton agrees with brute-force coloring on every ring word at several fixed n. For the n−3 fan that is n = 9 to 13, which is 199,291 words at n = 13.</li>
+<li>Each class language equals the brute-force list of reducer words at fixed n. No class wins in an earlier round than the exact depth of any of its words.</li>
+<li>Negative controls fail as they should. Removing a needed landing class makes classes lose, and in Lean, dropping a class from the cover or keeping only level-0 classes is proven false by the kernel.</li>
+<li>A separate checker written for the families paper, sharing no code with the engine, confirms that the patterns close at fixed n.</li>
+</ul>
+</div></section>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const COL=['#e0464e','#f4c430','#3aa660','#3b7dd8'],CN=['red','yellow','green','blue'],TXT=['#fff','#191919','#fff','#fff'];
+function tipFor(box){const tip=box.querySelector('.tip');return{show(e,t){const r=box.getBoundingClientRect();tip.textContent=t;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1},hide(){tip.style.opacity=0}}}
+
+// ---------- 1. reducer strip
+let rmode='J';
+function rdraw(){
+ const n=+$('rn').value;$('rnv').textContent=n;
+ const L=n-2;let S=new Set();
+ if(rmode==='J'){S.add(0);for(let p=3;p<=n-3;p+=2)S.add(p);}else{for(let p=0;p<=n-3;p+=2)S.add(p);}
+ const st=$('rstrip');st.innerHTML='';
+ for(let p=0;p<L;p++){const s=document.createElement('span');if(S.has(p)){s.style.background=COL[0];s.style.color='#fff';s.style.borderColor=COL[0];s.innerHTML='B<small>s'+p+'</small>'}else s.innerHTML='y<small>s'+p+'</small>';st.appendChild(s)}
+ ['h<sub>a</sub>','h<sub>b</sub>','h<sub>c</sub>'].forEach(h=>{const s=document.createElement('span');s.innerHTML='·<small>'+h+'</small>';s.style.borderStyle='dashed';st.appendChild(s)});
+ $('rread').innerHTML=rmode==='J'
+  ?`Merged with the hub: ${S.size} of the ${L} stretch countries (s0, then s3, s5, …, s${n-3}). The jump from s0 to s3 breaks the step-two rhythm. Depth: 6 for every even n.`
+  :`Merged with the hub: ${S.size} of the ${L} stretch countries, every second one. The long alternating runs need more swap rounds as n grows: the depth climbs (exact 7, 8, 9 at n = 9, 11, 13).`;
+ $('rJ').setAttribute('aria-pressed',rmode==='J');$('rS').setAttribute('aria-pressed',rmode==='S');
+}
+$('rn').addEventListener('input',rdraw);$('rJ').onclick=()=>{rmode='J';rdraw()};$('rS').onclick=()=>{rmode='S';rdraw()};rdraw();
+
+// depth chart
+(()=>{const box=$('depth'),svg=box.querySelector('svg'),T=tipFor(box);
+ const L=40,R=20,Tp=20,B=40,W=460,H=260,x0=9,x1=20,y0=4,y1=10;
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-Tp-B);
+ for(let y=y0;y<=y1;y+=2){svg.appendChild(el('line',{x1:L,x2:W-R,y1:Y(y),y2:Y(y),stroke:'#e3e0d8'}));svg.appendChild(el('text',{x:L-8,y:Y(y)+4,'text-anchor':'end','font-size':12,fill:'#5f5f5f'},y))}
+ for(let x=10;x<=20;x+=2)svg.appendChild(el('text',{x:X(x),y:H-B+18,'text-anchor':'middle','font-size':12,fill:'#5f5f5f'},x));
+ svg.appendChild(el('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle','font-size':12.5},'hub degree n'));
+ svg.appendChild(el('text',{x:4,y:12,'font-size':12.5},'depth (rounds)'));
+ const ser=[{c:'#f47230',nm:'every second country (exact)',p:[[9,7],[11,8],[13,9]]},{c:'#257de0',nm:'jump reducer, even n',p:[[10,6],[12,6],[14,6],[16,6],[18,6],[20,6]]},{c:'#0a8f5a',nm:'jump reducer, odd n',p:[[11,8],[13,8],[15,8],[17,8]]}];
+ ser.forEach(s=>{svg.appendChild(el('polyline',{points:s.p.map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:'none',stroke:s.c,'stroke-width':2}));
+  s.p.forEach(q=>{svg.appendChild(el('circle',{cx:X(q[0]),cy:Y(q[1]),r:5,fill:s.c,stroke:'#fff','stroke-width':2}));const h=el('circle',{cx:X(q[0]),cy:Y(q[1]),r:14,fill:'transparent'});h.addEventListener('mousemove',e=>T.show(e,`n = ${q[0]}, depth ${q[1]}: ${s.nm}`));h.addEventListener('mouseleave',T.hide);svg.appendChild(h)})});
+})();
+
+// ---------- 2. automaton
+const DS=[[40,95],[120,95],[200,95],[280,95],[380,95],[470,95]];
+const TR=[[0,1,'B'],[1,2,'y'],[2,3,'y'],[3,4,'B'],[4,5,'y'],[5,4,'B']];
+function dfaDraw(cur,edge,dead){const s=$('dfa');s.innerHTML='';
+ s.appendChild(el('defs',{})).innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#191919"/></marker>';
+ s.appendChild(el('line',{x1:4,y1:95,x2:18,y2:95,stroke:'#191919','stroke-width':1.6,'marker-end':'url(#ar)'}));
+ TR.forEach(([a,b,l],i)=>{const [x1,y1]=DS[a],[x2,y2]=DS[b];const on=edge===i;const st={stroke:on?'#257de0':'#191919','stroke-width':on?3:1.6,fill:'none','marker-end':'url(#ar)'};
+  let lx,ly;
+  if(a===4&&b===5){s.appendChild(el('path',Object.assign({d:`M${x1+12},${y1-18}Q${(x1+x2)/2},${y1-62} ${x2-12},${y2-18}`},st)));lx=(x1+x2)/2;ly=y1-50}
+  else if(a===5&&b===4){s.appendChild(el('path',Object.assign({d:`M${x1-12},${y1+18}Q${(x1+x2)/2},${y1+62} ${x2+12},${y2+18}`},st)));lx=(x1+x2)/2;ly=y1+58}
+  else{s.appendChild(el('line',Object.assign({x1:x1+22,y1,x2:x2-22,y2},st)));lx=(x1+x2)/2;ly=y1-8}
+  const t=el('text',{x:lx,y:ly,'text-anchor':'middle','font-size':14,'font-weight':700,fill:l==='B'?COL[0]:'#191919'},l==='B'?'B':'y');s.appendChild(t)});
+ DS.forEach(([x,y],i)=>{const on=cur===i;s.appendChild(el('circle',{cx:x,cy:y,r:20,fill:on?(dead?'#191919':'#257de0'):'#fff',stroke:'#191919','stroke-width':1.6}));
+  if(i===4)s.appendChild(el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:on?'#fff':'#191919','stroke-width':1.3}));
+  s.appendChild(el('text',{x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:on?'#fff':'#191919'},i))});
+ s.appendChild(el('text',{x:380,y:150,'text-anchor':'middle','font-size':12,fill:'#5f5f5f'},'accept'));
+ s.appendChild(el('text',{x:10,y:180,'font-size':12,fill:'#5f5f5f'},'B = the hub’s color (red), y = any other color'));
+}
+let AW=[],AP=0,AS=0,ADEAD=false,ABAD=-1;
+function newWord(){const n=+$('an').value;$('anv').textContent=n;const L=n-2,S=new Set([0]);for(let p=3;p<=n-3;p+=2)S.add(p);
+ AW=[];for(let p=0;p<L;p++){if(S.has(p))AW.push(0);else{let c;do c=1+Math.floor(Math.random()*3);while(p>0&&AW[p-1]===c);AW.push(c)}}
+ AP=0;AS=0;ADEAD=false;ABAD=-1;aShow(-1)}
+function stepOnce(){if(AP>=AW.length||ADEAD)return;const c=AW[AP],l=c===0?'B':'y';const i=TR.findIndex(([a,,x])=>a===AS&&x===l);
+ if(i<0){ADEAD=true;aShow(-1);return}AS=TR[i][1];AP++;aShow(i)}
+function aShow(edge){const st=$('aword');st.innerHTML='';AW.forEach((c,p)=>{const s=document.createElement('span');s.style.background=COL[c];s.style.color=TXT[c];s.style.borderColor=COL[c];s.innerHTML=(c===0?'B':'y')+'<small>s'+p+'</small>';if(p===AP-1)s.classList.add('cur');if(p===ABAD)s.classList.add('bad');st.appendChild(s)});
+ dfaDraw(AS,edge,ADEAD);
+ $('astat').innerHTML=ADEAD?`Letter s${AP} does not fit the pattern: <b>rejected</b>. The machine falls into its dead state.`:AP<AW.length?`Read ${AP} of ${AW.length} letters. The machine is in state ${AS}.`:(AS===4?`Read all ${AW.length} letters and stopped in state 4: <b>accepted</b>. The same six states handle every n.`:`Stopped in state ${AS}, not an accepting state: <b>rejected</b>.`)}
+$('an').addEventListener('input',newWord);$('aNew').onclick=newWord;$('aStep').onclick=stepOnce;
+$('aRun').onclick=()=>{while(AP<AW.length&&!ADEAD)stepOnce()};
+$('aBad').onclick=()=>{const p=1+Math.floor(Math.random()*(AW.length-1));AW[p]=AW[p]===0?(AW[p-1]===1?2:1):0;AP=0;AS=0;ADEAD=false;ABAD=p;aShow(-1)};
+newWord();
+
+// ---------- 3. Kempe chains
+const W0=[0,1,2,0,1,0,3,0,2,0,1,2,3],LB=['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','ha','hb','hc'];
+let KW=W0.slice(),KP=[0,1],KL=0,LAY=[],RUNS=[],ORD=[];
+const PAIRS=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+function ncParts(m){const out=[];const a=new Array(m).fill(0);
+ (function rec(i,k){if(i===m){out.push(a.slice());return}for(let b=0;b<=k;b++){a[i]=b;rec(i+1,b===k?k+1:k)}})(0,0);
+ return out.filter(p=>{for(let i=0;i<m;i++)for(let j=i+1;j<m;j++)for(let k=j+1;k<m;k++)for(let l=k+1;l<m;l++)if(p[i]===p[k]&&p[j]===p[l]&&p[i]!==p[j])return false;return true})}
+function kSetup(){const n=KW.length,inP=c=>KP.includes(c);
+ let start=0;for(let i=0;i<n;i++){if(!inP(KW[(i-1+n)%n])){start=i;break}}
+ ORD=[...Array(n)].map((_,i)=>(start+i)%n);
+ RUNS=[];let cur=null;ORD.forEach((v,pos)=>{if(inP(KW[v])){if(!cur){cur=[];RUNS.push(cur)}cur.push(pos)}else cur=null});
+ LAY=ncParts(RUNS.length);KL=0;kDraw()}
+function kDraw(){const s=$('kemp');s.innerHTML='';const n=KW.length,x0=22,dx=(520-44)/(n-1),y=170,X=p=>x0+p*dx;
+ const inP=c=>KP.includes(c),lay=LAY[KL]||[];
+ const blocks={};RUNS.forEach((r,i)=>{(blocks[lay[i]]=blocks[lay[i]]||[]).push(i)});
+ Object.entries(blocks).forEach(([b,rs])=>{const cen=rs.map(i=>{const r=RUNS[i];return (X(r[0])+X(r[r.length-1]))/2});
+  const g=el('g',{style:'cursor:pointer'});g.addEventListener('click',()=>kSwap(+b));
+  RUNS.filter((_,i)=>rs.includes(i)).forEach(r=>g.appendChild(el('path',{d:`M${X(r[0])-12},${y-22}H${X(r[r.length-1])+12}`,stroke:'#191919','stroke-width':3,fill:'none'})));
+  for(let k=0;k+1<cen.length;k++){const a=cen[k],c=cen[k+1],h=Math.min(135,22+(c-a)*0.5);g.appendChild(el('path',{d:`M${a},${y-22}C${a},${y-22-h} ${c},${y-22-h} ${c},${y-22}`,stroke:'#191919','stroke-width':2.5,fill:'none'}));
+   g.appendChild(el('path',{d:`M${a},${y-22}C${a},${y-22-h} ${c},${y-22-h} ${c},${y-22}`,stroke:'transparent','stroke-width':16,fill:'none'}))}
+  s.appendChild(g)});
+ ORD.forEach((v,pos)=>{const c=KW[v],g=el('g',{style:inP(c)?'cursor:pointer':''});
+  g.appendChild(el('rect',{x:X(pos)-16,y:y-16,width:32,height:32,rx:6,fill:COL[c],stroke:inP(c)?'#191919':'#fff','stroke-width':inP(c)?2:1,opacity:inP(c)?1:.45}));
+  g.appendChild(el('text',{x:X(pos),y:y+34,'text-anchor':'middle','font-size':12,fill:'#5f5f5f'},LB[v]));
+  if(inP(c)){const ri=RUNS.findIndex(r=>r.includes(pos));g.addEventListener('click',()=>kSwap(lay[ri]))}
+  s.appendChild(g)});
+ $('kIdx').textContent=`layout ${KL+1} of ${LAY.length} (${RUNS.length} runs)`;
+}
+function kSwap(b){const lay=LAY[KL];RUNS.forEach((r,i)=>{if(lay[i]===b)r.forEach(pos=>{const v=ORD[pos];KW[v]=KW[v]===KP[0]?KP[1]:KP[0]})});
+ const ch=KW.reduce((a,c,i)=>a+(c!==W0[i]),0);
+ $('kstat').innerHTML=`Swapped ${CN[KP[0]]} and ${CN[KP[1]]} on one chain. ${ch} ring countries now differ from the start. Neighbors still differ: a swap always gives a proper coloring.`;kDraw()}
+const kp=$('kp');PAIRS.forEach(p=>{const b=document.createElement('button');b.innerHTML=`<span style="color:${COL[p[0]]==='#f4c430'?'#b08a00':COL[p[0]]}">${CN[p[0]]}</span> / <span style="color:${COL[p[1]]==='#f4c430'?'#b08a00':COL[p[1]]}">${CN[p[1]]}</span>`;b.onclick=()=>{KP=p;[...kp.children].forEach(x=>x.setAttribute('aria-pressed',x===b));kSetup()};b.setAttribute('aria-pressed',p===PAIRS[0]);kp.appendChild(b)});
+$('kPrev').onclick=()=>{KL=(KL-1+LAY.length)%LAY.length;kDraw()};$('kNext').onclick=()=>{KL=(KL+1)%LAY.length;kDraw()};
+$('kReset').onclick=()=>{KW=W0.slice();kSetup();$('kstat').textContent='Click a chain (an arc or one of its countries) to swap its two colors.'};
+kSetup();
+
+// ---------- 4. bars
+function bars(id,data,color){const box=$(id),svg=box.querySelector('svg'),T=tipFor(box);
+ const L=10,R=10,Tp=24,B=40,W=360,H=220,max=Math.max(...data),bw=(W-L-R)/data.length,Y=v=>Math.min(H-B-3,H-B-(v/max)*(H-Tp-B));
+ svg.appendChild(el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'#e3e0d8'}));
+ data.forEach((v,i)=>{const x=L+i*bw+bw*.18,w=bw*.64,y=Y(v);
+  svg.appendChild(el('path',{d:`M${x},${H-B}V${y+4}q0,-4 4,-4H${x+w-4}q4,0 4,4V${H-B}Z`,fill:color}));
+  svg.appendChild(el('text',{x:x+w/2,y:y-6,'text-anchor':'middle','font-size':12,'font-weight':600},v.toLocaleString('en-GB')));
+  svg.appendChild(el('text',{x:x+w/2,y:H-B+16,'text-anchor':'middle','font-size':12,fill:'#5f5f5f'},i+1));
+  const h=el('rect',{x:L+i*bw,y:Tp-10,width:bw,height:H-B-Tp+10,fill:'transparent'});h.addEventListener('mousemove',e=>T.show(e,`Round ${i+1}: ${v.toLocaleString('en-GB')} classes won`));h.addEventListener('mouseleave',T.hide);svg.appendChild(h)});
+ svg.appendChild(el('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':12.5},'round'))}
+bars('barE',[574,38,8,8,8,8],'#257de0');bars('barO',[1108,136,19,17,21,34,12,5],'#0a8f5a');
+
+// ---------- 5. pipeline
+const PIPE=[
+ ['Certificates','one per class',`<p>For each class the engine's closed set of summaries is written to a file. A short checker in Lean, <code>cert_sound</code>, accepts a certificate only if the Kempe step really holds. It does no search.</p><p>Certificates are pruned to the reachable part of the two automata, which makes them 100 to 1,000 times smaller without changing what they prove.</p>`],
+ ['Cover','the classes are complete',`<p>A Lean proof that the classes together contain every word the reducer can hand back, for every length.</p>`],
+ ['Level descent','one statement for all n',`<p>The per-class steps are chained by level into one Kempe co-closure statement for every word length, for example <code>FanEAll.H</code> and <code>FanOAll.H</code> (n−3 fan) or <code>F7OddLink.f7_coclosure</code> (odd heptagon).</p>`],
+ ['Link to the map','automata = configuration',`<p>Two short files tie the automata to the real configuration: every word the extension automaton accepts really colors into the configuration, and every coloring the reducer hands back is accepted by the cover.</p>`],
+ ['Legality for every n','the merge is allowed',`<p>The merge must give a smaller map that is still loopless and planar, for every n. The merged countries lie five steps apart inside the configuration, beyond what the Lean port could handle. So we proved a distance-five layer, a Birkhoff five-ring lemma, plus a sharper form in which the center of a five-step contract ring is a pentagon.</p>`],
+ ['Theorem','for every n',`<p>Joined, these give one Lean theorem per family that the configuration never occurs in a minimal counterexample, for every hub degree: <code>not_embed_fan3_allN</code>, <code>heptagon_family_f7G</code>, <code>not_embed_h6_from6</code>. <code>#print axioms</code> shows only the standard three.</p>`]];
+const pipe=$('pipe');let PS=0;
+PIPE.forEach((p,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.innerHTML=`${i+1}. ${p[0]}<small>${p[1]}</small>`;b.onclick=()=>{PS=i;pShow()};li.appendChild(b);pipe.appendChild(li)});
+function pShow(){[...pipe.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===PS));$('pipeD').innerHTML=`<p><b>${PS+1}. ${PIPE[PS][0]}</b></p>`+PIPE[PS][2]}
+pShow();
+})();
+
+</script>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<script src="site.js"></script>
+</body>
+</html>

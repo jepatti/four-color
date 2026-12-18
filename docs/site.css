@@ -1,0 +1,76 @@
+/* Shared house style (one look across the site; the Families page keeps its own dark look) */
+:root{color-scheme:light !important;
+ --bg:var(--page,#ffffff) !important;--ink:#191919 !important;--fg:#191919 !important;
+ --mut:#5f5f5f !important;--mute:#5f5f5f !important;--muted:#5f5f5f !important;
+ --rule:#e3e0d8 !important;--card:#ffffff !important;--panel:#ffffff !important;
+ --soft:rgba(255,255,255,.6) !important;--mist:rgba(255,255,255,.55) !important}
+html,html body{background:var(--page,#ffffff) !important;color:#191919}
+html body{font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif !important}
+h1,h2,h3,h4{font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif !important;letter-spacing:-.01em}
+h1{font-weight:700 !important}
+h2,h3{font-weight:650 !important}
+/* one column grid: same left edge and width as the home page */
+.wrap{max-width:1060px !important;padding-left:20px !important;padding-right:20px !important;box-sizing:content-box !important;margin-left:auto !important;margin-right:auto !important}
+body>main{max-width:1060px !important;padding-left:20px !important;padding-right:20px !important;box-sizing:content-box !important;margin-left:auto !important;margin-right:auto !important}
+h1{font-size:clamp(30px,4.4vw,44px) !important;line-height:1.12 !important}
+/* one top bar on every page */
+nav#sitenav{background:rgba(255,255,255,.94) !important;border-bottom:1px solid #e3e0d8 !important}
+nav#sitenav a{color:#191919 !important}
+
+/* family page header template (fan-n2, fan-n3, heptagon, hexagon-tail) */
+.famhead{padding:30px 0 16px}
+.famhead .wrap{max-width:1060px;margin:0 auto}
+.fh-kick{font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5f5f5f;margin:0 0 8px}
+.famhead h1{margin:0 0 12px}
+.fh-lede{font-size:17px;line-height:1.55;max-width:780px;color:#2a2a2a;margin:0 0 14px}
+.fh-novel{border-left:4px solid #0a8f5a;background:color-mix(in srgb,#0a8f5a 9%,#fff);padding:10px 16px;border-radius:10px;margin:0 0 14px;font-size:15px;line-height:1.5;max-width:780px}
+.fh-novel .fh-nh{display:block;font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#0a8f5a;margin-bottom:3px}
+.fh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0}
+.fh-stats>div{background:#fff;border:1px solid #e3e0d8;border-radius:10px;padding:10px 13px}
+.fh-stats b{display:block;font-size:19px;line-height:1.25}
+.fh-stats .t{display:block;font-size:13.5px;line-height:1.45;color:#5f5f5f;margin-top:4px}
+.fh-pill{display:inline-block;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:999px;margin-top:6px;color:#fff}
+.fh-pill.lp{background:#257de0}.fh-pill.so{background:#f47230}.fh-pill.hp{background:#0a8f5a}.fh-pill.ck{background:#00a383}
+/* same nav geometry on every page, whatever the page's own nav/box-sizing rules */
+nav#sitenav{display:block;padding:0;margin:0;gap:0;flex-wrap:nowrap}
+#sitenav,#sitenav *{box-sizing:border-box}
+/* small screens: thin bar + Menu button (site.js) */
+#navtog{display:none}
+@media(max-width:700px){
+ #sitenav{transition:transform .2s ease}
+ #sitenav.hid{transform:translateY(-100%)}
+ #sitenav .in{position:relative}
+ #sitenav:not(.open) .in>a:not(.home),#sitenav:not(.open) .in>.fl,#sitenav:not(.open) .in>.br{display:none!important}
+ #navtog{display:flex;gap:10px;align-items:center;margin-left:auto;font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;border:1px solid #d9d6cc;border-radius:8px;padding:6px 10px;color:#191919;cursor:pointer}
+ #navtog .cur{opacity:.65}
+ #sitenav.open .in{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding-bottom:12px;max-height:calc(100vh - 10px);overflow:auto}
+ #sitenav.open .in>a.home{order:-2;width:auto}
+ #sitenav.open #navtog{order:-1;justify-self:end}
+ #sitenav.open .in>.br{display:none}
+ #sitenav.open .in>.fl{grid-column:1/-1;width:auto;margin-top:10px}
+ #sitenav.open .in>a:not(.home){padding:9px 0;font-size:15px}
+}
+
+/* phone: text-heavy tables become stacked cards (class mstack, labels set by site.js) */
+@media(max-width:640px){
+table.mstack,table.mstack tbody,table.mstack tr,table.mstack td{display:block;width:auto!important;min-width:0!important}
+table.mstack{min-width:0!important}
+table.mstack thead,table.mstack tr.hdr{display:none}
+table.mstack tr{padding:10px 0;border-bottom:1px solid rgba(0,0,0,.12)}
+table.mstack td{padding:2px 0!important;border:0!important;text-align:left!important;white-space:normal!important}
+table.mstack td:first-child{font-weight:600}
+table.mstack td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.6;margin-top:6px;font-weight:400}
+}
+/* phone: long word stats ("LEAN-PROVEN") shrink to fit their cell */
+@media(max-width:480px){.big b{font-size:clamp(17px,5.2vw,30px)!important;overflow-wrap:anywhere}.tile b{overflow-wrap:anywhere}}
+
+/* page tint shows through full-width bands */
+section.band,header.band{background:transparent!important}
+/* wide screens: text uses the full column */
+@media(min-width:900px){.wrap p,body>main p,.wrap li,body>main li,.wrap .lede,.fh-lede,.fh-novel,.wrap .note,.wrap .cap{max-width:none!important}}
+h1,h2,h3{text-wrap:balance}
+@media(min-width:900px){#dr .drmain{max-width:1060px!important;padding-left:20px!important;padding-right:20px!important;box-sizing:content-box}#dr p,.lede,.read{max-width:none!important}.notes{max-width:1060px!important}}
+#sitecredit{max-width:1060px!important;padding:0 20px!important;box-sizing:content-box!important}
+svg :focus:not(:focus-visible){outline:none}svg,svg *{-webkit-tap-highlight-color:transparent}
+/* tighter vertical rhythm between bands */
+.band{padding-top:clamp(20px,2.6vw,38px);padding-bottom:clamp(20px,2.6vw,38px)}

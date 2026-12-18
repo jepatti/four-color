@@ -1,0 +1,47 @@
+MIT License
+
+Copyright (c) 2026 Jeff Patti
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-party material
+
+Files under upstream/ keep their own licences (see upstream/README.md).
+
+Chris Emery's Lean 4 port (MIT). lean/src/FourColor/Complete.lean,
+Discharge.lean, Part.lean, RedpartSound.lean and Unavoidability.lean are
+modified copies of port files, lean/scripts/bprn.py is a modified copy of
+the port's scripts/build_pool.py, and other Lean files in lean/ contain code
+adapted from the port; each of these files says so in its header. Those parts
+remain under the port's MIT licence, Copyright (c) 2026 Chris Emery, whose
+full text is in upstream/lean-port/LICENSE.
+
+Gonthier and Werner's Coq proof (CeCILL-B). This software uses data derived
+from the Coq proof of the Four Color Theorem by Georges Gonthier and Benjamin
+Werner (rocq-community/fourcolor, Copyright Microsoft Corporation and Inria),
+which is distributed under the CeCILL-B Free Software Licence Agreement
+(http://www.cecill.info): the configurations and discharging rules (through
+the port), and the hub presentations (upstream/gonthier-coq/theories/proof/
+present6.v to present11.v, the presentation data in lean/Proofs/*/inputs/,
+and the Lean modules the generators write from them). This notice gives the
+credit that CeCILL-B article 5.3.4 requires; keep it in redistributions of
+this software, modified or not.
+
+Reference: G. Gonthier, "Formal Proof - The Four-Color Theorem", Notices of
+the AMS 55 (11), 2008.

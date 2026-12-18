@@ -1,0 +1,40 @@
+35 (Hubcap.two 0 3 6 <| Hubcap.two 0 3 6 <| Hubcap.two 1 2 4 <| Hubcap.two 1 2 4 <| Hubcap.one 4 3 <| Hubcap.one 5 4 <| Hubcap.two 6 8 8 <| Hubcap.two 6 8 8 <| Hubcap.one 7 5 <| Hubcap.nil) Chk2
+131 (Hubcap.one 0 0 <| Hubcap.one 1 3 <| Hubcap.one 3 4 <| Hubcap.one 4 4 <| Hubcap.one 6 4 <| Hubcap.one 7 5 <| Hubcap.one 8 4 <| Hubcap.two 2 5 6 <| Hubcap.nil) Chk8
+133 (Hubcap.one 0 0 <| Hubcap.one 1 3 <| Hubcap.one 3 4 <| Hubcap.one 4 4 <| Hubcap.one 6 4 <| Hubcap.one 7 5 <| Hubcap.one 8 4 <| Hubcap.two 2 5 6 <| Hubcap.nil) Chk8
+243 (Hubcap.one 0 0 <| Hubcap.one 1 3 <| Hubcap.one 4 3 <| Hubcap.one 6 4 <| Hubcap.one 7 5 <| Hubcap.one 8 4 <| Hubcap.two 2 3 7 <| Hubcap.two 2 5 8 <| Hubcap.two 3 5 8 <| Hubcap.nil) Chk14
+454 (Hubcap.two 0 3 8 <| Hubcap.two 0 3 8 <| Hubcap.one 1 4 <| Hubcap.one 2 4 <| Hubcap.one 4 3 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk26
+456 (Hubcap.two 0 3 8 <| Hubcap.two 0 3 8 <| Hubcap.one 1 4 <| Hubcap.one 2 4 <| Hubcap.one 4 3 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk26
+475 (Hubcap.one 1 4 <| Hubcap.one 3 0 <| Hubcap.one 4 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 5 7 <| Hubcap.two 2 6 8 <| Hubcap.nil) Chk27
+476 (Hubcap.one 0 1 <| Hubcap.one 1 4 <| Hubcap.one 2 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 3 5 7 <| Hubcap.two 4 6 6 <| Hubcap.nil) Chk27
+493 (Hubcap.one 0 0 <| Hubcap.one 1 4 <| Hubcap.one 2 4 <| Hubcap.one 4 4 <| Hubcap.one 5 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 3 6 7 <| Hubcap.nil) Chk28
+495 (Hubcap.one 0 1 <| Hubcap.one 1 4 <| Hubcap.one 2 4 <| Hubcap.one 4 3 <| Hubcap.one 5 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 3 6 7 <| Hubcap.nil) Chk28
+565 (Hubcap.two 0 2 8 <| Hubcap.two 0 2 8 <| Hubcap.two 1 3 7 <| Hubcap.two 1 3 7 <| Hubcap.one 4 3 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk32
+566 (Hubcap.two 0 2 8 <| Hubcap.two 0 2 8 <| Hubcap.two 1 3 7 <| Hubcap.two 1 3 7 <| Hubcap.one 4 4 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk32
+568 (Hubcap.two 0 2 8 <| Hubcap.two 0 2 8 <| Hubcap.two 1 3 7 <| Hubcap.two 1 3 7 <| Hubcap.one 4 4 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk32
+588 (Hubcap.two 0 1 3 <| Hubcap.two 0 1 3 <| Hubcap.two 2 4 7 <| Hubcap.two 2 4 7 <| Hubcap.two 3 5 8 <| Hubcap.two 3 6 9 <| Hubcap.two 5 6 8 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk33
+589 (Hubcap.two 0 1 3 <| Hubcap.two 0 1 3 <| Hubcap.two 2 4 7 <| Hubcap.two 2 4 7 <| Hubcap.two 3 5 8 <| Hubcap.two 3 6 9 <| Hubcap.two 5 6 8 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk33
+591 (Hubcap.one 0 3 <| Hubcap.two 1 4 4 <| Hubcap.two 1 4 4 <| Hubcap.two 2 6 7 <| Hubcap.two 2 6 7 <| Hubcap.two 3 5 8 <| Hubcap.two 3 5 8 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk33
+594 (Hubcap.one 1 4 <| Hubcap.one 2 3 <| Hubcap.one 3 0 <| Hubcap.one 4 3 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 6 8 <| Hubcap.nil) Chk33
+595 (Hubcap.one 1 4 <| Hubcap.one 2 3 <| Hubcap.one 3 0 <| Hubcap.one 4 3 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 6 8 <| Hubcap.nil) Chk34
+597 (Hubcap.two 0 2 8 <| Hubcap.two 0 2 8 <| Hubcap.two 1 3 8 <| Hubcap.two 1 3 8 <| Hubcap.one 4 3 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk34
+600 (Hubcap.two 0 1 8 <| Hubcap.two 0 3 9 <| Hubcap.two 1 3 8 <| Hubcap.two 2 4 7 <| Hubcap.two 2 4 7 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk34
+689 (Hubcap.two 0 2 9 <| Hubcap.two 0 2 9 <| Hubcap.two 1 4 6 <| Hubcap.two 1 4 6 <| Hubcap.one 3 4 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk39
+691 (Hubcap.two 0 2 9 <| Hubcap.two 0 2 9 <| Hubcap.two 1 4 6 <| Hubcap.two 1 4 6 <| Hubcap.one 3 4 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk39
+692 (Hubcap.two 0 2 9 <| Hubcap.two 0 2 9 <| Hubcap.two 1 4 6 <| Hubcap.two 1 4 6 <| Hubcap.one 3 4 <| Hubcap.two 5 6 3 <| Hubcap.two 5 6 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk39
+724 (Hubcap.one 0 5 <| Hubcap.one 1 3 <| Hubcap.one 2 2 <| Hubcap.one 3 3 <| Hubcap.one 5 3 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 4 6 6 <| Hubcap.nil) Chk41
+762 (Hubcap.two 0 6 8 <| Hubcap.two 0 6 8 <| Hubcap.one 1 3 <| Hubcap.one 2 3 <| Hubcap.two 3 4 3 <| Hubcap.two 3 4 3 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk43
+765 (Hubcap.one 1 3 <| Hubcap.one 3 3 <| Hubcap.one 4 0 <| Hubcap.one 5 3 <| Hubcap.one 6 5 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 2 8 <| Hubcap.nil) Chk43
+766 (Hubcap.one 1 3 <| Hubcap.one 3 3 <| Hubcap.one 4 0 <| Hubcap.one 5 3 <| Hubcap.one 6 5 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 2 8 <| Hubcap.nil) Chk43
+767 (Hubcap.two 0 6 8 <| Hubcap.two 0 6 8 <| Hubcap.one 1 2 <| Hubcap.one 2 1 <| Hubcap.two 3 4 5 <| Hubcap.two 3 4 5 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.nil) Chk43
+784 (Hubcap.one 1 2 <| Hubcap.one 2 4 <| Hubcap.one 7 4 <| Hubcap.two 0 6 8 <| Hubcap.two 3 4 5 <| Hubcap.two 5 8 7 <| Hubcap.nil) Chk44
+788 (Hubcap.one 1 3 <| Hubcap.one 2 3 <| Hubcap.one 7 4 <| Hubcap.two 0 6 8 <| Hubcap.two 3 4 5 <| Hubcap.two 5 8 7 <| Hubcap.nil) Chk44
+792 (Hubcap.one 1 3 <| Hubcap.one 4 3 <| Hubcap.one 7 4 <| Hubcap.two 0 6 8 <| Hubcap.two 2 3 5 <| Hubcap.two 5 8 7 <| Hubcap.nil) Chk44
+796 (Hubcap.one 1 2 <| Hubcap.one 2 2 <| Hubcap.one 7 4 <| Hubcap.two 0 6 8 <| Hubcap.two 3 4 7 <| Hubcap.two 5 8 7 <| Hubcap.nil) Chk45
+816 (Hubcap.one 1 2 <| Hubcap.one 3 3 <| Hubcap.one 5 4 <| Hubcap.one 7 4 <| Hubcap.one 8 4 <| Hubcap.two 0 2 5 <| Hubcap.two 4 6 8 <| Hubcap.nil) Chk46
+935 (Hubcap.one 0 0 <| Hubcap.one 1 3 <| Hubcap.one 2 5 <| Hubcap.one 3 4 <| Hubcap.one 8 3 <| Hubcap.two 4 6 8 <| Hubcap.two 5 7 7 <| Hubcap.nil) Chk52
+936 (Hubcap.one 0 3 <| Hubcap.two 1 2 3 <| Hubcap.two 1 2 3 <| Hubcap.one 3 4 <| Hubcap.two 4 6 8 <| Hubcap.two 4 6 8 <| Hubcap.two 5 7 7 <| Hubcap.two 5 7 7 <| Hubcap.one 8 4 <| Hubcap.nil) Chk52
+938 (Hubcap.one 0 5 <| Hubcap.one 1 3 <| Hubcap.one 2 0 <| Hubcap.one 3 3 <| Hubcap.one 8 4 <| Hubcap.two 4 6 8 <| Hubcap.two 5 7 7 <| Hubcap.nil) Chk53
+940 (Hubcap.one 1 4 <| Hubcap.one 3 3 <| Hubcap.one 4 0 <| Hubcap.one 5 3 <| Hubcap.one 6 4 <| Hubcap.two 0 7 8 <| Hubcap.two 2 8 8 <| Hubcap.nil) Chk53
+941 (Hubcap.one 1 4 <| Hubcap.one 3 3 <| Hubcap.one 4 0 <| Hubcap.one 5 3 <| Hubcap.one 6 4 <| Hubcap.two 0 7 8 <| Hubcap.two 2 8 8 <| Hubcap.nil) Chk53
+942 (Hubcap.one 0 1 <| Hubcap.two 1 2 5 <| Hubcap.two 1 2 5 <| Hubcap.one 3 4 <| Hubcap.two 4 6 8 <| Hubcap.two 4 6 8 <| Hubcap.two 5 7 7 <| Hubcap.two 5 7 7 <| Hubcap.one 8 3 <| Hubcap.nil) Chk53
+943 (Hubcap.one 0 4 <| Hubcap.two 1 2 2 <| Hubcap.two 1 2 2 <| Hubcap.one 3 3 <| Hubcap.two 4 6 8 <| Hubcap.two 4 6 8 <| Hubcap.two 5 7 7 <| Hubcap.two 5 7 7 <| Hubcap.one 8 4 <| Hubcap.nil) Chk53
