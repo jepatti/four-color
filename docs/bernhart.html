@@ -3,7 +3,7 @@
 <title>Bernhart's wheel conjecture</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#191919;--mut:#5b636b;--lp:#257de0;--lpt:#ebf2fb;--op:#8a8f96;--opt:#fcefed;--opb:#d9584a;--five:#e0685a;--six:#f2c94c;--line:#d9dde1}
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mut:#5b636b;--lp:#257de0;--lpt:#ebf2fb;--op:#d23f31;--opt:#fbe4e1;--opb:#d23f31;--five:#e0685a;--six:#f2c94c;--line:#d9dde1}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
@@ -61,11 +61,12 @@ code{font-size:13px;overflow-wrap:anywhere}
 <section class="band"><div class="in">
 <p class="kick" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px">Families · open problem</p><h1>Bernhart's wheel conjecture</h1>
 <p class="lede">Bernhart (1974, Conjecture 7.8(a)): a face whose neighbors are all pentagons and hexagons is reducible. Each such face is a <b>wheel</b>: a hub ringed by 5s and 6s. Below, every wheel up to hub degree 16 is sorted by the result that covers it.</p>
+<p class="lede">Every wheel whose ring has at most 14 faces is LEAN-PROVEN except one, the hub 7 wheel ringed by seven hexagons. Beyond ring 14, wheels with two or more odd pentagon runs, and odd all-hexagon wheels, are open.</p>
 <div class="top">
 <div>
 <div class="ctl"><label for="n">Hub degree</label><input id="n" type="range" min="5" max="12" value="9"><span class="big" id="nv">9</span><span class="small" id="cnt"></span></div>
 <div class="key"><span style="--c:var(--five)">pentagon (5)</span><span style="--c:var(--six)">hexagon (6)</span></div>
-<div class="key"><span style="--c:var(--lp)">LEAN-PROVEN for every hub</span><span style="--c:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)">LEAN-PROVEN at this hub only</span><span style="--c:var(--opb)">open</span></div>
+<div class="key"><span style="--c:var(--lp)">LEAN-PROVEN for every hub</span><span style="--c:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)">LEAN-PROVEN for this size only</span><span style="--c:var(--opb)">open</span></div>
 <div class="grid" id="grid"></div>
 <p class="small">One drawing per wheel up to rotation and reflection. Select a wheel to see the result that covers it.</p>
 </div>
@@ -73,7 +74,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 <div class="card" id="det"></div>
 <h2 style="margin-top:26px">Share of wheels covered, by hub degree</h2>
 <div class="bars" id="bars"></div>
-<p class="small">Blue: LEAN-PROVEN for every hub. Striped: LEAN-PROVEN at that hub only. Red: open.</p>
+<p class="small">Blue: LEAN-PROVEN for every hub. Striped: LEAN-PROVEN for that size only (one hub, or rings up to 14). Red: open.</p>
 </div>
 </div>
 </div></section>
@@ -85,9 +86,10 @@ code{font-size:13px;overflow-wrap:anywhere}
 </div></section>
 
 
+
 <section class="band"><div class="in small">
 <p>Full citations for the credits below are on the <a href="references.html">References</a> page.</p>
-<p>LEAN-PROVEN means checked by the Lean kernel with the standard axioms only, for every hub degree the family allows. The Lean sources are in <code>lean/Extras/MixedWheels</code>. "Credit" names who first stated or proved the case. Striped entries are proved in Lean at one hub degree only, by a direct check of each wheel; for those shapes there is no proof for every hub, so the same shape stays open at larger hubs. The hub 5 hexagon wheel is in <code>lean/Extras/WinnMayer</code>.</p>
+<p>LEAN-PROVEN means checked by the Lean kernel with the standard axioms only, for every hub degree the family allows. The Lean sources are in <code>lean/Extras/MixedWheels</code>. "Credit" names who first stated or proved the case. Striped entries are proved in Lean only at one hub degree, or only for rings of at most 14 faces, by a direct check of each wheel; for those shapes there is no proof for every hub, so the same shape stays open beyond that size. The hub 5 hexagon wheel is in <code>lean/Extras/WinnMayer</code>.</p>
 </div></section>
 
 <script>
@@ -103,12 +105,14 @@ const F={
  hub7:{st:'lf',name:'Hub 7 only: eight wheels with two or more odd pentagon runs',cr:'Winn, Heesch (Mayer A10); checked one by one, no proof for every hub',th:'TH4.not_embed_hub7'},
  oddone:{st:'lp',name:'Odd hub, exactly one odd pentagon run (with pairs or a longer run)',cr:'Ours. We are not aware of an earlier proof for every odd hub',th:'SymT.not_embed_odd'},
  w5:{st:'lf',name:'Hub 5 only: a pentagon ringed by five hexagons',cr:'Chojnacki, Winn; checked directly, no proof for every odd hub',th:'Hypermap.not_embed_cfW5 (lean/Extras/WinnMayer)'},
- odd6:{st:'op',name:'All hexagons, odd hub',cr:'Open from hub 7 on',th:'none'},
- multi:{st:'op',name:'Two or more odd pentagon runs (three or more hexagons)',cr:'Open for every hub; hub 7 is covered above',th:'none'}};
+ r14:{st:'lf',name:'Up to ring 14: two or more odd pentagon runs',cr:'Checked one wheel at a time (each is D-reducible); open for larger rings',th:'Ring14.not_embed_ring14'},
+ odd6:{st:'op',name:'All hexagons, odd hub',cr:'Open from hub 7 on; the hub 7 wheel (ring 14) is not D-reducible',th:'none'},
+ multi:{st:'op',name:'Two or more odd pentagon runs (three or more hexagons)',cr:'Open beyond ring 14; smaller rings are covered above',th:'none'}};
 function classify(w){
  const n=w.length,f=w.filter(x=>x==5).length,s=n-f;
  if(s<=1)return'five';
  if(f==0)return n%2?(n==5?'w5':'odd6'):'six';
+ const ring=n+s;
  let st=w.findIndex((x,i)=>x==6);const runs=[];let c=0;
  for(let k=1;k<=n;k++){const x=w[(st+k)%n];if(x==5)c++;else{if(c)runs.push(c);c=0}}
  const odd=runs.filter(r=>r%2).length;
@@ -118,7 +122,7 @@ function classify(w){
  if(f==1)return'odd1';
  if(n==7&&!(f==2&&runs.length==2))return'hub7';
  if(odd==1)return'oddone';
- return'multi';
+ return ring<=14?'r14':'multi';
 }
 function bracelets(n){const seen=new Set(),out=[];
  for(let m=0;m<1<<n;m++){const w=[];for(let i=0;i<n;i++)w.push(m>>i&1?6:5);
@@ -132,13 +136,13 @@ function glyph(w){const n=w.length,R=44,r=17,c=50;let p='';
   const [x0,y0]=P(a0+g,R),[x1,y1]=P(a1-g,R),[x2,y2]=P(a1-g,r+3),[x3,y3]=P(a0+g,r+3);
   p+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r+3} ${r+3} 0 0 0 ${x3} ${y3}Z" fill="${w[i]==5?'var(--five)':'var(--six)'}"/>`}
  return`<svg viewBox="0 0 100 100" aria-hidden="true">${p}<circle cx="50" cy="50" r="${r}" fill="var(--ink)"/><text x="50" y="55.5" font-size="15" text-anchor="middle" fill="var(--bg)" font-weight="700">${n}</text></svg>`}
-const LAB={lp:'LEAN-PROVEN',lf:'LEAN-PROVEN, THIS HUB ONLY',op:'OPEN'};
+const LAB={lp:'LEAN-PROVEN',lf:'LEAN-PROVEN, THIS SIZE ONLY',op:'OPEN'};
 let sel=0;
 function det(it){const f=F[it.k];
- $('det').innerHTML=`<div class="small">Selected wheel (neighbors in order)</div><div style="font-size:22px;font-weight:700;letter-spacing:1px">${it.w.join(' ')}</div><p style="margin:6px 0"><span class="pill ${f.st}">${LAB[f.st]}</span> ${f.name}</p><p class="small" style="margin:0">${f.cr}. Lean: <code>${f.th}</code></p>`}
+ $('det').innerHTML=`<div class="small">Selected wheel (neighbors in order)</div><div style="font-size:22px;font-weight:700;letter-spacing:1px">${it.w.join(' ')}</div><div class="small">ring of ${it.w.length+it.w.filter(x=>x==6).length} faces</div><p style="margin:6px 0"><span class="pill ${f.st}">${LAB[f.st]}</span> ${f.name}</p><p class="small" style="margin:0">${f.cr}. Lean: <code>${f.th}</code></p>`}
 function draw(){const n=+$('n').value;$('nv').textContent=n;const L=B(n);
  const c={lp:0,lf:0,op:0};L.forEach(x=>c[F[x.k].st]++);
- $('cnt').textContent=`${L.length} wheels: ${c.lp} LEAN-PROVEN${c.lf?', '+c.lf+' at this hub only':''}, ${c.op} open`;
+ $('cnt').textContent=`${L.length} wheels: ${c.lp} LEAN-PROVEN${c.lf?', '+c.lf+' for this size only':''}, ${c.op} open${c.op?' (ring '+Math.min(...L.filter(x=>F[x.k].st=='op').map(x=>x.w.length+x.w.filter(v=>v==6).length))+' or more)':''}`;
  sel=Math.min(sel,L.length-1);
  $('grid').innerHTML=L.map((x,i)=>`<button class="w ${F[x.k].st}${i==sel?' sel':''}" data-i="${i}" aria-label="${x.w.join(' ')}">${glyph(x.w)}${x.w.filter(v=>v==5).length}×5</button>`).join('');
  det(L[sel])}
@@ -147,7 +151,7 @@ $('n').addEventListener('input',()=>{sel=0;draw()});
 let bh='';for(let n=5;n<=16;n++){const L=B(n),c={lp:0,lf:0,op:0};L.forEach(x=>c[F[x.k].st]++);const t=L.length;
  bh+=`<div class="r"><span>hub ${n}</span><div class="bar"><i style="width:${100*c.lp/t}%;background:var(--lp)"></i><i style="width:${100*c.lf/t}%;background:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)"></i><i style="width:${100*c.op/t}%;background:var(--opb)"></i></div><span>${Math.round(100*(c.lp+c.lf)/t)}% of ${t}</span></div>`}
 $('bars').innerHTML=bh;
-const order=['five','six','mixed','two','a9','odd1','oddone','hub7','w5','odd6','multi'];
+const order=['five','six','mixed','two','a9','odd1','oddone','hub7','w5','r14','odd6','multi'];
 $('fam').innerHTML=order.map(k=>{const f=F[k];return`<tr><td>${f.name}</td><td><span class="pill ${f.st}">${LAB[f.st]}</span></td><td>${f.cr}</td><td><code>${f.th}</code></td></tr>`}).join('');
 draw();
 }

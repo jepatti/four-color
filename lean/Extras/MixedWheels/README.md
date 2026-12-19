@@ -90,6 +90,14 @@ Only the Lean formalization is new, apart from the proof of the mixed-wheel stat
   this covers every vertex of degree 7 whose neighbors have degrees 5 and 6, except those with at most one
   pentagon neighbor or exactly two non-adjacent ones: Mayer's A10 (Winn, Heesch). Only the Lean formalization is
   ours.
+- `FourColor.Ring14.not_embed_ring14 (hcf : cf ∈ ring14Wheels)`: the fifty-one wheels with ring size at most 14
+  that none of the theorems above covers, apart from the hub-7 all-hexagon wheel (two or more odd runs of
+  pentagons, hubs 5 to 11; listed in `Ring14/Configs.lean`, each written starting with a hexagon), do not embed. Each is D-reducible; the same writer
+  (`Ring14/Gen/WriteBulkR.lean`) writes its bulk certificate at build time and the kernel checks it, about 10-70 s
+  and 2.5-2.7 GB per wheel. With the theorems above and the hub-5 all-hexagon wheel W5 (`Extras/WinnMayer`,
+  `not_embed_cfW5`), every wheel of pentagons and hexagons with ring size at most 14 is covered except the hub-7
+  wheel ringed by seven hexagons, which is not D-reducible. This is a check of each wheel, not a proof for a
+  family: nothing is claimed for larger rings.
 
 ## What is not covered
 
@@ -170,7 +178,7 @@ five things:
 4. Builds the Kempe certificate modules of the wheel 6 5 6 5^(2k) one at a time (each Lean process needs up to
    about 5.5 GB), writes and checks the hub-7 bulk certificates (`Hub7/`, about 2.5 GB each), builds the A9
    certificate modules one at a time, then the root modules, and checks that
-   `#print axioms` gives exactly the standard three for all sixteen theorems.
+   `#print axioms` gives exactly the standard three for all seventeen theorems.
    The eleven class modules of the odd-hub game (`SymT/OddC/L*`) are also built one at a time.
 5. Compiles each `controls/*.lean`. Each proves, in the kernel, that a mutated check returns `false`. The same
    claim stated as `true` must then fail, with `decide` evaluating it to false; anything else fails the script.
@@ -202,6 +210,9 @@ Negative controls:
   a proper coloring for the wheel 6 6 5 5 5; with the ends equal it is.
 - Hub-7 bulk control (in build.sh): the same writer's certificate for the all-hexagon wheel 7:6^7 (`Hub7/Ctl.lean`)
   must be rejected by the kernel at `contractCheck` (module `RedXC`, theorem `hctr`).
+- Bulk control (in build.sh): the same writer's certificate for the all-hexagon wheel 6:6^6 (ring 12,
+  `hX` in `Ring14/Configs.lean`, not D-reducible) must be rejected by the kernel at `contractCheck` (module
+  `Ring14.RedX`, theorem `hctr`).
 - Ctl8SixFiveSixNeedsKempe: for the wheel 6 5 6 5 5 5 5 (hub 7) the contract word 0 3 0 3 0 3 0 2 3 is not accepted
   by the extension automaton (it needs Kempe changes), but it is a contract word that the Kempe theorem covers.
 - Ctl10OddHubWrongClass: dropping a landing class (or the whole skip step) from any of seven classes of the odd-hub

@@ -69,7 +69,7 @@ The other proofs work the same way but cost more:
 | Seven neighbors, Mayer's 7s (WinnMayer) | `bash Extras/WinnMayer/build.sh` | about 16 minutes on 4 cores | 3.4 GB |
 | General lemmas (Wernicke, Franklin, Stromquist) | `bash Extras/Lemmas/build.sh` | about 6 minutes on 4 cores | 5.6 GB |
 | n−4 fan C*-irreducible | `bash Extras/FanCStar/build.sh` | about 6 minutes on 4 cores, including the lemmas it uses | 5.5 GB |
-| Mixed wheels, the gap wheel, two-hexagon wheels, the remaining hub-7 wheels, the wheels 6 5 6 X, odd hubs with one odd run of pentagons and Winn's lemma in full | `bash Extras/MixedWheels/build.sh` | about 35 minutes on 4 cores, plus the port | 5.5 GB |
+| Mixed wheels, the gap wheel, two-hexagon wheels, the remaining hub-7 wheels, the wheels 6 5 6 X, odd hubs with one odd run of pentagons, every remaining wheel up to ring 14 but one, and Winn's lemma in full | `bash Extras/MixedWheels/build.sh` | about 2¼ hours on 4 cores, plus the port | 5.5 GB |
 | Heesch's no-6s theorem | `bash Extras/Heesch/build.sh` | about 2 h 20 min on 4 cores (3.2 CPU-hours) | 3.9 GB |
 | 616 | `bash scripts/regenerate.sh FCT616` | about 25 min to generate, 5.8 module-hours | 6 GB |
 | 558 static | `bash scripts/regenerate.sh FCT558` | about 16 module-hours | 13 GB |

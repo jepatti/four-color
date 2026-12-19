@@ -66,8 +66,11 @@ globs = ["FourColorGeometry.+"]
 [[lean_lib]]
 name = "Hub7"
 globs = ["Hub7.+"]
+[[lean_lib]]
+name = "Ring14"
+globs = ["Ring14.+"]
 TOML
-rm -rf WinnMayer Lean632 FourColorGeometry Hub7 Gen*.lean
+rm -rf WinnMayer Lean632 FourColorGeometry Hub7 Ring14 Gen*.lean
 cp -r "$WM/WinnMayer" . && cp -r "$HERE/src/." . && cp "$GEN"/{GenCore,GenFiles,GenBulk,GenBulkCmd,GenResidual,GenHyb}.lean .
 cp "$HERE"/generators/Gen*.lean "$HERE"/generators/OddCls.lean . && cp "$WMGEN/GenW5.lean" .
 lake exe cache get
@@ -111,13 +114,18 @@ DLB=""; for m in GenCore GenFiles GenBulk GenBulkCmd; do DLB="$DLB --load-dynlib
 lake env lean $DLB --run Hub7/Gen/WriteBulkW.lean Hub7
 lake env lean $DLB --run Hub7/Gen/WriteBulkW.lean Hub7 X
 for i in 1 2 3 4 5 6 7 8; do lake build "Hub7.RedW$i"; done
+echo "== the fifty-one wheels up to ring 14 with two or more odd pentagon runs: bulk certificates written at build time by Ring14/Gen/WriteBulkR.lean =="
+lake build Ring14.Configs
+lake env lean $DLB --run Ring14/Gen/WriteBulkR.lean Ring14
+lake env lean $DLB --run Ring14/Gen/WriteBulkR.lean Ring14 X
+for i in $(seq 1 51); do lake build "Ring14.RedW$i"; done
 echo "== Winn's wheels 6 5 6 X (A9): tagged Kempe certificate rebuilt in Lean (GenA9), stub modules one at a time =="
 lake build GenA9
 for M in A9C.Tree A9C.P0 A9C.P1 A9C A9Lab; do lake build "FourColorGeometry.SymT.$M"; done
 echo "== the wheel 5 6^m at every odd hub: eleven-class Kempe game rebuilt in Lean (GenOdd), class modules one at a time =="
 lake build GenOdd FourColorGeometry.SymT.OddC.Live
 for i in 5 2 8 1 9 10 7 4 3 0 6; do lake build "FourColorGeometry.SymT.OddC.L$i"; done
-ROOTS="FourColorGeometry.Franklin.FrFinal FourColorGeometry.MW.MWBlocks FourColorGeometry.MW.MWWinnFull FourColorGeometry.PG.PGCompat FourColorGeometry.PG.PGOddB FourColorGeometry.TH.THMain FourColorGeometry.TH2.T2Main FourColorGeometry.TH3.W3Main FourColorGeometry.TH3.W3Hub5 Hub7.Main FourColorGeometry.SymT.A9Main FourColorGeometry.SymT.OddMain"
+ROOTS="FourColorGeometry.Franklin.FrFinal FourColorGeometry.MW.MWBlocks FourColorGeometry.MW.MWWinnFull FourColorGeometry.PG.PGCompat FourColorGeometry.PG.PGOddB FourColorGeometry.TH.THMain FourColorGeometry.TH2.T2Main FourColorGeometry.TH3.W3Main FourColorGeometry.TH3.W3Hub5 Hub7.Main Ring14.Main FourColorGeometry.SymT.A9Main FourColorGeometry.SymT.OddMain"
 lake build $ROOTS
 cat > Axioms.lean <<'L'
 import FourColorGeometry.Franklin.FrFinal
@@ -130,6 +138,7 @@ import FourColorGeometry.TH2.T2Main
 import FourColorGeometry.TH3.W3Main
 import FourColorGeometry.TH3.W3Hub5
 import Hub7.Main
+import Ring14.Main
 import FourColorGeometry.SymT.A9Main
 import FourColorGeometry.SymT.OddMain
 #print axioms FourColor.not_embed_fr
@@ -144,6 +153,7 @@ import FourColorGeometry.SymT.OddMain
 #print axioms FourColor.TH3.not_embed_656
 #print axioms FourColor.TH3.not_embed_656_hub5
 #print axioms FourColor.TH4.not_embed_hub7
+#print axioms FourColor.Ring14.not_embed_ring14
 #print axioms FourColor.SymT.not_embed_a9
 #print axioms FourColor.SymT.not_embed_a9g
 #print axioms FourColor.SymT.not_embed_odd
@@ -151,7 +161,7 @@ import FourColorGeometry.SymT.OddMain
 L
 OUT=$(lake env lean Axioms.lean); echo "$OUT"
 # long theorem names make Lean wrap the axiom list over several lines: join them before counting
-[ "$(echo "$OUT" | tr '\n' ' ' | tr -s ' ' | grep -o "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | wc -l | tr -d ' ')" = 16 ] || { echo "AXIOM CHECK FAILED"; exit 1; }
+[ "$(echo "$OUT" | tr '\n' ' ' | tr -s ' ' | grep -o "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | wc -l | tr -d ' ')" = 17 ] || { echo "AXIOM CHECK FAILED"; exit 1; }
 echo "== negative controls (each proves a mutated check returns false) =="
 bad=0; n=0; LOG=$(mktemp)
 for c in "$HERE"/controls/*.lean; do
@@ -173,6 +183,10 @@ for x in D A5 A4 A3 A2 A1 A0 B; do lake build "Hub7.RedX$x" >"$LOG" 2>&1 || { ec
 if lake build Hub7.RedXC >"$LOG" 2>&1; then echo "CONTROL RedXC PASSED (bad): 7:6^7 accepted"; bad=1
 elif grep -q "RedXC.lean:.*(kernel) application type mismatch" "$LOG" && grep -q "theorem hctr" Hub7/RedXC.lean; then echo "control failed as required: 7:6^7 rejected by the kernel at contractCheck"
 else echo "CONTROL RedXC FAILED FOR ANOTHER REASON (bad)"; grep -m5 error "$LOG"; bad=1; fi
+echo "== bulk-certificate control: the wheel 6:6^6 (ring 12) must be rejected by the kernel at contractCheck (Ring14.RedX, hctr) =="
+if lake build Ring14.RedX >"$LOG" 2>&1; then echo "CONTROL Ring14.RedX PASSED (bad): 6:6^6 accepted"; bad=1
+elif grep -q "RedX.lean:.*(kernel) application type mismatch" "$LOG" && grep -q "theorem hctr" Ring14/RedX.lean; then echo "control failed as required: 6:6^6 rejected by the kernel at contractCheck"
+else echo "CONTROL Ring14.RedX FAILED FOR ANOTHER REASON (bad)"; grep -m5 error "$LOG"; bad=1; fi
 [ $n -ge 1 ] || { echo "no controls found"; exit 1; }
 [ $bad = 0 ] || exit 1
-echo "MixedWheels OK: Franklin's wheel, mixed wheels, even hexagon wheels, Winn's lemma, the gap wheel (every hub degree) and the two-hexagon wheels (both runs odd; odd hub with a run of at least three pentagons; 6 5 6 5^(2k) for every k >= 1, with Kempe changes from k = 2), the remaining hub-7 wheels (Mayer A10) and Winn's even-hub wheels (Mayer A9: 6 5 6 X, and one odd run of at least three pentagons beside a hexagon) and every odd-hub wheel with exactly one odd run of pentagons (and at least one hexagon) LEAN-PROVEN, standard axioms, each control fails as required (its mutated checks evaluate to false)."
+echo "MixedWheels OK: Franklin's wheel, mixed wheels, even hexagon wheels, Winn's lemma, the gap wheel (every hub degree) and the two-hexagon wheels (both runs odd; odd hub with a run of at least three pentagons; 6 5 6 5^(2k) for every k >= 1, with Kempe changes from k = 2), the remaining hub-7 wheels (Mayer A10) and Winn's even-hub wheels (Mayer A9: 6 5 6 X, and one odd run of at least three pentagons beside a hexagon) and every odd-hub wheel with exactly one odd run of pentagons (and at least one hexagon), and the fifty-one remaining wheels up to ring 14 LEAN-PROVEN, standard axioms, each control fails as required (its mutated checks evaluate to false)."
