@@ -18,6 +18,8 @@ Works cited on the site (docs/) and in this repository. Pages where each is used
   Used on: [History](docs/history.html), [Lean](docs/lean.html)
 - C. Emery, corun1024/4ct: a Lean 4 port of the Coq proof of the four color theorem, software repository, 2026 (snapshot used: commit 3db71e0). <https://github.com/corun1024/4ct>  
   Used on: [Lean](docs/lean.html)
+- R. D. Barish, RBarish-UTokyo/FourColorTheorem-Lean4: a Lean 4 proof of the four color theorem, software repository, 2026 (commit 20fa345). (Inspired how some of our proofs split their heaviest checks into pieces; no code is taken from it.) <https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4>  
+  Used on: [Lean](docs/lean.html)
 - The mathlib Community, The Lean mathematical library, *Proc. CPP 2020*, 367–381.  
   Used on: [Lean](docs/lean.html)
 
@@ -30,7 +32,7 @@ Works cited on the site (docs/) and in this repository. Pages where each is used
 - P. G. Tait, Remarks on the previous communication [on Guthrie's note on the colouring of maps], *Proc. Roy. Soc. Edinburgh* 10 (1880), 729. <https://doi.org/10.1017/S0370164600044643>  
   Used on: [History](docs/history.html), [Graph concepts](docs/background.html)
 - P. J. Heawood, Map colour theorem, *Quart. J. Pure Appl. Math.* 24 (1890), 332–338.  
-  Used on: [History](docs/history.html), [Graph concepts](docs/background.html)
+  Used on: [History](docs/history.html), [Graph concepts](docs/background.html), [Lemmas](docs/lemmas.html)
 - P. Wernicke, Über den kartographischen Vierfarbensatz, *Math. Ann.* 58 (1904), 413–426.  
   Used on: [History](docs/history.html), [Graph concepts](docs/background.html)
 - G. D. Birkhoff, The reducibility of maps, *Amer. J. Math.* 35 (1913), 115–128.  
@@ -67,6 +69,8 @@ Works cited on the site (docs/) and in this repository. Pages where each is used
 
 ## Other mathematics used
 
+- C. Thomassen, Every planar graph is 5-choosable, *J. Combin. Theory Ser. B* 62 (1994), 180–181.  
+  Used on: [Lemmas](docs/lemmas.html)
 - G. D. Birkhoff and D. C. Lewis, Chromatic polynomials, *Trans. Amer. Math. Soc.* 60 (1946), 355–451. <https://www.ams.org/tran/1946-060-00/S0002-9947-1946-0018401-4/>  
   Used on: [Lemmas](docs/lemmas.html)
 - O. V. Borodin, Solution of problems of Kotzig and Grünbaum concerning the isolation of cycles in planar graphs, *Mat. Zametki* 46:5 (1989), 9–12; English translation *Math. Notes* 46 (1989), 835–837. (In a triangulation with minimum degree 5, some triangle has degree sum at most 17.)  

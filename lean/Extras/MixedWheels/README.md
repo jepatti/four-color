@@ -171,7 +171,7 @@ five things:
    witness tables of the 2-extension lemma (`Stromquist2Ext.lean`) and the pentagon table (`StromquistFan.lean`);
    the kernel re-checks them (`fc1`, `fc2`, `wpCheck_true`).
 2. Copies in the `WinnMayer` sources of `../WinnMayer/src` (they are not duplicated here), then `src/`, and the
-   generators of `../../generators/leangen` and `generators/`.
+   generators of `../../Proofs/older/generators/leangen` and `generators/`.
 3. Runs WinnMayer's generators (`../WinnMayer/gen/GenW5.lean` and the Winn part of `GenTrees.lean`) to write the
    WinnMayer files that Winn's lemma needs, then lets the generator write the solver input, the Kempe certificate and
    the automata text, and checks their md5 against `generated.md5`.

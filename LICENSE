@@ -24,13 +24,14 @@ Third-party material
 
 Files under upstream/ keep their own licences (see upstream/README.md).
 
-Chris Emery's Lean 4 port (MIT). lean/src/FourColor/Complete.lean,
-Discharge.lean, Part.lean, RedpartSound.lean and Unavoidability.lean are
-modified copies of port files, lean/scripts/bprn.py is a modified copy of
-the port's scripts/build_pool.py, and other Lean files in lean/ contain code
-adapted from the port; each of these files says so in its header. Those parts
-remain under the port's MIT licence, Copyright (c) 2026 Chris Emery, whose
-full text is in upstream/lean-port/LICENSE.
+Chris Emery's Lean 4 port (MIT). FourColor/Complete.lean, Discharge.lean,
+Part.lean, RedpartSound.lean and Unavoidability.lean (in the src/ folders
+under lean/Proofs/) are modified copies of port files, scripts/bprn.py in
+the same folders is a modified copy of the port's scripts/build_pool.py, and
+other Lean files in lean/ contain code adapted from the port; each of these
+files says so in its header. Those parts remain under the port's MIT
+licence, Copyright (c) 2026 Chris Emery, whose full text is in
+upstream/lean-port/LICENSE.
 
 Gonthier and Werner's Coq proof (CeCILL-B). This software uses data derived
 from the Coq proof of the Four Color Theorem by Georges Gonthier and Benjamin
@@ -38,7 +39,7 @@ Werner (rocq-community/fourcolor, Copyright Microsoft Corporation and Inria),
 which is distributed under the CeCILL-B Free Software Licence Agreement
 (http://www.cecill.info): the configurations and discharging rules (through
 the port), and the hub presentations (upstream/gonthier-coq/theories/proof/
-present6.v to present11.v, the presentation data in lean/Proofs/*/inputs/,
+present6.v to present11.v, the presentation data in lean/Proofs/*/*/inputs/,
 and the Lean modules the generators write from them). This notice gives the
 credit that CeCILL-B article 5.3.4 requires; keep it in redistributions of
 this software, modified or not.

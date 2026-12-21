@@ -5,7 +5,7 @@
 # Needs: elan (or lean/lake v4.34.0-rc2 on PATH), network for the pinned Mathlib cache.
 # Steps: 1) lake project in WORKDIR requiring Mathlib (pinned) and the port in ../../../upstream/lean-port
 #        2) copy the WinnMayer sources of ../WinnMayer/src (unchanged), then src/, then the four certificate
-#           generators of ../../generators/leangen
+#           generators of ../../Proofs/older/generators/leangen
 #        3) write the reducibility files RedR1..RedR19 with the compiled bulk generator (Heesch/Gen/WriteBulk)
 #        4) build the reducibility proofs one module at a time, then the discharging kit
 #        5) generate the no-6s case tree with the compiled generator HGen (Heesch/Gen/WriteCert): it writes the
@@ -16,7 +16,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/../../../upstream/lean-port" && pwd)
-GEN=$(cd "$HERE/../../generators/leangen" && pwd)
+GEN=$(cd "$HERE/../../Proofs/older/generators/leangen" && pwd)
 WM=$(cd "$HERE/../WinnMayer/src" && pwd)
 W=${1:-$HERE/_build}
 JOBS=${JOBS:-2}

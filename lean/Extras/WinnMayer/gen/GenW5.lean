@@ -4,7 +4,7 @@ import GenHyb
 # The W5 coloring certificate, written at build time
 
 `build.sh` compiles this file as the executable `genw5` (it imports only the Lean generators of
-`../../generators/leangen`, no Mathlib) and runs it from the build directory before `lake build`.
+`../../Proofs/older/generators/leangen`, no Mathlib) and runs it from the build directory before `lake build`.
 It reads the configuration `cfW5` from `WinnMayer/Lift/ConfigW5.lean` and runs the certificate chain of
 `GenHyb.chain` (closure planes, residual certificate, chord-aware mask walk, hybrid assembly), then
 renames the result into this package:

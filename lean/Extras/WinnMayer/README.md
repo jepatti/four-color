@@ -49,7 +49,7 @@ Nothing in this folder is search output. Two generators in `gen/` write the larg
   `Mayer/P7_0.lean`, `Mayer/Present5.lean` to `Mayer/Present7.lean`). The hub-5 tree of Mayer's case has 57,395
   leaves and about 10 MB of proof text; its search takes about 2.5 minutes on one core. Hubs 6 and 7 have 607 and
   145 leaves, the seven-neighbor theorem 195, Winn's lemma 43 and 65.
-- `gen/GenW5.lean` (a compiled program built only from `../../generators/leangen`) runs the certificate chain for
+- `gen/GenW5.lean` (a compiled program built only from `../../Proofs/older/generators/leangen`) runs the certificate chain for
   W5 and writes `Lift/W5Mask.lean` and `Lift/W5Hyb.lean` in about a second.
 
 The generators are not trusted: every step of the files they write is checked by the kernel when the file is
@@ -59,7 +59,7 @@ compiled, and a search that leaves an open case stops the build.
 
 `bash build.sh [WORKDIR]` (default `./_build`, not in git). It does four things:
 1. Fetches the pinned Mathlib cache and uses the port in `../../../upstream/lean-port` and the certificate
-   generators in `../../generators/leangen`.
+   generators in `../../Proofs/older/generators/leangen`.
 2. Copies `src/` in, runs the two generators of `gen/` (their files exist only in the work directory), and
    builds the four root modules.
 3. Checks that `#print axioms` gives exactly the standard three for all four theorems.

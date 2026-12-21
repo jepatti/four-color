@@ -74,7 +74,7 @@ code{font-size:.92em}
 <header class="famhead"><div class="wrap">
 <p class="fh-kick">Families · How the proofs work</p>
 <h1>One proof for every hub degree: reducers, automata and Kempe chains</h1>
-<p class="fh-lede">A family of configurations has a member for every hub degree n, so it needs infinitely many reducibility proofs. Classical proofs check one size at a time. This page explains the method behind our family results: a reducer that grows with n, ring colorings read as words in a regular language, and a Kempe argument run on automata, so that one finite computation covers every length at once. Lean then replays it.</p>
+<p class="fh-lede">A family of configurations has a member for every hub degree n, so it needs infinitely many reducibility proofs. Classical proofs check one size at a time. Our method covers all sizes at once. The reducer grows with n, ring colorings are read as words, and simple machines (automata) carry out the Kempe argument on words of every length. That makes it one finite computation, which Lean then checks.</p>
 <div class="fh-novel"><span class="fh-nh">Believed to be a new result</span>Kempe-chain reducibility decided over regular languages, with jump reducers whose depth stays flat as n grows, and machine-checkable certificates that Lean turns into a theorem for every n. It proves the n−3 fan, the heptagon family and the hexagon-tail family.</div>
 <div class="fh-stats">
 <div><b>n−3 fan</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every n ≥ 6; 644 + 1,352 classes, depth 6 (even) and 8 (odd)</span></div>

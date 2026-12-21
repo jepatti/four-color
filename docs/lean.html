@@ -90,25 +90,26 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 </div></nav>
 <header class="band"><div class="wrap">
 <h1>Same top, new middle: our Lean proofs against Chris Emery's Lean 4 port</h1>
-<p style="font-size:20px;margin:6px 0 10px" id="leanhead"><b>125k lines of Lean in the <a href="https://github.com/jepatti/four-color">public repository</a></b> (proofs, generators and controls, each file counted once even where several proofs ship a copy; the port files we edited count in full). Across the whole project about <b>175k lines</b> of Lean were written directly and <b>24.7 million</b> more were generated.</p>
-<p><b>By hand</b> means source written directly as code: definitions, lemmas, proofs and the generator programs. <b>Generated</b> means files that those programs write out, mostly long lists of checked cases and certificates that no person reads. The repository keeps only the hand-written part and small input files; each build runs the generators to recreate the rest.</p>
-<p>We also wrote about <b>121k lines of Python</b> and <b>32k lines of C and C++</b>. Finding a proof is a search, and Lean is slow for searching, so the search ran in Python and C: unavoidability checks, reducibility engines, the share-rule receiver search, and the symbolic Kempe engine over regular languages. Their answers were then rewritten as Lean that the kernel checks, so no Python or C has to be trusted. That code is not in this first release.</p>
-<p class="lede">The statement and the assembly theorem are the same in all four proofs. Underneath, 616 adds two safety lemmas and four delete-and-refill reducers, and needs under a third of the port's peak memory. 558 adds the share rule on top and retires 58 more configurations, paying with many more discharging checks. All are LEAN-PROVEN with only the standard axioms.</p>
+<p style="font-size:20px;margin:6px 0 10px" id="leanhead"><b>175k lines of Lean in the <a href="https://github.com/jepatti/four-color">public repository</a></b> (proofs, generators and controls, each file counted once even where several proofs ship a copy; the port files we edited count in full). Across the whole project about <b>289k lines</b> of Lean were written directly, counting revised versions of the same file, and <b>32.2 million</b> more were generated.</p>
+<p><b>By hand</b> means source written directly as code (by Claude): definitions, lemmas, proofs and the generator programs. <b>Generated</b> means files that those programs write out, mostly long lists of checked cases and certificates that no person reads. The repository keeps the hand-written part, input files, and 2.2 MB of block-counting certificates (27,000 lines, included in the 175k); each build runs the generators to recreate the rest.</p>
+<p>We also wrote about <b>140k lines of Python</b> and <b>33k lines of C and C++</b>. Finding these proofs took a lot of searching, and Lean is slow at that, so the searches ran in Python and C. Lean then checks the answers, so no Python or C has to be trusted. That code is not in the repository.</p>
+<p class="lede">All four proofs state the same theorem and put it together the same way. 600 adds two safety lemmas, four delete-and-refill reducers and four block-count pieces, and needs under a quarter of the port's peak memory. 542 adds the share rule, which removes 58 more configurations at the cost of many more discharging checks. All are LEAN-PROVEN with only the standard axioms.</p>
+<p>With block counting, we have now tried all three stronger reducibility tools that RSST named in 1997: contracts of up to eight edges and block counting are proven in Lean, and general reducibility in one form, delete and refill.</p>
 <div class="figs">
-<div class="fg"><b>20.1 → 6.0 GB</b><span>peak memory of one module, port → 616</span></div>
-<div class="fg"><b>633 → 616 / 558</b><span>configurations, both LEAN-PROVEN unconditionally</span></div>
-<div class="fg"><b>7.9 → 5.8 / 16</b><span>module-hours to build: port → 616 / 558 static</span></div>
-<div class="fg"><b>115k → 119k / 433k</b><span>declarations checked by the audit</span></div>
+<div class="fg"><b>20.1 → 4.8 GB</b><span>peak memory of one module, port → 600 and 542 static</span></div>
+<div class="fg"><b>633 → 600 / 542</b><span>configurations, both LEAN-PROVEN unconditionally</span></div>
+<div class="fg"><b>7.9 → 8.1 / 10.6</b><span>module-hours to build: port → 600 / 542 static</span></div>
+<div class="fg"><b>19</b><span>new configurations: 11 by safety lemmas, 4 delete-and-refill, 4 block-count pieces</span></div>
 </div>
 </div></header>
 
 <section class="band" id="static-native" style="padding-top:0"><div class="wrap">
 <h2>Two ways to put the share rule into Lean: static and native</h2>
 <div class="sn">
-<div><h3>Static <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is compiled into ordinary discharging rules. Each way a face can pass charge to a neighbor is written out as an explicit rule line: 12,588 lines for 558. The port's unchanged discharging checks then treat them like any other rule. This is the 558 proof in the spines below.</p></div>
-<div><h3>Native <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is stated once, as a second discharging phase: after RSST's rules, a face still over its limit sends one unit wherever a donor pattern fits. One general lemma, <code>false_of_not_bad2</code>, shows that if every face passes two local checks, no face stays over its limit; the case checks bound what each hub can send and receive. Proven as <code>FourColor.Native558.fourColorTheorem</code>, standard axioms only.</p></div>
+<div><h3>Static <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is compiled into ordinary discharging rules. Each way a face can pass charge to a neighbor is written out as an explicit rule line: 12,588 lines. The port's unchanged discharging checks then treat them like any other rule. This is the 542 proof in the spines below.</p></div>
+<div><h3>Native <span class="snp soon">542 coming soon</span><span class="snp lp">LEAN-PROVEN at 558</span></h3><p>The share rule is stated once, as a second discharging phase: after RSST's rules, a face still over its limit sends one unit wherever a donor pattern fits. One general lemma, <code>false_of_not_bad2</code>, shows that if every face passes two local checks, no face stays over its limit. The proof we have today is for 558, an earlier list: <code style="overflow-wrap:anywhere">FourColor.Native558.fourColorTheorem</code>, standard axioms only.</p></div>
 </div>
-<p class="note">Both prove the same theorem for the same 558 configurations. Static is closer to the original proof's machinery. Native is closer to how the rule is defined, and writes out no receiver lines; both read the same 2,730 donor patterns (<a href="share-rule.html#onerule">is it one rule?</a>). More on the rule itself is on the <a href="share-rule.html">share rule page</a>.</p>
+<p class="note">The 558 native proof is the fourth column below. Static is closer to the original proof's machinery; native is closer to how the rule is defined. Both read the same 2,730 donor patterns (<a href="share-rule.html#onerule">is it one rule?</a>). More on the rule itself is on the <a href="share-rule.html">share rule page</a>.</p>
 </div></section>
 <style>.sn{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:8px 0 10px}.sn>div{background:#fff;border:1px solid var(--line,#e3e0d8);border-radius:10px;padding:12px 16px}.sn h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sn p{margin:0;font-size:15px}.snp{font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:999px;color:#fff}.snp.lp{background:#257de0}.snp.ck{background:#00a383}.snp.soon{background:#fff;color:#5f5f5f;border:1px solid #d9d6cc}</style>
 
@@ -117,9 +118,9 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 <div class="bar" role="group" aria-label="Which proofs to compare">
 <button id="v-all" aria-pressed="true">All four</button>
 <button id="v-two" aria-pressed="false">Compare two:</button>
-<select id="vA" aria-label="First proof"><option value="port">Port</option><option value="v616">616</option><option value="v558">558 static</option><option value="n558">558 native</option></select>
+<select id="vA" aria-label="First proof"><option value="port">Port</option><option value="v600">600</option><option value="v542">542 static</option><option value="n558">558 native</option></select>
 <span>vs</span>
-<select id="vB" aria-label="Second proof"><option value="port">Port</option><option value="v616" selected>616</option><option value="v558">558 static</option><option value="n558">558 native</option></select>
+<select id="vB" aria-label="Second proof"><option value="port">Port</option><option value="v600" selected>600</option><option value="v542">542 static</option><option value="n558">558 native</option></select>
 </div>
 <div class="key"><span><i></i>same as <span id="keyref">port</span></span><span><i class="k-ch"></i>changed</span><span><i class="k-new"></i>new</span><span><i class="k-no"></i>not present</span><span>Click any box for detail.</span><span class="mobonly">Swipe the diagram sideways to see all four.</span></div>
 <div class="stage" style="margin-top:14px">
@@ -131,12 +132,12 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 <section class="band" style="background:var(--panel)"><div class="wrap">
 <div class="cols2">
 <div>
-<h2>Peak memory fell to 6 GB, then rose with the share rule</h2>
-<p class="note">Largest single module. Kernel memory grows with the work inside one declaration, and the port checks each big reducibility certificate as one declaration. We split those certificates into many small theorems, so no single check is large. The share rule adds hub checks that are harder to split; we broke the heaviest into proof trees.</p>
+<h2>Peak memory fell from 20 GB to under 5 GB</h2>
+<p class="note">Largest single module. Kernel memory grows with the work inside one declaration, and the port checks each big reducibility certificate as one declaration. We split those certificates into many small theorems, so no single check is large. The share rule adds hub checks that are harder to split; we split the heaviest by cases (inspired by <a href="references.html#Barish">R. D. Barish’s Lean proof</a>), so 542 static also stays under 5 GB. The native rule is not split yet.</p>
 <div id="peak"></div>
 </div>
 <div>
-<h2>The share rule moves the cost into discharging</h2>
+<h2>Where the build time goes</h2>
 <p class="note">Module-hours by part of the proof: <span style="color:var(--ink)">■</span> reducibility certificates <span style="color:var(--pink)">■</span> presentations (unavoidability) <span style="color:#2aa7c9">■</span> new lemmas and reducers <span style="color:var(--line)">■</span> core.</p>
 <div id="hours"></div>
 </div>
@@ -147,8 +148,8 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 <h2>Disk and build time to check it yourself</h2>
 <div class="scroll"><table><thead><tr><th>Proof</th><th class="num">Build output</th><th class="num">Module-hours</th></tr></thead><tbody>
 <tr><td>Shared by every build: Lean toolchain (2.9 GB) + Mathlib (8.5 GB)</td><td class="num">11.4 GB</td><td class="num">—</td></tr>
-<tr><td>616</td><td class="num">1.3 GB</td><td class="num">5.8</td></tr>
-<tr><td>558 static</td><td class="num">3.7 GB</td><td class="num">16.1</td></tr>
+<tr><td>600 (reducibility, with block counting)</td><td class="num">1.8 GB</td><td class="num">8.1</td></tr>
+<tr><td>542 static</td><td class="num">5.3 GB</td><td class="num">10.6</td></tr>
 <tr><td>558 native</td><td class="num">2.9 GB</td><td class="num">77 *</td></tr>
 <tr><td>n−3 fan</td><td class="num">0.8 GB</td><td class="num">1.1</td></tr>
 <tr><td>n−2 fan</td><td class="num">0.1 GB</td><td class="num">0.2 †</td></tr>
@@ -156,13 +157,13 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 <tr><td>Hexagon tail</td><td class="num">1.3 GB</td><td class="num">3.1</td></tr>
 <tr><td>n−4 fan (never D-reducible)</td><td class="num">0.1 GB</td><td class="num">0.1 †</td></tr>
 <tr><td>Seven neighbors, Mayer's 7s (most of Winn's lemma)</td><td class="num">0.3 GB</td><td class="num">0.5</td></tr>
-<tr><td>Mixed wheels, Bernhart's wheels, Winn's lemma in full</td><td class="num">1.0 GB</td><td class="num">0.6</td></tr>
+<tr><td>Mixed wheels, Bernhart's wheels, Winn's lemma in full</td><td class="num">2.4 GB</td><td class="num">1.1</td></tr>
 <tr><td>General lemmas</td><td class="num">0.05 GB</td><td class="num">0.1 †</td></tr>
 <tr><td>n−4 fan C*-irreducible</td><td class="num">0.08 GB</td><td class="num">0.1</td></tr>
 <tr><td>No map of only 5s and 7s (Heesch)</td><td class="num">2.7 GB</td><td class="num">3.2 †</td></tr>
-<tr style="font-weight:700;border-top:2px solid var(--ink)"><td>Total (all of ours)</td><td class="num">29.8 GB</td><td class="num">143</td></tr>
+<tr style="font-weight:700;border-top:2px solid var(--ink)"><td>Total (all of ours)</td><td class="num">33.3 GB</td><td class="num">140</td></tr>
 <tr><td>Port (for comparison)</td><td class="num">1.2 GB</td><td class="num">7.9</td></tr></tbody></table></div>
-<p class="note">Module-hours add up each module's build time. Most were measured on our laptop (a 14-core Apple-silicon MacBook Pro, 24 GB). † = measured on a cloud machine instead (4 cores, about 15 GB of memory), usually slower per module. * = measured while other heavy jobs shared the laptop, so this is high: 558 static, with a similar build, took 16.1. The total leaves out the port.</p>
+<p class="note">Module-hours add up each module's build time. Most were measured on our laptop (a 14-core Apple-silicon MacBook Pro, 24 GB). † = measured on a cloud machine instead (4 cores, about 15 GB of memory), usually slower per module. * = measured while other heavy jobs shared the laptop, so this is high. The total leaves out the port.</p>
 </div></section>
 
 
@@ -170,9 +171,9 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 <div>
 <h2>How far to trust these numbers</h2>
 <ul class="c">
-<li><b>Different machines.</b> The port's 7.9 module-hours come from its authors' table. Ours are from our laptop (14-core Apple-silicon MacBook Pro, 24 GB) with several builds running at once, except those marked †, which ran on a cloud machine with 4 cores and about 15 GB. Rebuilt with our tooling on the laptop, the port's own 633 list took 4.8 module-hours with a 4.8 GB peak, so some of the time saving is hardware; the memory saving is not.</li>
-<li><b>Wall clock.</b> 616 rebuilds from source on a 24 GB laptop in about 2 h: 23 min to regenerate every generated file (all checksums match), then 1 h 46 min to build.</li>
-<li><b>Audit controls.</b> 558 static replaced the port's arity-10 anti-vacuity control with an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true, by decide +kernel); the arity-10 control was not kernel-checked for it. 616 and the port pass the original control.</li>
+<li><b>Different machines.</b> The port's 7.9 module-hours come from its authors' table. Ours are from our laptop (14-core Apple-silicon MacBook Pro, 24 GB) with several builds running at once, except those marked †, which ran on a cloud machine with 4 cores and about 15 GB. Rebuilt with our tooling on the laptop, the port's own 633 list took 4.8 module-hours with a 4.8 GB peak. So on the same laptop 600 takes longer to build than 633, and the lower memory comes from the tooling, not from the shorter list.</li>
+<li><b>Wall clock.</b> 600 rebuilds from source on our laptop in about 2 h 25 min: 28 min to regenerate every generated file, then 1 h 54 min to build at 6 jobs. 542 static takes about 4 h: 1 h 49 min to generate, 2 h 10 min to build.</li>
+<li><b>Audit controls.</b> The share-rule proofs replace the port's arity-10 anti-vacuity control with an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true, by decide +kernel); the arity-10 control was not kernel-checked for them. 600 has its own audit control, which passes.</li>
 <li><b>Module-hours</b> add up each module's own build time from the logs, so they carry some contention from parallel jobs.</li>
 </ul>
 </div>
@@ -187,60 +188,76 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 
 <script>
 {
-const V={port:{h:"Port",s:"corun1024/4ct"},v616:{h:"616",s:"best reducibility only"},v558:{h:"558 static",s:"share rule as exact rule lines"},n558:{h:"558 native",s:"share rule stated once"}};
+const V={port:{h:"Port",s:"corun1024/4ct"},v600:{h:"600",s:"best reducibility only"},v542:{h:"542 static",s:"share rule as exact rule lines"},n558:{h:"558 native",s:"share rule stated once; 542 coming soon"}};
 const R=[
 {g:"Top",l:"Statement",
  port:["s","fourColorTheorem","every planar map is 4-colorable","FourColor.Complete states the theorem for the real plane. #print axioms: propext, Classical.choice, Quot.sound. LEAN-PROVEN."],
- v616:["s","fourColorTheorem","same statement, now from 616","Same statement and axioms. Audit-clean: 118,668 declarations, no sorry, controls pass. LEAN-PROVEN, unconditional."],
- v558:["s","fourColorTheorem","same statement, now from 558","Same statement and axioms. 4,326 modules; audit: 432,695 declarations, no sorry, no extra axioms. Audit control: an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true); the port's arity-10 control was not kernel-checked. Six tightened hub-7/8 fact controls all fail, as they should. LEAN-PROVEN, unconditional."]},
+ v600:["s","fourColorTheorem","same statement, now from 600","Same statement and axioms. 2,213 modules, no sorry; the audit control passes. LEAN-PROVEN, unconditional."],
+ v542:["s","fourColorTheorem","same statement, now from 542","Same statement and axioms. 3,020 modules, no sorry, no extra axioms. Controls: an audit pair at arity 6 (two 2 4 4 = false, two 2 6 6 = true), tightened hub-7/8 facts, and the split hub checks; each behaves as it should. LEAN-PROVEN, unconditional."],
+ o558:["s","fourColorTheorem","same statement, now from 558","Same statement and axioms. 4,326 modules; audit: 432,695 declarations, no sorry, no extra axioms. LEAN-PROVEN, unconditional."]},
 {g:"Top",l:"Assembly",
  port:["s","fourColorTheorem_of_checks","Reducibility + exclude5 … exclude11","Main.lean: the theorem follows from two computations, that every configuration is reducible and that each hub arity 5 to 11 is excluded by its presentation."],
- v616:["s","fourColorTheorem_of_checks","Main.lean byte-identical","Main.lean is byte-identical to the port. Complete.lean changes one line: reducibility now comes from Reduce.Kept via reducibility_of_kept, not Reduce.All."],
- v558:["s","fourColorTheorem_of_checks","Main.lean byte-identical","As for 616: Main.lean unchanged, Complete.lean takes reducibility from Reduce.Kept."]},
+ v600:["s","fourColorTheorem_of_checks","Main.lean byte-identical","Main.lean is byte-identical to the port. Complete.lean changes one line: reducibility now comes from Reduce.Kept via reducibility_of_kept, not Reduce.All."],
+ v542:["s","fourColorTheorem_of_checks","Main.lean byte-identical","As for 600: Main.lean unchanged, Complete.lean takes reducibility from Reduce.Kept."],
+ o558:["s","fourColorTheorem_of_checks","Main.lean byte-identical","As for 600: Main.lean unchanged, Complete.lean takes reducibility from Reduce.Kept."]},
 {g:"Unavoidability",l:"No minimal counterexample",
  port:["s","not_minimalCounterExample","charge bound at every dart","A positively charged face has arity 5 to 11, because at most five rules move charge across any edge (dscore1_le_five, dscore_cap1)."],
- v616:["s","not_minimalCounterExample","unchanged","Unavoidability.lean identical to the port: 616 keeps the 32 RSST rules."],
- v558:["c","not_minimalCounterExample","bound only into big faces","Changed: the at-most-five bound is proven only for receiving faces of arity 9 or more (recv_bound, dscore_cap_recv). With the share rule the bound fails for receivers of arity 5 to 8; the presentations handle those cases instead."]},
+ v600:["s","not_minimalCounterExample","unchanged","Unavoidability.lean identical to the port: 600 keeps the 32 RSST rules."],
+ v542:["c","not_minimalCounterExample","bound only into big faces","Changed: the at-most-five bound is proven only for receiving faces of arity 9 or more (recv_bound, dscore_cap_recv). With the share rule the bound fails for receivers of arity 5 to 8; the presentations handle those cases instead."],
+ o558:["c","not_minimalCounterExample","bound only into big faces","As for 542 static."]},
 {g:"Unavoidability",l:"Discharging rules",
  port:["s","32 RSST rules","38 with multiplicity","Discharge.lean, 1,062 lines: the 32 rules of Robertson, Sanders, Seymour and Thomas."],
- v616:["s","32 RSST rules","unchanged","Discharge.lean identical to the port."],
- v558:["n","32 rules + share rule","12,588 rule lines","The final share-rule bundle: 58 retired configurations written as exact sender and receiver lines, CHECKED by RSST's unmodified program and now LEAN-PROVEN."]},
+ v600:["s","32 RSST rules","unchanged","Discharge.lean identical to the port."],
+ v542:["n","32 rules + share rule","12,588 rule lines","The share-rule bundle: 58 retired configurations written as exact sender and receiver lines, CHECKED by RSST's unmodified program and now LEAN-PROVEN."],
+ o558:["n","32 rules + share rule","12,588 rule lines","As for 542 static."]},
 {g:"Unavoidability",l:"Presentations, hubs 5 to 11",
  port:["s","exclude5 … exclude11","398 modules, 4.05 module-h","Hubcap case checks over the 633 list. Heaviest module 9.0 GB."],
- v616:["c","exclude5 … exclude11","374 modules, 1.92 module-h","Re-emitted for the 616 list (every Chk module changed). Heaviest 4.9 GB. Lookups go through the pruned quiz tree (KeptTree)."],
- v558:["c","exclude5 … exclude11","about 14 module-h","Rebuilt for the 558 rules, with shared hub-7 and hub-8 facts proven once per hub and reused. Hub 7 alone has 2,393 check modules. Heaviest module 13.1 GB (a hub-7 rule check)."]},
+ v600:["c","exclude5 … exclude11","597 modules, 2.9 module-h","Re-emitted for the 600 list (every check module changed). Heaviest 4.1 GB. Lookups go through the pruned quiz tree (KeptTree)."],
+ v542:["c","exclude5 … exclude11","1,390 modules, 5.5 module-h","Rebuilt for the 542 rules, with shared hub-7 and hub-8 facts proven once per hub and reused (hub 7 alone has 1,002 modules). Heavy checks are split by cases into smaller theorems: heaviest module 4.4 GB."],
+ o558:["c","exclude5 … exclude11","about 14 module-h","Hub 7 alone has 2,393 check modules. Heaviest module 13.1 GB."]},
 {g:"Unavoidability",l:"Quiz tree",
  port:["s","TheQuizTree","all 633 configurations","redpartSound_theRedpart reads reducibility of every quiz-tree leaf."],
- v616:["c","KeptTree","kept configurations only","not_fit_keptQuizTree: no kept quiz fits in a minimal counterexample; new configurations are discharged by not_embed lemmas inside RedpartSound."],
- v558:["c","KeptTree","kept configurations only","Same mechanism; the quiz tree also carries the G1 to G4 quizzes (rooted as their parents' quizzes)."]},
+ v600:["c","KeptTree","kept configurations only","not_fit_keptQuizTree: no kept quiz fits in a minimal counterexample; new configurations are discharged by not_embed lemmas inside RedpartSound."],
+ v542:["c","KeptTree","kept configurations only","Same mechanism; the quiz tree also carries the G1 to G4 quizzes (rooted as their parents' quizzes)."],
+ o558:["c","KeptTree","kept configurations only","Same mechanism as 600."]},
 {g:"Reducibility",l:"Reducibility statement",
  port:["s","Reduce.All","ReducibleInRange 0 633","One chain of 633 C-reducibility certificates."],
- v616:["c","Reduce.Kept","kept old configs + new lemmas","Reducibility means every kept port configuration is C-reducible (cert_one per index); the 15 new configurations are proven separately."],
- v558:["c","Reduce.Kept","kept old configs + new lemmas","543 kept port certificates plus 15 new configurations proven separately."]},
+ v600:["c","Reduce.Kept","kept old configs + new lemmas","Reducibility means every kept port configuration is C-reducible (cert_one per index); the 19 new configurations are proven separately."],
+ v542:["c","Reduce.Kept","kept old configs + new lemmas","523 kept port certificates plus 19 new configurations proven separately."],
+ o558:["c","Reduce.Kept","kept old configs + new lemmas","543 kept port certificates plus 15 new configurations proven separately."]},
 {g:"Reducibility",l:"Port certificates",
  port:["s","633 certificates","20.1 GB peak, 13 modules over 10 GB","344 modules, 3.74 module-h (authors' table). Heaviest: Hyb218B at 20.1 GB."],
- v616:["c","601 kept","low-memory, 4.5 GB peak","The five heaviest certificates regenerated one chord per declaration (P/Q split) with unchanged statements: 20.1 → 4.5 GB."],
- v558:["c","543 kept","low-memory certificates","Same low-memory certificates; 90 port configurations retired."]},
+ v600:["c","581 kept","low-memory, 4.8 GB peak","The heaviest certificates regenerated one chord per declaration (P/Q split) with unchanged statements; Hyb218 now builds in parts: 20.1 → 4.8 GB."],
+ v542:["c","523 kept","low-memory certificates","Same low-memory certificates; 110 port configurations retired."],
+ o558:["c","543 kept","low-memory certificates","Same low-memory certificates; 90 port configurations retired."]},
 {g:"Reducibility",l:"Safety lemmas A and B",
  port:["x","—","none","The port has no extra reducibility lemmas."],
- v616:["n","Lemma A, NearFour, Lemma B","11 new configurations","X, Y, Z, W and P164, P243, P315, P386, P475, P477, P500 via not_embed_cf…, using Lemma A (EmbedLift, LiftCheck), its distance-four extension NearFour, Lemma B, RingApart, ShortContract and FiveRing. LEAN-PROVEN (625 list."],
- v558:["n","Lemma A, NearFour, Lemma B","11 new configurations","The same 11 configurations and lemmas as 616."]},
+ v600:["n","Lemma A, NearFour, Lemma B","11 new configurations","X, Y, Z, W and P164, P243, P315, P386, P475, P477, P500 via not_embed_cf…, using Lemma A (EmbedLift, LiftCheck), its distance-four extension NearFour, Lemma B, RingApart, ShortContract and FiveRing."],
+ v542:["n","Lemma A, NearFour, Lemma B","11 new configurations","The same 11 configurations and lemmas as 600."],
+ o558:["n","Lemma A, NearFour, Lemma B","11 new configurations","The same 11 configurations and lemmas as 600."]},
 {g:"Reducibility",l:"Delete-and-refill G1 to G4",
  port:["x","—","none","No non-contraction reducers in the port."],
- v616:["n","Genred G1 to G4","flip routes, 70 modules","G1, G2: flip-then-contract chord route (NotEmbedG). G3, G4: separating-plus-merging flip (SepMergeCfg, NotEmbedG3/G4). 0.09 module-h."],
- v558:["n","Genred G1 to G4","flip routes","The v616 Genred overlay, as in 616."]},
+ v600:["n","Genred G1 to G4","flip routes, 70 modules","G1, G2: flip-then-contract chord route (NotEmbedG). G3, G4: separating-plus-merging flip (SepMergeCfg, NotEmbedG3/G4). 0.04 module-h."],
+ v542:["n","Genred G1 to G4","flip routes","The same Genred overlay as 600."],
+ o558:["n","Genred G1 to G4","flip routes","The same Genred overlay as 600."]},
+{g:"Reducibility",l:"Block counting",
+ port:["x","—","none","The port uses C-reducibility only."],
+ v600:["n","Count, four pieces","1,013 modules, 2.2 module-h","A soundness theorem for block-count reducibility (Kempe blocks of ring colorings counted together) and four pieces, each with an exact certificate: Piece1014, Piece553, Piece465, Piece186. Each piece sits inside every configuration it replaces."],
+ v542:["n","Count, four pieces","1,013 modules, 2.2 module-h","The same four pieces as 600."],
+ o558:["x","—","none","558 predates block counting."]},
 {g:"Reducibility",l:"Configurations",
  port:["s","633","RSST list","The unavoidable set of Robertson, Sanders, Seymour and Thomas."],
- v616:["c","616","601 kept + 15 new","32 port configurations retired by stronger reducibility."],
- v558:["c","558","543 kept + 15 new","90 port configurations retired: 32 by stronger reducibility (as in 616) and 58 by the share rule."]}
+ v600:["c","600","581 kept + 19 new","52 port configurations retired by stronger reducibility; 19 new ones (11 safety-lemma, 4 delete-and-refill, 4 block-count pieces)."],
+ v542:["c","542","523 kept + 19 new","110 port configurations retired: 52 by stronger reducibility (as in 600) and 58 by the share rule."],
+ o558:["c","558","543 kept + 15 new","90 port configurations retired: 32 by stronger reducibility and 58 by the share rule."]}
 ];
 {const O={"Statement":["s","fourColorTheorem","same statement, from 558, rule stated once","FourColor.Native558.fourColorTheorem. Same statement and axioms (propext, Classical.choice, Quot.sound). 3,761 modules, 0 failed, no sorry. Control CtlN7: lowering one hub-7 bound by 1 makes one check false in Lean, and 39 of 40 by evaluation, checked by #guard. LEAN-PROVEN."],
 "No minimal counterexample":["c","not_minimalCounterExample","native two-phase argument","Changed: after the RSST rules, the share rule runs once as a second phase. One general lemma, false_of_not_bad2, shows that if every face passes two local checks (a sender keeps what it owes, a receiver ends at or below zero) no face stays positive."],
 "Discharging rules":["n","32 rules + share rule stated once","no receiver lines; same 2,730 donor patterns","The share rule is written once in Lean (about 2,500 hand-written lines) over the 2,730 donor patterns, instead of as 12,588 rule lines."],
 "Presentations, hubs 5 to 11":["c","native hub checks","3,150 check modules","Hub 7: 2,591 modules (4.11M lines); hub 8: 375 (627k); hub 9: 131 (136k); hub 10: 35 (36k); hub 11: 7 (8k); plus 11 deep-split fixes (5.9k). Hubs 5 and 6 come from the port. Typical hub-7/8 module about 6.3 GB and 77 s; hub 9 median 38 s, max 10.9 GB; peak 17.1 GB."]};
-R.forEach(r=>{r.n558=O[r.l]||r.v558;});}
+R.forEach(r=>{r.n558=O[r.l]||r.o558;});}
 let view="all",sel=[4,"n558"];
-const cols=()=>view==="all"?["port","v616","v558","n558"]:view;
+const cols=()=>view==="all"?["port","v600","v542","n558"]:view;
 const rel=(r,c,C)=>{if(view==="all")return r[c][0];if(c===C[0])return "s";const a=r[C[0]],b=r[c];if(b[0]==="x")return a[0]==="x"?"s":"x";if(a[0]==="x")return "n";if(a[1]===b[1]&&a[2]===b[2])return "s";if(a[0]==="s"&&b[0]==="s")return "s";return b[0]==="n"&&a[0]!=="n"?"n":"c"};
 const sp=document.getElementById("spine"),dt=document.getElementById("detail");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,24 +287,23 @@ function setView(v){view=v;bAll.setAttribute("aria-pressed",String(v==="all"));b
 bAll.onclick=()=>setView("all");bTwo.onclick=()=>setView([vA.value,vB.value]);vA.onchange=vB.onchange=()=>setView([vA.value,vB.value]);
 draw();
 
-const PK=[["Port (authors)",20.1],["616",6.0],["558 static",13.1],["558 native",17.1]];
-document.getElementById("peak").innerHTML=PK.map(([l,v])=>`<div class="hrow"><span>${l}</span><div class="track"><div class="seg ${l.startsWith("558")?"s-pres":"s-cert"}" style="width:${v/20.1*100}%"></div></div><span class="v">${v} GB</span></div>`).join("")+`<p class="note">A 24 GB laptop builds one 20 GB module at a time; at 6 GB it runs three at once. The 558 native peak is one hub-11 module; typical hub checks need about 6 GB.</p>`;
-const HR=[["Port (633)",[3.74,4.05,0,0.11]],["616",[3.93,1.92,0.12,0.16]],["558 static",[1.75,13.97,0,0.38]],["558 native (busy laptop)",[2.81,73.72,0.04,0.56]]];
+const PK=[["Port (authors)",20.1],["600",4.8],["542 static",4.8],["558 native",17.1]];
+document.getElementById("peak").innerHTML=PK.map(([l,v])=>`<div class="hrow"><span>${l}</span><div class="track"><div class="seg ${/^(542|558)/.test(l)?"s-pres":"s-cert"}" style="width:${v/20.1*100}%"></div></div><span class="v">${v} GB</span></div>`).join("")+`<p class="note">A 24 GB laptop builds one 20 GB module at a time; under 5 GB it runs four at once. The 558 native peak is one hub-11 module; typical native hub checks need about 6 GB.</p>`;
+const HR=[["Port (633)",[3.74,4.05,0,0.11]],["600",[2.92,2.87,2.22,0.05]],["542 static",[2.83,5.54,2.19,0.05]],["558 native (busy laptop)",[2.81,73.72,0.04,0.56]]];
 const mx=65,sc=["s-cert","s-pres","s-new","s-core"];
-document.getElementById("hours").innerHTML=HR.map(([l,a])=>{const t=a.reduce((x,y)=>x+y,0);return `<div class="hrow"><span>${l}</span><div class="track">${a.map((v,i)=>v?`<div class="seg ${sc[i]}" style="width:${v/mx*100}%" title="${v} h"></div>`:"").join("")}</div><span class="v">${l.includes("≈")?"≈"+Math.round(t):t.toFixed(1)} h</span></div>`}).join("")+`<p class="note">Certificates cost about the same in every proof (3 to 4 h). 616 halves the presentations; the share rule multiplies them (558 static about 3.5×, 558 native about 18× on a busy laptop). G1 to G4 add only 0.1 h.</p>`;
+document.getElementById("hours").innerHTML=HR.map(([l,a])=>{const t=a.reduce((x,y)=>x+y,0);return `<div class="hrow"><span>${l}</span><div class="track">${a.map((v,i)=>v?`<div class="seg ${sc[i]}" style="width:${v/mx*100}%" title="${v} h"></div>`:"").join("")}</div><span class="v">${l.includes("≈")?"≈"+Math.round(t):t.toFixed(1)} h</span></div>`}).join("")+`<p class="note">Certificates cost about 3 to 4 h in the port and under 3 h in ours. Block counting adds about 2.2 h for its four pieces; G1 to G4 add under 0.1 h. 600 trims the presentations; the share rule roughly doubles them (542 static), and the native form on the 558 list costs far more (about 18× the port, on a busy laptop).</p>`;
 
 const T=[
 ["Status","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN"],
-["Configurations","633","616","558","558"],
+["Configurations","633","600","542","558"],
 ["Discharging rules","32 RSST","32 RSST","32 + share rule","32 + share rule (stated once)"],
-["New reducibility lemmas","none","A, NearFour, B, G1–G4","A, NearFour, B, G1–G4","A, NearFour, B, G1–G4"],
-["Modules in the proof","818","946","4,326","3,761"],
-["Declarations (audit)","115,342","118,668","432,695","—"],
-["Lean source in the proof","0.79M lines","0.82M lines","3.37M lines","5.81M lines"],
-["Build output (.olean)","1,074 MB","1.3 GB","3.7 GB","4.1 GB"],
-["Module-hours","7.9 (authors' table)","5.8","16.1","77 (on a busy laptop; high)"],
-["Peak memory, one module","20.1 GB","6.0 GB","13.1 GB","17.1 GB"],
-["Wall clock on a 24 GB laptop","6.3 h, 10 jobs, swapping","1 h 46 min, plus 23 min to regenerate","—","23 h at 3 jobs"]
+["New reducibility lemmas","none","A, NearFour, B, G1–G4, block counting","A, NearFour, B, G1–G4, block counting","A, NearFour, B, G1–G4"],
+["Modules in the proof","818","2,213","3,020","3,761"],
+["Lean source in the proof","0.79M lines","0.86M lines","3.46M lines","5.81M lines"],
+["Build output (.olean)","1,074 MB","1.8 GB","5.3 GB","4.1 GB"],
+["Module-hours","7.9 (authors' table)","8.1","10.6","77 (on a busy laptop; high)"],
+["Peak memory, one module","20.1 GB","4.8 GB","4.8 GB","17.1 GB"],
+["Wall clock on a 24 GB laptop","6.3 h, 10 jobs, swapping","2 h 25 min, including 28 min to regenerate","4 h, including 1 h 49 min to regenerate","23 h at 3 jobs"]
 ];
 if(document.getElementById("tbl"))document.getElementById("tbl").innerHTML=T.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n">${esc(c)}</td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
 }

@@ -56,7 +56,7 @@ a wrong configuration, a wrong external table, an emptied deduction list).
 
 ## Build
 
-`bash build.sh` (needs ../WinnMayer, ../../generators/leangen and ../../../upstream/lean-port). The WinnMayer
+`bash build.sh` (needs ../WinnMayer, ../../Proofs/older/generators/leangen and ../../../upstream/lean-port). The WinnMayer
 sources are copied unchanged from ../WinnMayer/src. The build generates the reducibility files and the case tree
 first, then checks them one module at a time; the certificate modules run `JOBS` at a time (default 2).
 Measured on a 4-core, 16 GB machine, starting from a fresh workspace, `JOBS=2`: about 2 h 17 min wall, 3.2 CPU-hours, at most 3.9 GB per process.

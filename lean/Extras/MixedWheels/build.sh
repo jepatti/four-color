@@ -5,7 +5,7 @@
 # Needs: elan (or lean/lake v4.34.0-rc2 on PATH), python3 (md5 check only), network for the pinned Mathlib cache.
 # Steps: 1) lake project in WORKDIR requiring Mathlib (pinned) and the port in ../../../upstream/lean-port
 #        2) copy the WinnMayer sources of ../WinnMayer/src, then src/ (which replaces four WinnMayer/Lift modules by
-#           re-exports of Lean632), the generators of ../../generators/leangen and generators/; run WinnMayer's
+#           re-exports of Lean632), the generators of ../../Proofs/older/generators/leangen and generators/; run WinnMayer's
 #           generators (../WinnMayer/gen: the W5 certificate and Winn's presentation trees, not stored in git)
 #           generators/GenTables.lean writes the witness tables of the 2-extension lemma (FourColorGeometry/GenTables)
 #        3) the generator (generators/GenFr.lean) builds the two word automata of Franklin's wheel, the solver input
@@ -18,7 +18,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/../../../upstream/lean-port" && pwd)
-GEN=$(cd "$HERE/../../generators/leangen" && pwd)
+GEN=$(cd "$HERE/../../Proofs/older/generators/leangen" && pwd)
 WM=$(cd "$HERE/../WinnMayer/src" && pwd)
 WMGEN=$(cd "$HERE/../WinnMayer/gen" && pwd)
 W=${1:-$HERE/_build}

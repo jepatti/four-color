@@ -80,7 +80,7 @@ section[id]{scroll-margin-top:90px}
 <span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header><div class="wrap"><p class="kick">Four color theorem · tools</p><h1>Lemmas and conjectures</h1>
-<p class="lede">Smaller theorems we have proved in Lean along the way. Some are classical results that the bigger proofs rely on, some are new, and a few are tools for showing when a method cannot work. The open conjectures we have met are at the end. Many of the results here are classical; for many of them we are not aware of an earlier formal, machine-checked proof.</p></div></header>
+<p class="lede">Smaller theorems we have proved in Lean along the way. Many are classical results, though for many of those we are not aware of an earlier machine-checked proof. Some are new, and a few show when a method cannot work. Open conjectures are at the end.</p></div></header>
 
 <section><div class="wrap">
 <p class="small" style="max-width:780px;margin:0 0 10px">Pictures are drawn on triangulations: each dot is a country, each line a shared border, and the number in a dot is its degree (how many neighbors it has). Colors mark degrees: <span class="dg d5">5</span> <span class="dg d6">6</span> <span class="dg d7">7+</span> <span class="dg dx">any</span>.</p>
@@ -93,10 +93,12 @@ section[id]{scroll-margin-top:90px}
 <a href="#euler">No map where every country has fewer than 7 neighbors</a><a href="#mayer">Mayer’s 7s</a><a href="#heesch">No map of only 5s and 7s</a></div>
 <div><h3>When Kempe chains are not enough</h3>
 <a href="#ext2">2-extensions</a><a href="#fan4">The n−4 fan</a><a href="#ext3">3-extensions</a><a href="#onered">Reducers with no inside</a><a href="#legger">The 5-legger</a><a href="#triad">The triad</a><a href="#replace">Replacement</a></div>
+<div><h3>Other coloring results</h3>
+<a href="#thomassen">Thomassen’s five-list theorem</a><a href="#torus">Seven countries on a torus</a></div>
 <div><h3>Still open</h3>
 <a href="#conj">Conjectures</a></div>
 </nav>
-<p class="small" style="max-width:780px">Every theorem here is LEAN-PROVEN with only Lean's three standard axioms. Each section names its folder under <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras">lean/Extras</a>; each folder has a <code>build.sh</code> that builds it and checks that its controls fail.</p>
+<p class="small" style="max-width:780px">Every theorem here is LEAN-PROVEN with only Lean's three standard axioms. Each section names its folder under <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras">lean/Extras</a> (the two in the last group are built on our own Lean model of maps, without the port); each folder has a <code>build.sh</code> that builds it and checks that its controls fail.</p>
 </div></section>
 
 <section class="grp" id="g-euler"><div class="wrap"><h2>Counting with Euler's formula</h2><p class="small">In these lemmas every country has at least five neighbors. Euler’s formula then says that small degrees must show up somewhere, and each lemma pins down where.</p></div></section>
@@ -157,7 +159,7 @@ section[id]{scroll-margin-top:90px}
 <li>the eight wheels around a 7 that Mayer lists (after Winn and Heesch), such as 6 5 5 5 6 5 6;</li>
 <li>a hub of any odd degree whose 5s form exactly one run of odd length, with at least one 6 (other 5s may come in pairs “55”). With one 5 and the rest 6s, at hub 7, this is the case Mayer’s list leaves out; we are not aware of an earlier proof for every odd hub.</li>
 </ul>
-<p>Together: a 7 whose neighbors are all 5s and 6s cannot occur unless it has at most one 5, or exactly two 5s that do not touch. Apart from the odd-hub wheel these results are classical; the Lean proofs are ours. With one more theorem that checks the remaining 51 wheels one at a time, every wheel of 5s and 6s whose ring has at most 14 faces is covered, except a 7 ringed by seven 6s.</p>
+<p>Together: a 7 whose neighbors are all 5s and 6s cannot occur unless it has no 5s, or exactly two 5s that do not touch. Apart from the odd-hub wheel these results are classical; the Lean proofs are ours. With one more theorem that checks the remaining 51 wheels one at a time, every wheel of 5s and 6s whose ring has at most 14 faces is covered, except a 7 ringed by seven 6s.</p>
 <p class="where">Lean: <code>not_embed_mixed</code>, <code>not_embed_six</code>, <code>not_embed_hub7</code>, <code>not_embed_a9g</code>, <code>not_embed_odd</code> and <code>not_embed_ring14</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/MixedWheels"><code>lean/Extras/MixedWheels</code></a>. The <a href="bernhart.html">Bernhart page</a> shows which wheels are covered.</p>
 </div><figure class="fig" data-fig="mixed"></figure></div></section>
 
@@ -245,6 +247,107 @@ section[id]{scroll-margin-top:90px}
 <p>Bad ring colorings of the two wings glue together at the shared country into a bad ring coloring of the whole. Special cases: a pair of 5s hanging from one country, and countries where two or three wings meet (2-leggers and 3-leggers).</p>
 <p class="where">Lean: <code>replacement</code>, <code>hanging_pair</code>, <code>two_legger</code> and <code>three_legger</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
 </div><figure class="fig" data-fig="replace"></figure></div></section>
+
+<section class="grp" id="g-color"><div class="wrap"><h2>Other coloring results</h2><p class="small">Not about the four color theorem's own cases, but built on a Lean model of maps.</p></div></section>
+
+<section id="thomassen"><div class="wrap lem"><div class="txt">
+<p class="kick">Thomassen, 1994</p><h2>Five colors from any lists</h2>
+<p class="st">Give every country of a map its own list of five colors. Each country can then take a color from its list so that neighbors always differ.</p>
+<p>Thomassen proved a stronger claim by induction. Two neighboring countries on the outside are already colored, every other outside country has a list of 3 and every inside one a list of 5. Each step either cuts the map into two smaller maps of the same kind, or sets one outside country aside and puts it back at the end. The drawing runs the proof on a small map: circles are countries, lines join neighbors, and the dots under each country are its list. We prove it first for maps where three borders meet at every corner, then for every map by cutting each corner off into a small new country.</p>
+<p class="where">Lean: <code>five_choosable_map</code> (the cubic case is <code>five_choosable_cubic</code>) in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Thomassen"><code>lean/Extras/Thomassen</code></a>, on our own Lean model of maps. Controls: the tetrahedron and the octahedron satisfy the theorem's hypotheses; the torus map below fails it, as it must.</p>
+</div><figure class="fig" id="thomfig"><svg viewBox="0 20 440 330" role="img" aria-label="Thomassen's proof, step by step, on a small map"></svg><div class="tbtn" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 4px"></div><figcaption aria-live="polite"></figcaption></figure>
+</div></section>
+
+<section id="torus"><div class="wrap lem"><div class="txt">
+<p class="kick">Heawood, 1890</p><h2>Seven countries on a torus</h2>
+<p class="st">On a torus, seven countries can all touch each other, so they need seven colors.</p>
+<p>The repeating hexagon pattern wraps onto a torus as just seven countries (click a hexagon: its six neighbors are always the six others). The map has no bridge and three borders meet at every corner, but Euler's count fails: darts plus twice the number of pieces is 44, while edges, corners and countries add up to 21 + 14 + 7 = 42. So it is a map our theorems must not apply to, and it shows their planarity hypothesis cannot be dropped.</p>
+<p class="where">Lean: <code>hw_not_planar</code> and <code>hw_not_five</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Thomassen"><code>lean/Extras/Thomassen</code></a>; Lean builds the map from its rotation system and computes every count itself.</p>
+</div><figure class="fig" id="torusfig"><svg viewBox="0 0 420 300" role="img" aria-label="Seven countries on a torus, all touching"></svg><figcaption>Click a hexagon.</figcaption></figure></div></section>
+<style>
+#thomfig .tbtn button{font:600 13px system-ui,sans-serif;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--rule);background:#fff;color:inherit;cursor:pointer}
+#thomfig .tbtn button[aria-pressed=true]{background:#257de0;color:#fff;border-color:#257de0}
+#thomfig figcaption{min-height:7.5em}
+#thomfig .tbtn button:disabled{opacity:.4;cursor:default}
+</style>
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const BLUE='#257de0',ORANGE='#f2b600',RED='#e9604f',GREEN='#00a383',INK='#191919',LINE='#8a8f98';
+const TP={a:[120,62],b:[320,62],c:[400,178],d:[320,292],e:[120,292],f:[40,178],i:[180,160],j:[262,160],k:[222,232]};
+const TE=[['a','b'],['b','c'],['c','d'],['d','e'],['e','f'],['f','a'],['a','i'],['b','i'],['b','j'],['i','j'],['c','j'],['j','k'],['i','k'],['d','k'],['e','k'],['f','i'],['e','i'],['c','k']];
+const TL0={a:[0],b:[1],c:[1,2,3],d:[0,2,4],e:[2,3,5],f:[0,1,3],i:[0,1,2,3,4],j:[0,1,2,4,5],k:[1,2,3,4,5]};
+const TC=['#e9604f','#257de0','#f2b600','#00a383','#8b5cf6','#8a5a2b'];
+const TF=(()=>{const P=TP,L={},col={a:0,b:1},nb={},frames=[];for(const v in P)nb[v]=new Set();TE.forEach(([a,b])=>{nb[a].add(b);nb[b].add(a);});
+ for(const v in TL0)L[v]=TL0[v].slice();const U=s=>s.toUpperCase();
+ const snap=(sub,C,cap,hi={})=>frames.push({sub:[...sub],C:C.slice(),L:JSON.parse(JSON.stringify(L)),col:Object.assign({},col),cap,hi});
+ const ang=(c,v)=>Math.atan2(P[v][1]-P[c][1],P[v][0]-P[c][0]);
+ const inPoly=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=P[poly[i]],b=P[poly[j]];if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;};
+ const rot=(cyc,a,b)=>{const s=cyc.indexOf(a);let r=cyc.slice(s).concat(cyc.slice(0,s));if(r[1]!==b)r=[a].concat(r.slice(1).reverse());return r;};
+ function solve(sub,C){const S=new Set(sub),k=C.length;
+  if(k===3&&sub.length===3){const v=C[2],used=[col[C[0]],col[C[1]]];col[v]=L[v].find(x=>!used.includes(x));
+   snap(sub,C,`Only a triangle is left. ${U(v)} takes a color from its list that ${U(C[0])} and ${U(C[1])} do not use.`,{v:[v]});return;}
+  let ch=null;for(let i=0;i<k&&!ch;i++)for(let j=i+2;j<k;j++){if(i===0&&j===k-1)continue;if(nb[C[i]].has(C[j])){ch=[i,j];break;}}
+  if(ch){const[i,j]=ch,p1=C.slice(i,j+1),p2=C.slice(j).concat(C.slice(0,i+1)),A=i===0?p1:p2,B=i===0?p2:p1;
+   const ins=poly=>sub.filter(v=>!C.includes(v)&&inPoly(P[v],poly)),SA=[...A,...ins(A)],SB=[...B,...ins(B)];
+   snap(sub,C,`Chord. ${U(C[i])} and ${U(C[j])} are both on the outside and are neighbors, so their border (red) cuts the map in two. First color the blue part, which holds the two colored countries.`,{e:[C[i],C[j]],g1:SA,g2:SB});
+   solve(SA,rot(A,C[0],C[1]));
+   snap(sub,C,`Now the yellow part. ${U(C[i])} and ${U(C[j])} are already colored, so it is a smaller map of the same kind.`,{e:[C[i],C[j]],g2:SB});
+   solve(SB,rot(B,C[i],C[j]));return;}
+  const vk=C[k-1],prev=C[k-2],v1=C[0],us=[...nb[vk]].filter(u=>S.has(u)&&u!==v1&&u!==prev);
+  const a0=ang(vk,prev),rel=u=>{let d=ang(vk,u)-a0;while(d<0)d+=2*Math.PI;return d;},d1=rel(v1),inArc=us.every(u=>rel(u)<d1);
+  const ord=us.slice().sort((x,y)=>inArc?rel(x)-rel(y):rel(y)-rel(x)),xy=L[vk].filter(c=>c!==col[v1]).slice(0,2);
+  snap(sub,C,`No chord. Take ${U(vk)}, the outside neighbor of ${U(v1)}. Keep two colors from its list that ${U(v1)} does not use (ringed).`,{v:[vk],xy,keep:vk});
+  ord.forEach(u=>{L[u]=L[u].filter(c=>!xy.includes(c));});
+  const sub2=sub.filter(v=>v!==vk),C2=C.slice(0,k-1).concat(ord);
+  snap(sub2,C2,`Remove ${U(vk)} for now (dashed) and take its two kept colors off the ${ord.length>1?'lists of its inside neighbors '+ord.map(U).join(' and ')+'. They are':'list of its inside neighbor '+U(ord[0])+'. It is'} now on the outside with at least 3 colors, so what is left is a smaller map of the same kind.`,{v:ord,xy,keep:vk});
+  solve(sub2,C2);
+  col[vk]=xy.find(x=>x!==col[prev]);
+  snap(sub,C,`Put ${U(vk)} back. Its inside neighbors avoided both kept colors and ${U(v1)} uses neither, so only ${U(prev)} can block one of them. ${U(vk)} takes the other.`,{v:[vk]});}
+ const all=Object.keys(P),C0=['a','b','c','d','e','f'];
+ snap(all,C0,'The start. A and B are colored. Every other outside country (thick ring) has a list of 3 colors, every inside one a list of 5. Step through to color them all.');
+ solve(all,C0);
+ snap(all,C0,'Done: every country has a color from its own list, and neighbors differ. Each step used only the lists, never a guess that might need undoing.',{done:1});
+ return frames;})();
+const tfig=document.getElementById('thomfig'),tsvg=tfig.querySelector('svg'),tcap=tfig.querySelector('figcaption'),tbtn=tfig.querySelector('.tbtn');
+let tn=0;
+function drawT(){const f=TF[tn],S=new Set(f.sub),h=f.hi;tsvg.replaceChildren();
+ const cyc=new Set();f.C.forEach((v,i)=>{const w=f.C[(i+1)%f.C.length];cyc.add(v+w);cyc.add(w+v);});
+ const g1=new Set(h.g1||[]),g2=new Set(h.g2||[]);
+ for(const v in TP){if(!S.has(v))continue;if(g1.has(v)||g2.has(v)){const[x,y]=TP[v];tsvg.append(el('circle',{cx:x,cy:y,r:27,fill:g1.has(v)?'#cfe0fb':'#fdeeb8'}));}}
+ for(const[a,b]of TE){const[x1,y1]=TP[a],[x2,y2]=TP[b],on=S.has(a)&&S.has(b),ch=h.e&&((h.e[0]==a&&h.e[1]==b)||(h.e[0]==b&&h.e[1]==a));
+  tsvg.append(el('line',{x1,y1,x2,y2,stroke:ch?RED:on&&cyc.has(a+b)?INK:LINE,'stroke-width':ch?5:on&&cyc.has(a+b)?3:1.6,opacity:on?1:.25,'stroke-dasharray':on?'':'4 4'}));}
+ for(const v in TP){const[x,y]=TP[v],on=S.has(v),c=f.col[v],hv=h.v&&h.v.includes(v),g=el('g',{opacity:on||c!==undefined?1:.45});
+  if(!on&&c!==undefined)g.setAttribute('opacity',.35);
+  if(hv)g.append(el('circle',{cx:x,cy:y,r:23,fill:'none',stroke:RED,'stroke-width':3}));
+  g.append(el('circle',{cx:x,cy:y,r:17,fill:c!==undefined?TC[c]:'#fff',stroke:INK,'stroke-width':2,'stroke-dasharray':on||c!==undefined?'':'4 3'}));
+  const t=el('text',{x,y:y+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:c!==undefined?'#fff':INK,'font-family':'system-ui,sans-serif'});t.textContent=v.toUpperCase();g.append(t);
+  if(c===undefined||(h.keep===v)){const orig=TL0[v],cur=f.L[v],w=orig.length*15;
+   orig.forEach((cc,q)=>{const dx=x-w/2+7.5+q*15,dy=y+31,live=cur.includes(cc);
+    if(h.keep===v&&h.xy&&h.xy.includes(cc))g.append(el('circle',{cx:dx,cy:dy,r:9,fill:'none',stroke:INK,'stroke-width':2}));
+    g.append(el('circle',{cx:dx,cy:dy,r:6,fill:live?TC[cc]:'#fff',stroke:live?TC[cc]:'#b8bcc4','stroke-width':1.2}));
+    if(!live)g.append(el('line',{x1:dx-6,y1:dy+6,x2:dx+6,y2:dy-6,stroke:'#b8bcc4','stroke-width':1.2}));});}
+  tsvg.append(g);}
+ tcap.innerHTML='';const s=document.createElement('b');s.textContent=`Step ${tn+1} of ${TF.length}. `;tcap.append(s,document.createTextNode(f.cap));
+ tbtn.children[0].disabled=tn===0;tbtn.children[1].disabled=tn===TF.length-1;}
+[['Back',-1],['Next',1],['Restart',0]].forEach(([n,d])=>{const b=document.createElement('button');b.textContent=n;b.addEventListener('click',()=>{tn=d===0?0:Math.max(0,Math.min(TF.length-1,tn+d));drawT();});tbtn.append(b);});
+drawT();
+const hf=document.getElementById('torusfig'),hsvg=hf.querySelector('svg'),hcap=hf.querySelector('figcaption');
+const pal=['#257de0','#f2b600','#00a383','#e9604f','#7a5bd6','#d98a1c','#2bb3c9'];
+const R=24,face=(q,r)=>(((q+3*r)%7)+7)%7,hexes=[];
+for(let r=-3;r<=3;r++)for(let q=-6;q<=6;q++){const x=210+R*Math.sqrt(3)*(q+r/2),y=150+R*1.5*r;if(x<-10||x>430||y<-10||y>310)continue;hexes.push({q,r,x,y,f:face(q,r)})}
+let sel=null;
+function drawH(){hsvg.replaceChildren();
+ for(const h of hexes){const pts=[...Array(6)].map((_,i)=>{const a=Math.PI/180*(60*i-30);return (h.x+R*Math.cos(a)).toFixed(1)+','+(h.y+R*Math.sin(a)).toFixed(1)}).join(' ');
+  const isSel=sel&&h.q==sel.q&&h.r==sel.r,same=sel&&h.f==sel.f;
+  const p=el('polygon',{points:pts,fill:pal[h.f],'fill-opacity':sel&&!same&&!isSel?0.45:0.95,stroke:isSel?INK:'#fff','stroke-width':isSel?4:1.5,style:'cursor:pointer'});
+  p.addEventListener('click',()=>{sel=h;drawH()});hsvg.append(p);
+  const t=el('text',{x:h.x,y:h.y+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:'#fff','pointer-events':'none','font-family':'system-ui,sans-serif'});t.textContent=h.f+1;hsvg.append(t)}
+ if(sel){const nb=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]].map(([a,b])=>face(sel.q+a,sel.r+b)+1);hcap.textContent=`Country ${sel.f+1} touches ${[...new Set(nb)].sort().join(', ')}: all six others. The same holds for every country, so 7 colors are needed.`}}
+drawH();
+})();
+</script>
 
 <section id="conj"><div class="wrap">
 <h2 class="gt">Still open: conjectures</h2>

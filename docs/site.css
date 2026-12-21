@@ -74,3 +74,10 @@ h1,h2,h3{text-wrap:balance}
 svg :focus:not(:focus-visible){outline:none}svg,svg *{-webkit-tap-highlight-color:transparent}
 /* tighter vertical rhythm between bands */
 .band{padding-top:clamp(20px,2.6vw,38px);padding-bottom:clamp(20px,2.6vw,38px)}
+
+/* color pickers: the instruction sits above one row of buttons; keyboard help only where there is a mouse */
+.palhint{margin:8px 4px 0!important}.bhint{margin:4px 4px 2px!important}
+.palrow,.pal{flex-wrap:nowrap!important}.palrow button,.pal button{flex:none}
+@media(hover:none){.kbd{display:none}}
+@media(max-width:350px){.pal,.palrow{gap:4px!important}.pal button{margin:0!important}}
+@media(prefers-reduced-motion:no-preference){svg.pop{animation:pop 1.2s}@keyframes pop{40%{transform:scale(1.03)}}}

@@ -80,8 +80,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <p class="small" style="margin-top:0"><b>Map</b>: color the countries. <b>Net</b>: the same puzzle drawn as a graph, one dot per country and a line between neighbors. </p>
   <div class="play">
     <div class="bcol"><div class="board"><svg id="fp" viewBox="0 0 800 560" role="img" aria-label="Coloring board"></svg>
-      <div class="ctl palrow" id="pal"><span class="lab">Paint with (keys 1–4, 0 to clear):</span></div>
-      <p class="small bhint">Pick a color, then click a country. Clashing borders turn red.</p></div></div>
+      <p class="small palhint">Tap or click a color, then a country to paint it:</p>
+      <div class="ctl palrow" id="pal" role="group" aria-label="Color to paint with"></div>
+      <p class="small bhint">Clashing borders turn red. <span class="kbd">Keyboard: 1–4 pick a color, 0 clears.</span></p></div></div>
     <div class="side">
       <div class="ctl"><span class="lab">View</span><button id="mMap" aria-pressed="true">Map</button><button id="mNet" aria-pressed="false">Net</button></div>
       <div class="ctl"><span class="lab">Difficulty</span><button data-d="12">Easy</button><button data-d="28">Medium</button><button data-d="55">Hard</button><button data-d="90">Expert</button></div>
@@ -98,8 +99,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="tabs" id="ftabs" role="group" aria-label="Family"></div>
   <div class="fam three" id="famgrid">
     <div class="bcol"><div class="board"><svg id="fs" viewBox="-1.46 -1.46 2.92 2.92" role="img" aria-label="Configuration"></svg>
-      <div class="ctl palrow" id="fpal"><span class="lab">Paint with:</span></div>
-      <p class="small bhint">Pick a color, then click an inside country.</p></div></div>
+      <p class="small palhint">Tap or click a color, then an inside country:</p>
+      <div class="ctl palrow" id="fpal" role="group" aria-label="Color to paint with"></div>
+      <p class="small bhint"><span class="kbd">Keyboard: 1–4 pick a color, 0 clears.</span></p></div></div>
     <div class="side">
       <div id="finfo" class="small" style="color:var(--ink)"></div>
       <div class="ctl"><span class="lab" id="nlab">Hub degree n</span><input type="range" id="nsl" min="6" max="14" step="1"></div>
@@ -178,7 +180,7 @@ function count(adj,fixed,cap=5000){const n=adj.length,c=fixed.slice(),free=[...A
 function chain(adj,col,s,a,b){const seen=new Set([s]),st=[s];while(st.length){const u=st.pop();for(const w of adj[u])if(!seen.has(w)&&(col[w]===a||col[w]===b)){seen.add(w);st.push(w)}}return seen}
 
 /* ---------- free play ---------- */
-let mode='map',N=28,G=null,col=[],cur=0,kem=false,kemSel=null,moves=0,pts=[];
+let won=false,mode='map',N=28,G=null,col=[],cur=0,kem=false,kemSel=null,moves=0,pts=[];
 function palette(box,onpick,getCur){box.querySelectorAll('.sw').forEach(b=>b.remove());
  for(let k=0;k<4;k++){const b=document.createElement('button');b.className='sw';b.style.background=K[k];b.textContent=KL[k];b.setAttribute('aria-label',KN[k]);pressed(b,getCur()===k);b.onclick=()=>onpick(k);box.appendChild(b)}
  {const b=document.createElement('button');b.className='sw clr';b.textContent='Clear';b.title='Clear a country (key 0)';b.setAttribute('aria-label','clear a country');pressed(b,getCur()===-1);b.onclick=()=>onpick(-1);box.appendChild(b)}}
@@ -192,7 +194,8 @@ function clickRegion(i){
  if(col[i]===cur)return;col[i]=cur;moves++;draw();status()}
 function status(){const left=col.filter(c=>c<0).length,cf=conflicts();
  $('fstat').textContent=`${moves} moves · ${left} uncolored · ${cf} clashes`;
- if(!left&&!cf)say(`<span class="ok">Solved!</span> ${pts.length} countries, four colors, ${moves} moves.`)}
+ if(!left&&!cf)say(`<span class="ok">Solved!</span> ${pts.length} countries, four colors, ${moves} moves.`);
+ const w=!left&&!cf;if(w&&!won&&window.confetti)confetti($('fp'));won=w}
 function draw(){const s=$('fp');s.innerHTML='';
  if(mode==='map'){G.cells.forEach((poly,i)=>{const p=el('polygon',{points:poly.map(q=>q.join(',')).join(' '),fill:col[i]<0?'var(--empty)':K[col[i]],stroke:'var(--panel)','stroke-width':1,class:'hit',tabindex:0,role:'button','aria-label':'country '+(i+1)},s);
    p.addEventListener('click',()=>clickRegion(i));p.addEventListener('keydown',e=>{if(e.key==='Enter')clickRegion(i)})});
@@ -220,7 +223,7 @@ $('hint').onclick=()=>{const s=solve(G.adj,col);if(s===undefined){say('Too many 
  if(s===null){say('<span class="no">Stuck:</span> no way to finish from these colors. Change some and try again.');return}
  const free=col.map((c,i)=>c<0?i:-1).filter(i=>i>=0);if(!free.length){say(conflicts()?'Fix the red clashes.':'Already solved.');return}
  free.sort((a,b)=>G.adj[b].filter(w=>col[w]>=0).length-G.adj[a].filter(w=>col[w]>=0).length);const v=free[0];col[v]=s[v];moves++;draw();say(`Hint: country ${v+1} can be ${KN[s[v]]}, and the map can still be finished.`)};
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if('01234'.includes(e.key)&&e.key.length===1)pick(+e.key-1)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if('01234'.includes(e.key)&&e.key.length===1){pick(+e.key-1);if(!(rsw&&rsel!==null))fpick(+e.key-1)}});
 newMap();
 
 /* ---------- families ---------- */
@@ -256,7 +259,7 @@ const FAM=[
   info:n=>`<b>Heptagon family, odd hubs.</b> A run of fives, a heptagon, and two more fives beside it. ${n===7?'n = 7 is RSST configuration 113: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7_hub7</code>, the port\'s certificate joined to the family).':`Hub ${n}: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7</code>, every odd n ≥ 9).`} Every even hub is LEAN-PROVEN too. <a href="heptagon.html">More</a>`},
  {id:'h6',name:'Hexagon tail',min:8,max:16,step:1,mk:h6Graph,
   info:n=>`<b>Hexagon-tail family.</b> A run of fives ending in a hexagon tail. Every hub ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_h6_from6</code>)${({8:344,9:583})[n]?`; this member is RSST configuration ${({8:344,9:583})[n]}`:''}. <a href="hexagon-tail.html">More</a>`}];
-let F=FAM[0],fn=9,FG=null,fadj=null,fcol=[],fcur=0,rsw=false,rsel=null,lastKind='tricky';
+let fwon=false,F=FAM[0],fn=9,FG=null,fadj=null,fcol=[],fcur=0,rsw=false,rsel=null,lastKind='tricky';
 FAM.forEach(fm=>{const b=document.createElement('button');b.textContent=fm.name;b.onclick=()=>{F=fm;[...$('ftabs').children].forEach(x=>pressed(x,x===b));
  $('nsl').min=fm.min;$('nsl').max=fm.max;$('nsl').step=fm.step;fn=Math.min(fm.max,Math.max(fm.min,fn));if(fm.step===2&&fn%2===0)fn++;if(fn>fm.max)fn-=2;$('nsl').value=fn;build()};$('ftabs').appendChild(b);pressed(b,fm===F)});
 $('nsl').min=F.min;$('nsl').max=F.max;$('nsl').value=fn;
@@ -297,7 +300,8 @@ function rswapState(){const need=count(fadj,FG.V.map((v,i)=>v.ring?fcol[i]:-1),1
  b.title=need?'This ring coloring does not fit. Click a ring country, then one of the other color: swaps that stretch of the ring':'Not needed: this ring coloring already fits';
  if(!need&&rsw){rsw=false;rsel=null;pressed(b,false)}}
 function fstatus(){rswapState();const inside=FG.V.map((v,i)=>v.ring?-1:i).filter(i=>i>=0);const left=inside.filter(i=>fcol[i]<0).length;let bad=0;for(const [a,b] of FG.E)if(fcol[a]>=0&&fcol[a]===fcol[b])bad++;
- if(!left&&!bad)fsay('<span class="ok">Fits!</span> Every inside country has a color and no neighbors clash.')}
+ if(!left&&!bad)fsay('<span class="ok">Fits!</span> Every inside country has a color and no neighbors clash.');
+ const w=!left&&!bad;if(w&&!fwon&&window.confetti)confetti($('fs'));fwon=w}
 function ringSwap(k){const a=fcol[rsel];if(k===a){fsay('Pick a different color.');return}
   // swap the maximal run of the ring containing rsel colored a or k
   const R=FG.R,L=R.length,p=R.indexOf(rsel);const inP=x=>fcol[x]===a||fcol[x]===k;
@@ -311,7 +315,7 @@ palette($('fpal'),fpick,()=>fcur);
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>ringCol(b.dataset.r));
 $('rswap').onclick=()=>{rsw=!rsw;rsel=null;pressed($('rswap'),rsw);fdraw();fsay(rsw?'Click a ring country, then a ring country of the other color (or pick that color below). The unbroken stretch of the ring in those two colors swaps.':'Back to coloring the inside.')};
 $('fclr').onclick=()=>{FG.V.forEach((v,i)=>{if(!v.ring)fcol[i]=-1});fdraw();fsay('Inside cleared.')};
-$('freveal').onclick=()=>{const s=solve(fadj,fcol.map((c,i)=>FG.V[i].ring?c:-1));if(!s){fsay('<span class="no">No solution:</span> this ring coloring does not fit. That is the case the proof handles with Kempe swaps.');return}fcol=s;fdraw();fsay('One solution shown.')};
+$('freveal').onclick=()=>{const s=solve(fadj,fcol.map((c,i)=>FG.V[i].ring?c:-1));if(!s){fsay('<span class="no">No solution:</span> this ring coloring does not fit. That is the case the proof handles with Kempe swaps.');return}fcol=s;fwon=true;fdraw();fsay('One solution shown.')};
 /* ---------- Kempe chains around the ring ---------- */
 const PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
 let ch={on:false,p:0,L:[],li:0,show:null,info:null};

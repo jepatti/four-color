@@ -2,44 +2,59 @@
 
 > Jeff Patti does not claim that the Lean is correct, and has only read parts of it. All of it was written by machine (Claude), and it is trusted only because the Lean kernel checks it. Every proof builds with the standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and the negative controls must fail. To trust a result, build it and run the axiom and control checks yourself.
 
-**What is in this release:** hand-written Lean, the generators (written in Lean) and small search records or inputs. A few build steps use Python: `scripts/bprn.py` (memory-capped build scheduler), `Families/Fan3/generators/build_fan3.py` and `build_dag.py` in Heptagon and HexTail (build schedulers), and `Families/Heptagon/generators/gen_nat.py` (writes three small Lean files). No certificates are in git, and no generated Lean except three kinds of file that our search tools wrote and the proofs read as input: `src/FourColor/Discharge.lean` holds `slackDrules`, the 2,730 share-rule donor patterns, as a Lean literal; `src/FourColor/Kept.lean` and `Proofs/FCT558/inputs/Kept.lean` list the kept configurations; `src/FourColor/Genred/Seed2.lean` holds one isomorphism table. Each build writes the rest first, and the Proofs check every generated file against `generated.md5` before building. The n−2 fan needs no generated files. The n−3 fan, the hexagon tail and the heptagon generate inside the Lean build. FCT616, FCT558 and Native558 are rebuilt by `scripts/regenerate.sh <proof>`. FCT616 and FCT558 have been regenerated and built end to end with these generators. Native558's regenerated tree has been built end to end too: every file listed in `generated.md5` was reproduced with that md5, then all 3,761 modules built.
+**The newest proofs, from 600 and 542 configurations, are in [`Proofs/4CT_20261221/`](Proofs/4CT_20261221/README.md)**, with their own sources, generators and scripts. The older full proofs are in [`Proofs/older/`](Proofs/older/README.md).
 
-The Lean port this work extends (Chris Emery's port of Gonthier's proof, MIT, [corun1024/4ct](https://github.com/corun1024/4ct) at commit `3db71e0`) is in `../upstream/lean-port/` as an unchanged snapshot of that commit; each proof lists the port files it keeps in `Proofs/<proof>/port_files.txt`.
+**What is in this release:** hand-written Lean, the generators (written in Lean) and small search records or inputs.
+
+- **Python.** A few build steps use it: `scripts/bprn.py` in both folders of `Proofs/` (memory-capped build scheduler), `Families/Fan3/generators/build_fan3.py` and `build_dag.py` in Heptagon and HexTail (build schedulers), and `Families/Heptagon/generators/gen_nat.py` (writes three small Lean files).
+- **Certificates.** Outside `Proofs/4CT_20261221/`, none are in git.
+- **Generated Lean in git.** Outside `Proofs/4CT_20261221/`, only three kinds of file that our search tools wrote and the proofs read as input, all in `Proofs/older/`:
+  - `src/FourColor/Discharge.lean` holds `slackDrules`, the 2,730 share-rule donor patterns, as a Lean literal;
+  - `src/FourColor/Kept.lean` and `FCT558/inputs/Kept.lean` list the kept configurations;
+  - `src/FourColor/Genred/Seed2.lean` holds one isomorphism table.
+- **Everything else is generated.** Each build writes the rest first, and the full proofs check every generated file against `generated.md5` before building.
+- **Families.** The n−2 fan needs no generated files. The n−3 fan, the hexagon tail and the heptagon generate inside the Lean build.
+- **Older proofs.** FCT616, FCT558 and Native558 are rebuilt by `Proofs/older/scripts/regenerate.sh <proof>`. FCT616 and FCT558 have been regenerated and built end to end with these generators. Native558's regenerated tree has been built end to end too: every file listed in `generated.md5` was reproduced with that md5, then all 3,761 modules built.
+
+The Lean port this work extends (Chris Emery's port of Gonthier's proof, MIT, [corun1024/4ct](https://github.com/corun1024/4ct) at commit `3db71e0`) is in `../upstream/lean-port/` as an unchanged snapshot of that commit; each full proof lists the port files it keeps in its `port_files.txt`.
 
 ```
 lean/
-  lean-toolchain, lakefile.toml, lake-manifest.json   Lean v4.34.0-rc2, pinned Mathlib (same as the port)
-  src/             hand-written Lean (191 files): new modules and our edits of port modules;
-                   src/FILES.tsv says which proof uses each file
-    FourColor/       G1-G4 reducers (Genred/), new configurations and contract lemmas (Lean632/),
-                     static share rule (Discharge, HubFact, FastHub), kept lists
-    FourColorGeometry/  native share rule (NativeTop, PresentN, StatCap, NativeFinal, Native558)
-  generators/leangen/  the Lean generators for FCT616, FCT558, Native558 (import only Lean core)
-  scripts/         regenerate.sh (tree + generate + md5 check + build + axioms), bprn.py (module scheduler)
-  Proofs/<proof>/  root.txt (Lean module to build), port_files.txt, hand_files.txt, generate.sh, inputs/,
-                   generated.md5 (every generated file, with md5), RECIPE.md
-  Families/<family>/  one folder per family proof: build.sh, src/, generators/, records/, controls/
-  Extras/<name>/   other results with their own build: build.sh, src/, controls/
-  Checks/          Axioms_<proof>.lean (expected output in comments), Controls/ (negative controls, each must fail)
+  Proofs/              complete proofs of the four color theorem; each folder holds what its proofs need
+    4CT_20261221/      the 600 and 542 proofs (later versions get their own dated folder)
+    older/             616 and 558 (superseded) and native 558
+      <proof>/         root.txt (Lean module to build), port_files.txt, hand_files.txt, generate.sh, inputs/,
+                       generated.md5 (every generated file, with md5), RECIPE.md
+      src/             hand-written Lean: new modules and our edits of port modules
+      generators/      the Lean generators (they import only Lean core)
+      scripts/         regenerate.sh (tree + generate + md5 check + build + axioms), bprn.py (module scheduler)
+      Checks/          Axioms_<proof>.lean (expected output in comments), Controls/ (negative controls)
+  Families/<family>/   one folder per family proof: build.sh, src/, generators/, records/, controls/
+  Extras/<name>/       other results with their own build: build.sh, src/, controls/
 ```
 
 | Target | Theorem | Status | Hand-written Lean | Generators (Lean) | Inputs / records in git | Generated by the build (not in git) |
 |---|---|---|---|---|---|---|
-| FCT616 | `FourColor.fourColorTheorem` | LEAN-PROVEN | 135 files, 23.4k lines | 3.0k lines | 8 KB | 394 files, 0.50M lines, 61 MB |
-| FCT558 (static share rule) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 168 files, 32.6k lines | 3.5k lines | 8.4 MB (0.8 MB gzipped) | 4,120 files, 3.22M lines, 1.68 GB |
+| [FCT600](Proofs/4CT_20261221/README.md) (RSST's 32 rules) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 1,149 files, 53.4k lines (including the block-count data and chunk files) | 5.6k lines, shared with FCT542 | 24 KB | 971 files |
+| [FCT542](Proofs/4CT_20261221/README.md) (static share rule) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 1,189 files, 63.2k lines (1,143 shared with FCT600) | shared | 8.1 MB | 1,792 files |
+| FCT616 (older, superseded; kept for reference) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 135 files, 23.4k lines | 3.0k lines | 8 KB | 394 files, 0.50M lines, 61 MB |
+| FCT558 (static share rule; older, superseded, kept for reference) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 168 files, 32.6k lines | 3.5k lines | 8.4 MB (0.8 MB gzipped) | 4,120 files, 3.22M lines, 1.68 GB |
 | Native558 (native share rule) | `FourColor.Native558.fourColorTheorem` | LEAN-PROVEN | 182 files, 31.2k lines | 4.2k lines | 0.41 MB (0.12 MB gzipped), plus FCT558's | 3,652 files, 5.32M lines, 1.72 GB |
 | Fan2 (n−2 fan, every n ≥ 6) | `FourColor.not_embed_fan_n2` | LEAN-PROVEN | 59 files, 13.4k lines | none | none | none |
 | Fan3 (n−3 fan, every n ≥ 6) | `FourColor.not_embed_fan3_allN` | LEAN-PROVEN | 124 files, 20.7k lines | 2.3k lines | 5.5 KB | certificates rebuilt in memory during elaboration |
 | HexTail (every hub ≥ 6) | `FourColor.not_embed_h6_from6` | LEAN-PROVEN | 110 files, 18.7k lines | 2.5k lines | 28.5 KB | certificates rebuilt in memory during elaboration |
 | Heptagon (every hub ≥ 5) | `FourColor.F7Low.heptagon_family_f7G` | LEAN-PROVEN | 138 files, 21.6k lines | 3.5k lines | 0.82 MB (17 KB gzipped) | certificates rebuilt in memory during elaboration |
 | Fan4 (n−4 fan never D-reducible, every n ≥ 5) | `FourColor.Stromquist.fan4_not_dred` (and `port_fan4_not_dred` for the port's configuration maps, which are the n−4 fan by a CHECKED match for n = 5 to 14) | LEAN-PROVEN | 18 files, 5.0k lines | 0.2k lines (`gen/GenTables.lean`) | none | witness tables written during the build |
-| WinnMayer (seven neighbors, Mayer's 7s, Winn's lemma) | `FourColor.WinnMayer.minimalCounterExample_has_arity_ge_seven` and 3 more | LEAN-PROVEN | 51 files, 4.8k lines | 0.3k lines (`gen/GenTrees.lean`, `gen/GenW5.lean`) + 4 shared (`generators/leangen`) | none | case trees and certificates written during the build |
-| MixedWheels (mixed 5/6 wheels, Franklin's wheels, the gap wheel, two-hexagon wheels, the remaining hub-7 wheels, the wheels 6 5 6 X, odd hubs with one odd run of pentagons, the remaining wheels up to ring 14 except the hub-7 all-hexagon wheel, Winn's lemma in full) | `FourColor.MW.not_embed_mixed` and 16 more | LEAN-PROVEN | 286 files, 33.0k lines (71 files shared with Fan3, Fan4, HexTail; reuses WinnMayer's sources) | 3.5k lines (`GenFr`, `GenKempe`, `GenKempeT`, `GenNfa`, `GenT`, `GenA9`, `OddCls`, `GenOdd`, `GenTables`, `GenW656`, `WriteBulkW`, `WriteBulkR`) + 4 shared (`generators/leangen`) | none | automata, witness tables, Kempe and bulk certificates written during the build |
+| WinnMayer (seven neighbors, Mayer's 7s, Winn's lemma) | `FourColor.WinnMayer.minimalCounterExample_has_arity_ge_seven` and 3 more | LEAN-PROVEN | 51 files, 4.8k lines | 0.3k lines (`gen/GenTrees.lean`, `gen/GenW5.lean`) + 4 shared (`Proofs/older/generators/leangen`) | none | case trees and certificates written during the build |
+| MixedWheels (mixed 5/6 wheels, Franklin's wheels, the gap wheel, two-hexagon wheels, the remaining hub-7 wheels, the wheels 6 5 6 X, odd hubs with one odd run of pentagons, the remaining wheels up to ring 14 except the hub-7 all-hexagon wheel, Winn's lemma in full) | `FourColor.MW.not_embed_mixed` and 16 more | LEAN-PROVEN | 286 files, 33.0k lines (71 files shared with Fan3, Fan4, HexTail; reuses WinnMayer's sources) | 3.5k lines (`GenFr`, `GenKempe`, `GenKempeT`, `GenNfa`, `GenT`, `GenA9`, `OddCls`, `GenOdd`, `GenTables`, `GenW656`, `WriteBulkW`, `WriteBulkR`) + 4 shared (`Proofs/older/generators/leangen`) | none | automata, witness tables, Kempe and bulk certificates written during the build |
 | Lemmas (discharging lemmas; Stromquist's irreducibility theorems) | `exists_pos_gcharge` and 22 more | LEAN-PROVEN | 28 files, 6.8k lines | 0.5k lines (`gen/GenThm4.lean`, `gen/GenTables.lean`) | none | game certificate and witness tables written during the build |
 | FanCStar (n−4 fan C*-irreducible, every n ≥ 6) | `FourColor.FanCStar.fan4_cstar_irred` | LEAN-PROVEN | 14 files, 1.6k lines (reuses Lemmas' sources) | in src (a Lean command writes the tree values while `FanCStarCert` elaborates) | none | none |
 | Heesch (no 6s: a minimal counterexample does not have only 5s and 7s; all 19 of Heesch's configurations reducible, 17 of them used by the no-6s case tree) | `FourColor.WinnMayer.Heesch.Dis.F.Cert.heesch_no6` and 3 more | LEAN-PROVEN | 16 files, 8.8k lines (reuses WinnMayer's sources) | 1.7k lines (`HGen`, `Heesch/Gen`) | none | reducibility proofs and case tree written during the build |
+| Thomassen (every planar bridgeless map is 5-face-choosable; the seven-country torus map as a control) | `FCT.Thom.five_choosable_map` and 5 more | LEAN-PROVEN | 56 files, 14.3k lines (41 base files of our own Lean model of maps, 10.3k; the proof 15 files, 4.1k) | none | none | none |
 
-Hand-written lines are counted per proof and overlap (the three Proofs share most of src/). FCT616, FCT558 and Native558 also read Gonthier–Werner's hub 7-11 presentations (FCT558 also hub 6) from `../upstream/gonthier-coq/theories/proof` (Coq files, CeCILL-B), converted to line form by `generators/leangen/CoqToRsst.lean` (FCT616 uses hubs 7 and 8). Build costs: FCT616 946 modules, 5.8 module-h, peak 6.0 GB (regenerate about 25 min, build about 2 h on a 24 GB laptop); FCT558 4,326 modules, 16.1 module-h, peak 13.1 GB; Native558 3,761 modules, about 77 module-h (measured on a busy laptop, so high), peak 17.1 GB; family and Extras builds: see each folder's README.
+FCT616 and FCT558 are older proofs, superseded by the 600 and 542 proofs; they stay in this repository for historical purposes.
+
+Hand-written lines are counted per proof and overlap (the three proofs in `Proofs/older/` share most of its `src/`). FCT616, FCT558 and Native558 also read Gonthier–Werner's hub 7-11 presentations (FCT558 also hub 6) from `../upstream/gonthier-coq/theories/proof` (Coq files, CeCILL-B), converted to line form by `Proofs/older/generators/leangen/CoqToRsst.lean` (FCT616 uses hubs 7 and 8). Build costs: FCT616 946 modules, 5.8 module-h, peak 6.0 GB (regenerate about 25 min, build about 2 h on a 24 GB laptop); FCT558 4,326 modules, 16.1 module-h, peak 13.1 GB; Native558 3,761 modules, about 77 module-h (measured on a busy laptop, so high), peak 17.1 GB; family and Extras builds: see each folder's README.
 
 Expected axioms for every theorem above: `[propext, Classical.choice, Quot.sound]`.
 

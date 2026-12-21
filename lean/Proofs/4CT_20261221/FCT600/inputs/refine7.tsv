@@ -1,0 +1,20 @@
+# extra hubcap splits found by our search tools: hat at the rotation index, k=5
+(Part.cons .pr55 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr66 .pr69 (Part.cons .pr89 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr77 .pr59 Part.nil)))))))	hat	2	5
+(Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr89 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr79 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr77 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr55 (Part.cons .pr77 .pr56 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr77 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr55 (Part.cons .pr89 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr78 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr66 .pr59 Part.nil)))))))	hat	3	5
+(Part.cons .pr55 .pr55 (Part.cons .pr77 .pr79 (Part.cons .pr55 .pr69 (Part.cons .pr79 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons6 .pr59 .pr69 Part.nil)))))))	hat	3	5
+(Part.cons .pr55 .pr69 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr99 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr66 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr69 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr66 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr69 (Part.cons .pr79 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr66 .pr69 (Part.cons .pr66 .pr69 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr78 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr79 .pr55 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr78 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr89 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr79 .pr55 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr78 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr77 .pr79 (Part.cons .pr77 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr79 .pr55 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons6 .pr55 .pr69 (Part.cons .pr79 .pr59 (Part.cons .pr66 .pr59 (Part.cons .pr77 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr77 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr66 .pr69 (Part.cons .pr79 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr89 .pr59 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr55 .pr59 (Part.cons .pr79 .pr59 (Part.cons .pr66 .pr55 (Part.cons .pr66 .pr69 (Part.cons .pr89 .pr55 Part.nil)))))))	hat	1	5
+(Part.cons .pr55 .pr59 (Part.cons .pr67 .pr69 (Part.cons .pr67 .pr69 (Part.cons .pr55 .pr69 (Part.cons .pr79 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr79 .pr59 Part.nil)))))))	hat	4	5
+(Part.cons .pr55 .pr59 (Part.cons .pr77 .pr69 (Part.cons .pr77 .pr69 (Part.cons .pr55 .pr55 (Part.cons .pr79 .pr59 (Part.cons .pr69 .pr59 (Part.cons .pr79 .pr59 Part.nil)))))))	hat	4	5
+(Part.cons .pr55 .pr59 (Part.cons6 .pr55 .pr69 (Part.cons7 .pr69 .pr59 .pr69 (Part.cons .pr55 .pr55 (Part.cons .pr79 .pr69 (Part.cons .pr69 .pr59 (Part.cons .pr79 .pr59 Part.nil)))))))	hat	4	6
+(Part.cons .pr55 .pr69 (Part.cons6 .pr55 .pr69 (Part.cons .pr77 .pr55 (Part.cons .pr67 .pr55 (Part.cons .pr67 .pr56 (Part.cons .pr67 .pr59 (Part.cons .pr77 .pr59 Part.nil)))))))	hat	4	5
