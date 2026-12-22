@@ -10,6 +10,11 @@
 #        4) compile the three controls/*.lean: each MUST fail with its expected error; the script exits
 #           non-zero if one passes, is missing or fails for another reason.
 set -euo pipefail
+# Find lake: elan's installer puts it in ~/.elan/bin, which only new shells have on PATH.
+command -v lake >/dev/null 2>&1 || PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+command -v lake >/dev/null 2>&1 || { echo "lake not found. Install elan (the Lean installer), then run this script again:"
+  echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none"
+  echo "  source ~/.elan/env"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=${1:-$HERE/_build}
 MATHLIB_REV=141f6b6455959bfeb0b2a6b04118031191d62683

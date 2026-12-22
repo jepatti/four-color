@@ -19,14 +19,14 @@ was checked:
 |---|---|
 | Four color theorem from 600 configurations, RSST's 32 rules (`FCT600`) | LEAN-PROVEN |
 | Four color theorem from 542 configurations, share rule as static rule lines (`FCT542`) | LEAN-PROVEN |
-| Four color theorem from 558 configurations, share rule stated once (native, `FourColor.Native558.fourColorTheorem`) | LEAN-PROVEN |
+| Four color theorem from 542 configurations, share rule stated once (`Native542`) | LEAN-PROVEN |
 | 17 of RSST's rules plus the share rule, with 600 configurations | CHECKED |
 | n−2 fan, every hub degree n ≥ 6 (`not_embed_fan_n2`) | LEAN-PROVEN |
 | n−3 fan, every n ≥ 6 (`not_embed_fan3_allN`) | LEAN-PROVEN |
 | Heptagon family, every hub ≥ 5 (`heptagon_family_f7G`; includes RSST 24, 27, 113, 405) | LEAN-PROVEN |
 | Hexagon-tail family, every hub ≥ 6 (`not_embed_h6_from6`) | LEAN-PROVEN |
 
-**Older proofs, superseded.** The repository also keeps two earlier complete proofs for reference: 616 configurations (RSST's 32 rules) and 558 (the share rule as static rule lines). They have been superseded by the 600 and 542 proofs in `lean/Proofs/4CT_20261221/` and are kept for historical purposes.
+**Older proofs, superseded.** The repository also keeps three earlier complete proofs for reference: 616 configurations (RSST's 32 rules) and 558 (the share rule, static and native). They have been superseded by the 600 and 542 proofs in `lean/Proofs/4CT_20261221/` and are kept for historical purposes.
 
 Only the LEAN-PROVEN results can be rebuilt from this repository. CHECKED and SEARCH-ONLY results came from our Python and C search tools, which are not part of this release.
 
@@ -43,7 +43,7 @@ Jeff Patti does not claim that the Lean is correct, and has only read parts of i
 
 The quickest real check is the n−2 fan, which builds on its own from the pinned Lean port.
 You need [elan](https://github.com/leanprover/elan) (the Lean installer), `git`, `curl`, a network
-connection for the Mathlib cache, about 11 GB of disk and 2 GB of free memory.
+connection for the Mathlib cache, about 11 GB of disk and 5 GB of free memory.
 
 ```sh
 git clone https://github.com/jepatti/four-color.git
@@ -53,7 +53,7 @@ bash build.sh
 
 It downloads Lean v4.34.0-rc2 and the Mathlib cache, builds 55 modules, prints the axioms of
 `FourColor.not_embed_fan_n2`, then compiles four negative controls, each of which must fail.
-On a 4-core machine it took about 4 minutes after the downloads. The last line should be:
+On a 4-core machine it took 4 to 8 minutes after the downloads. The last line should be:
 
 ```
 Fan2 OK: not_embed_fan_n2 LEAN-PROVEN, standard axioms, all controls fail.
@@ -63,7 +63,7 @@ The other proofs work the same way but cost more:
 
 | Proof | Command (from `lean/`) | Build cost | Memory |
 |---|---|---|---|
-| n−2 fan | `bash Families/Fan2/build.sh` | about 10 CPU-minutes | 2 GB |
+| n−2 fan | `bash Families/Fan2/build.sh` | 10 to 14 CPU-minutes | 4.5 GB |
 | n−3 fan | `bash Families/Fan3/build.sh` | about 1 module-hour | 7 GB per job |
 | Hexagon tail | `bash Families/HexTail/build.sh` | about 3.1 module-hours | 11 GB |
 | Heptagon | `bash Families/Heptagon/build.sh` | about 34 module-hours | 14 GB |
@@ -75,10 +75,11 @@ The other proofs work the same way but cost more:
 | Heesch's no-6s theorem | `bash Extras/Heesch/build.sh` | about 2 h 20 min on 4 cores (3.2 CPU-hours) | 3.9 GB |
 | Thomassen's five colors from any lists, and the seven-country torus map | `bash Extras/Thomassen/build.sh` | about 2 minutes on 4 cores | 5.2 GB |
 | 600 (RSST's 32 rules) | `bash Proofs/4CT_20261221/scripts/regenerate.sh FCT600` | about 28 min to generate, 8.1 module-hours | 4.8 GB per module, 10.6 GB while generating |
-| 542 (static share rule) | `bash Proofs/4CT_20261221/scripts/regenerate.sh FCT542` | about 1 h 49 min to generate, 10.6 module-hours | 4.8 GB per module, more than 13 GB while generating |
+| 542 (static share rule) | `bash Proofs/4CT_20261221/scripts/regenerate.sh FCT542` | about 45 min to generate, 10.6 module-hours | 4.8 GB per module, more than 13 GB while generating |
+| 542 (native share rule) | `bash Proofs/4CT_20261221/scripts/regenerate.sh Native542` | about 1 h 41 min to generate, 71.2 module-hours | 17.4 GB for one module, about 3 GB for a typical hub check; more than 13 GB while generating |
 | 616 (older, superseded) | `bash Proofs/older/scripts/regenerate.sh FCT616` | about 25 min to generate, 5.8 module-hours | 6 GB |
 | 558 static (older, superseded) | `bash Proofs/older/scripts/regenerate.sh FCT558` | about 16 module-hours | 13 GB |
-| 558 native | `bash Proofs/older/scripts/regenerate.sh Native558` | about 77 module-hours (measured on a busy laptop, so high) | 17.1 GB |
+| 558 native (older, superseded) | `bash Proofs/older/scripts/regenerate.sh Native558` | about 77 module-hours (measured on a busy laptop, so high) | 17.1 GB |
 
 A module-hour is one hour of one Lean process; with several cores the wall time is shorter.
 Details, and what each build checks, are in `lean/README.md` and each proof's own README.

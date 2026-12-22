@@ -16,6 +16,11 @@
 #        5) compile every controls/*.lean: each proves that a mutated check returns false, and the same claims
 #           stated as true must each fail (decide evaluates them to false)
 set -euo pipefail
+# Find lake: elan's installer puts it in ~/.elan/bin, which only new shells have on PATH.
+command -v lake >/dev/null 2>&1 || PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+command -v lake >/dev/null 2>&1 || { echo "lake not found. Install elan (the Lean installer), then run this script again:"
+  echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none"
+  echo "  source ~/.elan/env"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/../../../upstream/lean-port" && pwd)
 GEN=$(cd "$HERE/../../Proofs/older/generators/leangen" && pwd)

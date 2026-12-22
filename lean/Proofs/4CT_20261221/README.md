@@ -1,21 +1,25 @@
 # 600 and 542 configurations (version of 2026-12-21)
 
-Two complete proofs of the four color theorem. Later versions will go in new dated folders next to this one. Both are LEAN-PROVEN: they build with the
+Three complete proofs of the four color theorem. Later versions will go in new dated folders next to this one. All are LEAN-PROVEN: they build with the
 standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and their controls pass. This folder is
 self-contained, except that it reads the port in `../../../upstream/`. The older proofs in `../older/` do not use it.
 
 | Proof | What it proves | Modules | Build | Generation |
 |---|---|---|---|---|
 | FCT600 | The theorem from 600 configurations with RSST's 32 rules | 2,213 | 8.1 module-hours, largest module 4.8 GB | about 28 min, 10.6 GB |
-| FCT542 | The theorem from 542 configurations with RSST's 32 rules and the share rule as static rule lines | 3,020 | 10.6 module-hours, largest module 4.8 GB | about 1 h 49 min, 11.3 GB, except one certificate that needs more than 13 GB |
+| FCT542 | The theorem from 542 configurations with RSST's 32 rules and the share rule as static rule lines | 3,020 | 10.6 module-hours, largest module 4.8 GB | about 45 min, 11.7 GB, except one certificate that needs more than 13 GB |
+| Native542 | The theorem from the same 542 configurations with the share rule stated once | 4,808 | 71.2 module-hours, largest module 17.4 GB | about 1 h 41 min, except the same certificate |
 
 ```sh
 JOBS=4 MEM=12 bash scripts/regenerate.sh FCT600
 JOBS=4 MEM=12 bash scripts/regenerate.sh FCT542
+JOBS=4 MEM=18 bash scripts/regenerate.sh Native542
 ```
 
-FCT542 has one certificate, `Lean632/CertF17.lean`, that needs more than 13 GB to generate. You can make that file on a
-larger machine and copy it in; see `FCT542/RECIPE.md`.
+Native542 needs about 18 GB of free memory for one module (hub 11). A typical hub check needs about 3 GB.
+
+FCT542 and Native542 have one certificate, `Lean632/CertF17.lean`, that needs more than 13 GB to generate. You can make that file on a
+larger machine and copy it in; see each proof's `RECIPE.md`.
 
 `JOBS` is the number of parallel Lean processes and `MEM` the memory budget in GB. Each run copies the port files and
 `src/` into `_build/<proof>`, writes the generated files, checks them against `generated.md5`, builds, and then checks
@@ -26,7 +30,7 @@ the axioms and the controls. It needs `python3`, `patch` and Lean v4.34.0-rc2 (t
 | `src/` | Hand-written Lean and the stored block-counting data (`FourColor/Count/`) |
 | `generators/leangen/` | Lean programs that write the certificates and hub checks |
 | `generators/lpgen/` | Optional: how the block-counting weights were computed |
-| `FCT600/`, `FCT542/` | File lists, inputs, `generate.sh`, `generated.md5` and `RECIPE.md` |
+| `FCT600/`, `FCT542/`, `Native542/` | File lists, inputs, `generate.sh`, `generated.md5` and `RECIPE.md` |
 | `Checks/` | Axiom checks and controls |
 | `scripts/` | `regenerate.sh` and the build scheduler `bprn.py` |
 

@@ -132,7 +132,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <p class="lede">After RSST's 32 discharging rules have run, a country still one unit over its limit hands that unit to a neighbor that has room. A search picks the neighbor and records each choice in a table of 2,730 donor patterns, which Lean checks (<a href="#onerule">is it really one rule?</a>). This takes the list from 600 down to 542.</p>
 <div class="big">
 <div><b>600 → 542</b><span>configurations: 58 retired by one rule on top of RSST's 32</span></div>
-<div><b>LEAN-PROVEN</b><span>542 as rule lines (static); the native form, with the rule stated once, is coming soon at 542</span></div>
+<div><b>LEAN-PROVEN</b><span>542, both as rule lines (static) and with the rule stated once (native)</span></div>
 </div>
 <div class="wheelbox">
 <div>
@@ -189,7 +189,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div><b>1 · Search</b>A three-ring checker lists every wheel left over its limit, for every hub degree 5 to 12, and finds a safe receiver for each. <span class="st2 wait">SEARCH-ONLY</span></div>
 <div><b>2 · Static rules</b>Each choice is written as a sender line and the exact receiver line it feeds: 12,588 lines for the 58 drops. RSST's unmodified program accepts them at hubs 5 to 12. <span class="st2 ok">CHECKED</span></div>
 <div><b>3 · Lean, static</b>The rule lines go into the Lean proof with the 600 reducibility gains: 542 configurations, standard axioms only. <span class="st2 ok">LEAN-PROVEN</span></div>
-<div><b>4 · Lean, native</b>The rule stated once, reading the 2,730 donor patterns as data, gives the same theorem with no receiver lines written out. Coming soon at 542. <span class="st2 ok">LEAN-PROVEN at 558</span></div>
+<div><b>4 · Lean, native</b>The rule stated once, reading the 2,730 donor patterns as data, gives the same theorem with no receiver lines written out. <span class="st2 ok">LEAN-PROVEN</span></div>
 </div>
 <p>Controls: removing every ninth rule line, or removing the 1,210 lines added for the last configuration, makes the check fail as it should, and dropping one more configuration (264) is rejected.</p>
 <h3 style="margin-top:22px">Extra metadata for each configuration</h3>
@@ -242,9 +242,9 @@ noncomputable def out (Ds : List Part) (x : D) : ℤ :=
 -- what a face can receive: the same fits, seen from the other side of each edge
 noncomputable def inflow (Ds : List Part) (x : D) : ℤ :=
   ((orbitList G.face x).map fun w =&gt; (G.dsc1 Ds (G.edge w) : ℤ)).sum</code></pre>
-<p class="small">From <code>NativeTop.lean</code> and <code>NativeBad.lean</code>: the code is copied exactly, the comment lines are ours. <code>Ds</code> is the list of donor patterns: 2,730 for the 58 drops, given one per mirror pair; the proof adds the mirror images (<a href="#onerule">below</a>). The general lemma <code>false_of_not_bad2</code> says that if every face passes two local checks, no face stays over its limit. The native proof of 542 built on it is coming soon.</p>
+<p class="small">From <code>NativeTop.lean</code> and <code>NativeBad.lean</code>: the code is copied exactly, the comment lines are ours. <code>Ds</code> is the list of donor patterns: 2,730 for the 58 drops, given one per mirror pair; the proof adds the mirror images (<a href="#onerule">below</a>). The general lemma <code>false_of_not_bad2</code> says that if every face passes two local checks, no face stays over its limit. The native proof of 542 is built on it, and is LEAN-PROVEN.</p>
 <p>The general lemmas are all LEAN-PROVEN with standard axioms: a discharging form of Hall's marriage theorem, a two-phase discharging theorem in the port's own terms, the "safe or pinned" local test, and a final form that also handles faces two units over.</p>
-<p><b>What it costs.</b> The native rule does not cut the number of cases. It adds checks, so its Lean build is much longer: about 77 module-hours at 558 on a busy laptop, against 10.6 for static 542 (<a href="lean.html#hours">build times</a>).</p>
+<p><b>What it costs.</b> The native rule does not cut the number of cases. It adds checks, so its Lean build is much longer: about 71 module-hours, against 10.6 for the static proof (<a href="lean.html#hours">build times</a>).</p>
 <p>See the <a href="lean.html#static-native">Lean page</a> for how the static and native forms differ.</p>
 </div>
 
@@ -282,7 +282,7 @@ noncomputable def inflow (Ds : List Part) (x : D) : ℤ :=
 <tr><td data-l="Claim">542 (the 600 list plus the share rule) is unavoidable, so the four color theorem follows</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">Same 12,588 share rule lines; static build, unconditional, standard axioms only; controls on damaged data fail</td></tr>
 <tr><td data-l="Claim">The share rule replaces 15 of RSST's 32 rules: 17 rules + the share rule, with 600 configurations</td><td data-l="Status"><span class="ok">CHECKED</span></td><td data-l="Evidence">Rules 15, 16, 17, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 32 removed; configurations re-chosen, with the <a href="reducibility.html#blockcount">block-count pieces</a>; every hub 5 to 12 passes with the static share lines; without the block-count pieces it fails</td></tr>
 <tr><td data-l="Claim">The 58 drops as static rule lines</td><td data-l="Status"><span class="ok">CHECKED</span></td><td data-l="Evidence">12,588 exact rule lines, RSST's unmodified program at hubs 5 to 12, mirror and pairing checks; three controls fail; re-verified from the packed bundle</td></tr>
-<tr><td data-l="Claim">The 58 drops with the share rule stated once (native)</td><td data-l="Status">Coming soon</td><td data-l="Evidence">The rule stated once over the 2,730 donor patterns, no receiver lines (see the <a href="lean.html#static-native">Lean page</a>)</td></tr>
+<tr><td data-l="Claim">The 58 drops with the share rule stated once (native)</td><td data-l="Status"><span class="ok">LEAN-PROVEN</span></td><td data-l="Evidence">The rule stated once over the 2,730 donor patterns, no receiver lines (see the <a href="lean.html#static-native">Lean page</a>)</td></tr>
 </tbody>
 </table>
 </div>

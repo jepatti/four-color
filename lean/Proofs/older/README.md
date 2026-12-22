@@ -7,7 +7,7 @@ Three earlier complete proofs of the four color theorem. Each is LEAN-PROVEN, wi
 |---|---|---|
 | FCT616 | The theorem from 616 configurations with RSST's 32 rules | Superseded by FCT600; kept for reference |
 | FCT558 | The theorem from 558 configurations with the share rule as static rule lines | Superseded by FCT542; kept for reference |
-| Native558 | The theorem from 558 configurations with the share rule stated once | Still the newest proof in this form |
+| Native558 | The theorem from 558 configurations with the share rule stated once | Superseded by Native542; kept for reference |
 
 ```sh
 JOBS=2 bash scripts/regenerate.sh FCT616

@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# regenerate.sh <FCT600|FCT542> [workdir]   (STAGE = all | tree | gen | verify | build | check)
+# regenerate.sh <FCT600|FCT542|Native542> [workdir]   (STAGE = all | tree | gen | verify | build | check)
 # Rebuilds one proof from: the Lean port snapshot (../../../upstream/lean-port), the hand-written files in src/,
 # and the generated files written by generators/ from <proof>/inputs/. Every generated file is checked
 # against <proof>/generated.md5 before the build; any mismatch stops the run.
 set -euo pipefail
+# Find lake: elan's installer puts it in ~/.elan/bin, which only new shells have on PATH.
+command -v lake >/dev/null 2>&1 || PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+command -v lake >/dev/null 2>&1 || { echo "lake not found. Install elan (the Lean installer), then run this script again:"
+  echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none"
+  echo "  source ~/.elan/env"; exit 1; }
 P=${1:?proof}; HERE=$(cd "$(dirname "$0")/.." && pwd); W=${2:-$HERE/_build/$P}
 PORT=${PORT:-$HERE/../../../upstream/lean-port}; D=$HERE/$P; G=$HERE/generators
+IN=$D/inputs; [ -d "$IN" ] || IN=$HERE/FCT542/inputs   # Native542/static reads FCT542's inputs
 [ -d "$D" ] || { echo "unknown proof $P"; exit 2; }
 stage=${STAGE:-all}
 # 1. tree = port files this proof keeps + our hand-written files
@@ -17,7 +23,7 @@ if [ "$stage" = all ] || [ "$stage" = tree ]; then
 fi
 # 2. generated files (certificates, presentation checks, rule tables, hub checks)
 if [ "$stage" = all ] || [ "$stage" = gen ]; then
-  if [ -f "$D/generate.sh" ]; then bash "$D/generate.sh" "$W" "$G" "$D/inputs"
+  if [ -f "$D/generate.sh" ]; then bash "$D/generate.sh" "$W" "$G" "$IN"
   else echo "no generate.sh for $P"; exit 3; fi
 fi
 # 3. md5 check of every generated file, then build + axioms

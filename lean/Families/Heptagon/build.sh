@@ -21,6 +21,11 @@
 #           claims stated as true must each fail (decide evaluates them to false)
 #        7) optional RSST cross-reference  8) shape at every hub size  9) nested program f7G: every hub n >= 5
 set -euo pipefail
+# Find lake: elan's installer puts it in ~/.elan/bin, which only new shells have on PATH.
+command -v lake >/dev/null 2>&1 || PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+command -v lake >/dev/null 2>&1 || { echo "lake not found. Install elan (the Lean installer), then run this script again:"
+  echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none"
+  echo "  source ~/.elan/env"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 JOBS=${1:-3}; export JOBS
 W=${2:-$HERE/_build}

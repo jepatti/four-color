@@ -21,8 +21,8 @@ The Lean port this work extends (Chris Emery's port of Gonthier's proof, MIT, [c
 ```
 lean/
   Proofs/              complete proofs of the four color theorem; each folder holds what its proofs need
-    4CT_20261221/      the 600 and 542 proofs (later versions get their own dated folder)
-    older/             616 and 558 (superseded) and native 558
+    4CT_20261221/      the 600 and 542 proofs, static and native (later versions get their own dated folder)
+    older/             616 and 558, static and native (superseded)
       <proof>/         root.txt (Lean module to build), port_files.txt, hand_files.txt, generate.sh, inputs/,
                        generated.md5 (every generated file, with md5), RECIPE.md
       src/             hand-written Lean: new modules and our edits of port modules
@@ -37,9 +37,10 @@ lean/
 |---|---|---|---|---|---|---|
 | [FCT600](Proofs/4CT_20261221/README.md) (RSST's 32 rules) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 1,149 files, 53.4k lines (including the block-count data and chunk files) | 5.6k lines, shared with FCT542 | 24 KB | 971 files |
 | [FCT542](Proofs/4CT_20261221/README.md) (static share rule) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 1,189 files, 63.2k lines (1,143 shared with FCT600) | shared | 8.1 MB | 1,792 files |
+| [Native542](Proofs/4CT_20261221/README.md) (native share rule) | `FourColor.Native558.fourColorTheorem` | LEAN-PROVEN | 1,195 files, 61.0k lines (1,178 shared with FCT542) | shared, plus 0.1k lines | 0.41 MB, plus FCT542's | 3,689 files, 5.34M lines, 1.71 GB |
 | FCT616 (older, superseded; kept for reference) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 135 files, 23.4k lines | 3.0k lines | 8 KB | 394 files, 0.50M lines, 61 MB |
 | FCT558 (static share rule; older, superseded, kept for reference) | `FourColor.fourColorTheorem` | LEAN-PROVEN | 168 files, 32.6k lines | 3.5k lines | 8.4 MB (0.8 MB gzipped) | 4,120 files, 3.22M lines, 1.68 GB |
-| Native558 (native share rule) | `FourColor.Native558.fourColorTheorem` | LEAN-PROVEN | 182 files, 31.2k lines | 4.2k lines | 0.41 MB (0.12 MB gzipped), plus FCT558's | 3,652 files, 5.32M lines, 1.72 GB |
+| Native558 (native share rule; older, superseded, kept for reference) | `FourColor.Native558.fourColorTheorem` | LEAN-PROVEN | 182 files, 31.2k lines | 4.2k lines | 0.41 MB (0.12 MB gzipped), plus FCT558's | 3,652 files, 5.32M lines, 1.72 GB |
 | Fan2 (n−2 fan, every n ≥ 6) | `FourColor.not_embed_fan_n2` | LEAN-PROVEN | 59 files, 13.4k lines | none | none | none |
 | Fan3 (n−3 fan, every n ≥ 6) | `FourColor.not_embed_fan3_allN` | LEAN-PROVEN | 124 files, 20.7k lines | 2.3k lines | 5.5 KB | certificates rebuilt in memory during elaboration |
 | HexTail (every hub ≥ 6) | `FourColor.not_embed_h6_from6` | LEAN-PROVEN | 110 files, 18.7k lines | 2.5k lines | 28.5 KB | certificates rebuilt in memory during elaboration |
@@ -52,9 +53,9 @@ lean/
 | Heesch (no 6s: a minimal counterexample does not have only 5s and 7s; all 19 of Heesch's configurations reducible, 17 of them used by the no-6s case tree) | `FourColor.WinnMayer.Heesch.Dis.F.Cert.heesch_no6` and 3 more | LEAN-PROVEN | 16 files, 8.8k lines (reuses WinnMayer's sources) | 1.7k lines (`HGen`, `Heesch/Gen`) | none | reducibility proofs and case tree written during the build |
 | Thomassen (every planar bridgeless map is 5-face-choosable; the seven-country torus map as a control) | `FCT.Thom.five_choosable_map` and 5 more | LEAN-PROVEN | 56 files, 14.3k lines (41 base files of our own Lean model of maps, 10.3k; the proof 15 files, 4.1k) | none | none | none |
 
-FCT616 and FCT558 are older proofs, superseded by the 600 and 542 proofs; they stay in this repository for historical purposes.
+FCT616, FCT558 and Native558 are older proofs, superseded by the 600 and 542 proofs; they stay in this repository for historical purposes.
 
-Hand-written lines are counted per proof and overlap (the three proofs in `Proofs/older/` share most of its `src/`). FCT616, FCT558 and Native558 also read Gonthier–Werner's hub 7-11 presentations (FCT558 also hub 6) from `../upstream/gonthier-coq/theories/proof` (Coq files, CeCILL-B), converted to line form by `Proofs/older/generators/leangen/CoqToRsst.lean` (FCT616 uses hubs 7 and 8). Build costs: FCT616 946 modules, 5.8 module-h, peak 6.0 GB (regenerate about 25 min, build about 2 h on a 24 GB laptop); FCT558 4,326 modules, 16.1 module-h, peak 13.1 GB; Native558 3,761 modules, about 77 module-h (measured on a busy laptop, so high), peak 17.1 GB; family and Extras builds: see each folder's README.
+Hand-written lines are counted per proof and overlap (the three proofs in `Proofs/older/` share most of its `src/`). FCT616, FCT558 and Native558 also read Gonthier–Werner's hub 7-11 presentations (FCT558 also hub 6) from `../upstream/gonthier-coq/theories/proof` (Coq files, CeCILL-B), converted to line form by `Proofs/older/generators/leangen/CoqToRsst.lean` (FCT616 uses hubs 7 and 8). Build costs: Native542 4,808 modules, 71.2 module-h, peak 17.4 GB; FCT616 946 modules, 5.8 module-h, peak 6.0 GB (regenerate about 25 min, build about 2 h on a 24 GB laptop); FCT558 4,326 modules, 16.1 module-h, peak 13.1 GB; Native558 3,761 modules, about 77 module-h (measured on a busy laptop, so high), peak 17.1 GB; family and Extras builds: see each folder's README.
 
 Expected axioms for every theorem above: `[propext, Classical.choice, Quot.sound]`.
 

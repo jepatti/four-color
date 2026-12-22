@@ -1,0 +1,670 @@
+CASE 35 R p9_55
+L H
+L L
+S  spoke 1 6
+CASE 131 R p9_237
+L HHHHLH
+L HHHHLL
+L HHHLLH
+L HHHLLL
+L HHHHH
+S HHHHL hat 2 5
+L HHHLH
+S HHHLL hat 2 5
+L HHLLH
+L HHLLL
+S HHHH hat 1 5
+S HHHL hat 1 5
+L HHLH
+S HHLL hat 2 5
+L HLLH
+L HLLL
+S HHH hat 0 8
+S HHL hat 1 5
+L HLH
+S HLL hat 2 5
+L LLH
+L LLL
+S HH hat 0 7
+S HL hat 1 5
+L LH
+S LL hat 2 5
+S H hat 0 6
+S L hat 1 5
+S  hat 0 5
+CASE 133 R p9_239
+L H
+L L
+S  spoke 2 6
+CASE 243 R p9_430
+L H
+L L
+S  spoke 2 6
+CASE 454 R p9_827
+L H
+L L
+S  spoke 3 6
+CASE 456 R p9_829
+L H
+L L
+S  spoke 0 6
+CASE 475 R p9_864
+L HLH
+L HLL
+L LHH
+L LHL
+L HH
+S HL spoke 6 6
+S LH spoke 6 7
+L LL
+S H spoke 0 8
+S L spoke 6 6
+S  spoke 0 7
+CASE 476 R p9_865
+L HHH
+L HHL
+L LHH
+L LHL
+S HH spoke 3 7
+L HL
+S LH spoke 3 7
+L LL
+S H spoke 3 6
+S L spoke 3 6
+S  spoke 0 8
+CASE 493 R p9_891
+L H
+L L
+S  spoke 3 7
+CASE 495 R p9_893
+L H
+L L
+S  spoke 3 7
+CASE 565 R p9_1024
+L HLHHH
+L HLHHL
+S HLHH spoke 3 7
+L HLHL
+L HHH
+L HHL
+S HLH spoke 3 6
+L HLL
+L LHH
+L LHL
+S HH spoke 2 6
+S HL spoke 2 6
+S LH spoke 3 6
+L LL
+S H spoke 0 7
+S L spoke 2 6
+S  spoke 0 6
+CASE 566 R p9_1025
+L HH
+L HL
+S H spoke 3 6
+L L
+S  spoke 2 6
+CASE 568 R p9_1027
+L LHH
+L LHL
+S LH spoke 3 7
+L LL
+L H
+S L spoke 3 6
+S  spoke 0 7
+CASE 588 R p9_1060
+L HHHHHLH
+L HHHHHLL
+L HHHLHLH
+L HHHLHLL
+L LHHHHLH
+L LHHHHLL
+L LHHLHLH
+L LHHLHLL
+L HHHHHH
+S HHHHHL spoke 6 6
+L HHHLHH
+S HHHLHL spoke 6 6
+L HHLHLH
+L HHLHLL
+L LHHHHH
+S LHHHHL spoke 6 6
+L LHHLHH
+S LHHLHL spoke 6 6
+L LHLHLH
+L LHLHLL
+S HHHHH spoke 3 7
+L HHHHL
+S HHHLH spoke 3 7
+L HHHLL
+L HHLHH
+S HHLHL spoke 6 6
+L HLHLH
+L HLHLL
+S LHHHH spoke 3 7
+L LHHHL
+S LHHLH spoke 3 7
+L LHHLL
+L LHLHH
+S LHLHL spoke 6 6
+L LLHLH
+L LLHLL
+S HHHH spoke 3 6
+S HHHL spoke 3 6
+S HHLH spoke 3 7
+L HHLL
+L HLHH
+S HLHL spoke 6 6
+S LHHH spoke 3 6
+S LHHL spoke 3 6
+S LHLH spoke 3 7
+L LHLL
+L LLHH
+S LLHL spoke 6 6
+S HHH spoke 1 8
+S HHL spoke 3 6
+S HLH spoke 3 7
+L HLL
+S LHH spoke 1 8
+S LHL spoke 3 6
+S LLH spoke 3 7
+L LLL
+S HH spoke 1 7
+S HL spoke 3 6
+S LH spoke 1 7
+S LL spoke 3 6
+S H spoke 1 6
+S L spoke 1 6
+S  spoke 0 8
+CASE 589 R p9_1061
+L HHHHHLHLH
+L HHHHHLHLL
+L HHHHHLLHH
+L HHHHHLLHL
+L HHHLHLHLH
+L HHHLHLHLL
+L HHHLHLLHH
+L HHHLHLLHL
+L LHHHHLHLH
+L LHHHHLHLL
+L LHHHHLLHH
+L LHHHHLLHL
+L LHHLHLHLH
+L LHHLHLHLL
+L LHHLHLLHH
+L LHHLHLLHL
+L HHHHHLHH
+S HHHHHLHL spoke 6 6
+S HHHHHLLH spoke 6 7
+L HHHHHLLL
+L HHHLHLHH
+S HHHLHLHL spoke 6 6
+S HHHLHLLH spoke 6 7
+L HHHLHLLL
+L HHLHLHLH
+L HHLHLHLL
+L HHLHLLHH
+L HHLHLLHL
+L LHHHHLHH
+S LHHHHLHL spoke 6 6
+S LHHHHLLH spoke 6 7
+L LHHHHLLL
+L LHHLHLHH
+S LHHLHLHL spoke 6 6
+S LHHLHLLH spoke 6 7
+L LHHLHLLL
+L LHLHLHLH
+L LHLHLHLL
+L LHLHLLHH
+L LHLHLLHL
+S HHHHHLH spoke 5 8
+S HHHHHLL spoke 6 6
+S HHHLHLH spoke 5 8
+S HHHLHLL spoke 6 6
+L HHLHLHH
+S HHLHLHL spoke 6 6
+S HHLHLLH spoke 6 7
+L HHLHLLL
+L HLHLHLH
+L HLHLHLL
+L HLHLLHH
+L HLHLLHL
+S LHHHHLH spoke 5 8
+S LHHHHLL spoke 6 6
+S LHHLHLH spoke 5 8
+S LHHLHLL spoke 6 6
+L LHLHLHH
+S LHLHLHL spoke 6 6
+S LHLHLLH spoke 6 7
+L LHLHLLL
+L LLHLHLH
+L LLHLHLL
+L LLHLLHH
+L LLHLLHL
+L HHHHHH
+S HHHHHL spoke 5 7
+L HHHLHH
+S HHHLHL spoke 5 7
+S HHLHLH spoke 5 8
+S HHLHLL spoke 6 6
+L HLHLHH
+S HLHLHL spoke 6 6
+S HLHLLH spoke 6 7
+L HLHLLL
+L LHHHHH
+S LHHHHL spoke 5 7
+L LHHLHH
+S LHHLHL spoke 5 7
+S LHLHLH spoke 5 8
+S LHLHLL spoke 6 6
+L LLHLHH
+S LLHLHL spoke 6 6
+S LLHLLH spoke 6 7
+L LLHLLL
+S HHHHH spoke 3 7
+L HHHHL
+S HHHLH spoke 3 7
+L HHHLL
+L HHLHH
+S HHLHL spoke 5 7
+S HLHLH spoke 5 8
+S HLHLL spoke 6 6
+S LHHHH spoke 3 7
+L LHHHL
+S LHHLH spoke 3 7
+L LHHLL
+L LHLHH
+S LHLHL spoke 5 7
+S LLHLH spoke 5 8
+S LLHLL spoke 6 6
+S HHHH spoke 3 6
+S HHHL spoke 3 6
+S HHLH spoke 3 7
+L HHLL
+L HLHH
+S HLHL spoke 5 7
+S LHHH spoke 3 6
+S LHHL spoke 3 6
+S LHLH spoke 3 7
+L LHLL
+L LLHH
+S LLHL spoke 5 7
+S HHH spoke 1 8
+S HHL spoke 3 6
+S HLH spoke 3 7
+L HLL
+S LHH spoke 1 8
+S LHL spoke 3 6
+S LLH spoke 3 7
+L LLL
+S HH spoke 1 7
+S HL spoke 3 6
+S LH spoke 1 7
+S LL spoke 3 6
+S H spoke 1 6
+S L spoke 1 6
+S  spoke 0 8
+CASE 591 R p9_1063
+L HHHLLHH
+L HHHLLHL
+L HLHLLHH
+L HLHLLHL
+L LHHLLHH
+L LHHLLHL
+L LLHLLHH
+L LLHLLHL
+S HHHLLH spoke 6 7
+L HHHLLL
+S HLHLLH spoke 6 7
+L HLHLLL
+S LHHLLH spoke 6 7
+L LHHLLL
+S LLHLLH spoke 6 7
+L LLHLLL
+L HHHLH
+S HHHLL spoke 6 6
+L HLHLH
+S HLHLL spoke 6 6
+L LHHLH
+S LHHLL spoke 6 6
+L LLHLH
+S LLHLL spoke 6 6
+L HHHH
+S HHHL spoke 5 7
+L HLHH
+S HLHL spoke 5 7
+L LHHH
+S LHHL spoke 5 7
+L LLHH
+S LLHL spoke 5 7
+S HHH spoke 3 7
+L HHL
+S HLH spoke 3 7
+L HLL
+S LHH spoke 3 7
+L LHL
+S LLH spoke 3 7
+L LLL
+S HH spoke 3 6
+S HL spoke 3 6
+S LH spoke 3 6
+S LL spoke 3 6
+S H spoke 1 8
+S L spoke 1 8
+S  spoke 0 6
+CASE 594 R p9_1066
+L LLLH
+L LLLL
+L LHH
+L LHL
+L LLH
+S LLL hat 0 5
+S LH spoke 5 7
+S LL spoke 6 7
+L H
+S L spoke 5 6
+S  spoke 1 6
+CASE 595 R p9_1067
+L LLLH
+L LLLL
+L HHH
+L HHL
+L LHH
+L LHL
+L LLH
+S LLL hat 0 5
+S HH spoke 5 7
+L HL
+S LH spoke 5 7
+S LL spoke 6 7
+S H spoke 5 6
+S L spoke 5 6
+S  spoke 1 6
+CASE 597 R p9_1069
+L H
+L L
+S  spoke 0 6
+CASE 600 R p9_1072
+L H
+L L
+S  spoke 0 6
+CASE 689 R p9_1251
+L LH
+L LL
+L H
+S L spoke 3 5
+S  spoke 2 7
+CASE 691 R p9_1253
+L LH
+L LL
+L H
+S L spoke 3 6
+S  spoke 2 7
+CASE 692 R p9_1254
+L LH
+L LL
+L H
+S L spoke 2 7
+S  spoke 0 8
+CASE 724 R p9_1305
+L H
+L L
+S  spoke 3 5
+CASE 762 R p9_1380
+L LHLHH
+L LHLHL
+L LLLHH
+L LLLHL
+S LHLH hat 0 5
+L LHLL
+S LLLH hat 0 5
+L LLLL
+L LHH
+S LHL spoke 6 6
+L LLH
+S LLL spoke 6 6
+L HH
+L HL
+S LH spoke 5 6
+S LL spoke 6 7
+S H spoke 5 5
+S L spoke 5 5
+S  spoke 0 7
+CASE 765 R p9_1383
+L H
+L L
+S  spoke 2 7
+CASE 766 R p9_1384
+L LH
+L LL
+L H
+S L spoke 2 7
+S  spoke 0 8
+CASE 767 R p9_1385
+L LHHHHLHLH
+L LHHHHLHLL
+L LHHLHLHLH
+L LHHLHLHLL
+L LLHHHLHLH
+L LLHHHLHLL
+L LLHLHLHLH
+L LLHLHLHLL
+L LHHHHLHH
+S LHHHHLHL hat 0 5
+L LHHHLHLH
+L LHHHLHLL
+L LHHLHLHH
+S LHHLHLHL hat 0 5
+L LHHLLHLH
+L LHHLLHLL
+L LHLHLHLH
+L LHLHLHLL
+L LLHHHLHH
+S LLHHHLHL hat 0 5
+L LLHHLHLH
+L LLHHLHLL
+L LLHLHLHH
+S LLHLHLHL hat 0 5
+L LLHLLHLH
+L LLHLLHLL
+L LLLHLHLH
+L LLLHLHLL
+S LHHHHLH spoke 6 7
+L LHHHHLL
+L LHHHLHH
+S LHHHLHL hat 0 5
+S LHHLHLH spoke 6 7
+L LHHLHLL
+L LHHLLHH
+S LHHLLHL hat 0 5
+L LHLHLHH
+S LHLHLHL hat 0 5
+L LHLLHLH
+L LHLLHLL
+S LLHHHLH spoke 6 7
+L LLHHHLL
+L LLHHLHH
+S LLHHLHL hat 0 5
+S LLHLHLH spoke 6 7
+L LLHLHLL
+L LLHLLHH
+S LLHLLHL hat 0 5
+L LLLHLHH
+S LLLHLHL hat 0 5
+L LLLLHLH
+L LLLLHLL
+L HLHHHH
+L HLHHHL
+L HLHHLH
+L HLHHLL
+L HLLHHH
+L HLLHHL
+L HLLHLH
+L HLLHLL
+L LHHHHH
+S LHHHHL spoke 6 6
+S LHHHLH spoke 6 7
+L LHHHLL
+L LHHLHH
+S LHHLHL spoke 6 6
+S LHHLLH spoke 6 7
+L LHHLLL
+S LHLHLH spoke 6 7
+L LHLHLL
+L LHLLHH
+S LHLLHL hat 0 5
+L LLHHHH
+S LLHHHL spoke 6 6
+S LLHHLH spoke 6 7
+L LLHHLL
+L LLHLHH
+S LLHLHL spoke 6 6
+S LLHLLH spoke 6 7
+L LLHLLL
+S LLLHLH spoke 6 7
+L LLLHLL
+L LLLLHH
+S LLLLHL hat 0 5
+S HLHHH spoke 5 5
+S HLHHL spoke 5 5
+L HLHLH
+L HLHLL
+S HLLHH spoke 5 5
+S HLLHL spoke 5 5
+L HLLLH
+L HLLLL
+S LHHHH spoke 5 6
+S LHHHL spoke 6 6
+S LHHLH spoke 5 6
+S LHHLL spoke 6 6
+L LHLHH
+S LHLHL spoke 6 6
+S LHLLH spoke 6 7
+L LHLLL
+S LLHHH spoke 5 6
+S LLHHL spoke 6 6
+S LLHLH spoke 5 6
+S LLHLL spoke 6 6
+L LLLHH
+S LLLHL spoke 6 6
+S LLLLH spoke 6 7
+L LLLLL
+S HLHH spoke 4 7
+S HLHL spoke 5 5
+S HLLH spoke 4 7
+S HLLL spoke 5 5
+S LHHH spoke 5 5
+S LHHL spoke 5 5
+S LHLH spoke 5 6
+S LHLL spoke 6 6
+S LLHH spoke 5 5
+S LLHL spoke 5 5
+S LLLH spoke 5 6
+S LLLL spoke 6 6
+S HLH spoke 4 6
+S HLL spoke 4 6
+S LHH spoke 4 7
+S LHL spoke 5 5
+S LLH spoke 4 7
+S LLL spoke 5 5
+L HH
+S HL spoke 3 6
+S LH spoke 4 6
+S LL spoke 4 6
+S H spoke 0 8
+S L spoke 3 6
+S  spoke 0 7
+CASE 784 R p9_1409
+L H
+L L
+S  spoke 0 7
+CASE 788 R p9_1413
+L H
+L L
+S  spoke 0 7
+CASE 792 R p9_1417
+L H
+L L
+S  spoke 0 7
+CASE 796 R p9_1421
+L H
+L L
+S  spoke 0 7
+CASE 816 R p9_1462
+L 
+CASE 935 R p9_1713
+L HLHH
+L HLHL
+S HLH spoke 7 7
+L HLL
+L HH
+S HL spoke 7 6
+S H spoke 4 7
+L L
+S  spoke 4 6
+CASE 936 R p9_1714
+L HLHH
+L HLHL
+L HHH
+L HHL
+S HLH spoke 7 7
+L HLL
+S HH spoke 7 6
+S HL spoke 7 6
+S H spoke 4 7
+L L
+S  spoke 4 6
+CASE 938 R p9_1716
+L HLHH
+L HLHL
+S HLH spoke 7 7
+L HLL
+L HH
+S HL spoke 7 6
+S H spoke 4 7
+L L
+S  spoke 4 6
+CASE 940 R p9_1718
+L HLHH
+L HLHL
+L HHH
+L HHL
+S HLH spoke 6 7
+L HLL
+S HH spoke 6 6
+S HL spoke 6 6
+S H spoke 0 7
+L L
+S  spoke 0 6
+CASE 941 R p9_1719
+L HHLH
+L HHLL
+L HLHH
+L HLHL
+L HHH
+S HHL spoke 6 6
+S HLH spoke 6 7
+L HLL
+S HH spoke 0 7
+S HL spoke 6 6
+L LH
+L LL
+S H spoke 1 6
+S L spoke 6 6
+S  spoke 0 6
+CASE 942 R p9_1720
+L HLH
+L HLL
+L HH
+S HL spoke 7 6
+S H spoke 4 7
+L L
+S  spoke 4 6
+CASE 943 R p9_1721
+L HLH
+L HLL
+L HH
+S HL spoke 7 6
+S H spoke 4 7
+L L
+S  spoke 4 6

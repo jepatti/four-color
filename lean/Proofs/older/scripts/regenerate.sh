@@ -4,6 +4,11 @@
 # and the generated files written by generators/ from <proof>/inputs/. Every generated file is checked
 # against <proof>/generated.md5 before the build; any mismatch stops the run.
 set -euo pipefail
+# Find lake: elan's installer puts it in ~/.elan/bin, which only new shells have on PATH.
+command -v lake >/dev/null 2>&1 || PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+command -v lake >/dev/null 2>&1 || { echo "lake not found. Install elan (the Lean installer), then run this script again:"
+  echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none"
+  echo "  source ~/.elan/env"; exit 1; }
 P=${1:?proof}; HERE=$(cd "$(dirname "$0")/.." && pwd); W=${2:-$HERE/_build/$P}
 PORT=${PORT:-$HERE/../../../upstream/lean-port}; D=$HERE/$P; G=$HERE/generators
 [ -d "$D" ] || { echo "unknown proof $P"; exit 2; }

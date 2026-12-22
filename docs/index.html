@@ -190,7 +190,7 @@ init();requestAnimationFrame(step)})();
       <p>Two safety lemmas allow contractions of up to eight edges. Deleting two vertices and refilling the hole reduces four more pieces, and block counting another four. Same 32 rules, 33 fewer configurations. The 600 list is LEAN-PROVEN.</p>
       <a class="go" href="reducibility.html">Reducibility</a></div>
     <div class="card"><div class="big">600 → 542</div><h3>The share rule <span class="tag lp">LEAN-PROVEN</span></h3>
-      <p>After the 32 rules, a country still over its limit hands one unit to a neighbor that has room. The 542 proof, with the rule written out line by line (static), is LEAN-PROVEN.</p>
+      <p>After the 32 rules, a country still over its limit hands one unit to a neighbor that has room. The 542 proof is LEAN-PROVEN in two forms: with the rule written out line by line (static), and with the rule stated once (native).</p>
       <a class="go" href="share-rule.html">Share rule</a></div>
     <div class="card"><div class="big">32 → 18</div><h3>Fewer discharging rules <span class="tag ck">CHECKED</span></h3>
       <p>Each of RSST's 32 rules is an exact local pattern for moving charge, with no stated reason for being there. One plain idea can replace fifteen of them: pass spare charge to a neighbor with room. With the share rule, 17 of RSST's rules are enough (18 rules in all). The list has 600 configurations, the same number as with all 32 rules and no sharing.</p>
@@ -278,6 +278,7 @@ init();requestAnimationFrame(step)})();
     <tbody>
     <tr><td>Four color theorem from 600 configurations, RSST's 32 rules, with four block-count reducible pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, standard axioms only; controls on damaged data fail</td></tr>
     <tr><td>Four color theorem from 542 configurations, share rule (static rule lines), with four block-count reducible pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, standard axioms only; controls on damaged data fail</td></tr>
+    <tr><td>Four color theorem from 542 configurations, share rule stated once (native), with the same four pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Unconditional, standard axioms only; controls pass</td></tr>
     <tr><td>17 of RSST's rules plus the share rule, with 600 configurations</td><td><span class="tag ck">CHECKED</span></td><td>Configurations re-chosen; every hub 5 to 12 with the static share lines; control fails</td></tr>
     <tr><td><a href="lemmas.html#euler">A minimal counterexample has a country with 7 or more neighbors</a> (Errera, Franklin, Winn), 5 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
     <tr><td><a href="lemmas.html#mayer">No map of 5s, 6s and separated 7s</a> (Mayer 1975), 12 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
@@ -312,7 +313,7 @@ const L=[
  {n:625,c:'lp',t:'Contracts of up to 8 edges',d:'Lemma A (ring vertices at inner distance ≤ 4 are distinct) and Lemma B make larger contractions safe, checked by a Boolean test with a soundness theorem in Lean. 11 new pieces replace 18 configurations; 3 more are no longer needed.',s:'lp',h:'reducibility.html'},
  {n:616,c:'lp',t:'Delete and refill',d:'Deleting one or two vertices and re-triangulating the hole reduces four configurations G1 to G4 that no contraction can. G1 alone sits inside six originals. Whole theorem LEAN-PROVEN, unconditional.',s:'lp',h:'reducibility.html#delete-refill'},
  {n:600,c:'lp',t:'Block counting',d:'616 → 600 by block counting: counting all the colorings of the outside map at once, in Kempe blocks, makes four more pieces reducible. They replace 20 configurations. With all four pieces (600) the whole theorem is LEAN-PROVEN, unconditional.',s:'lp',h:'reducibility.html#blockcount'},
- {n:542,c:'lp',t:'+ share rule',d:'One extra discharging rule: a country still over its limit after the 32 rules sends one unit to a neighbor that provably has room. 58 configurations retire on top of 600. The whole theorem is LEAN-PROVEN, unconditional (static rule lines).',s:'lp',h:'share-rule.html'}];
+ {n:542,c:'lp',t:'+ share rule',d:'One extra discharging rule: a country still over its limit after the 32 rules sends one unit to a neighbor that provably has room. 58 configurations retire on top of 600. The whole theorem is LEAN-PROVEN, unconditional.',s:'lp',h:'share-rule.html'}];
 const lo=520,hi=633;let sel=4;
 function drawBars(){$('bars').innerHTML='';L.forEach((r,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i===sel);
  b.innerHTML=`<span class="n">${r.n}</span><span class="track"><span class="bar" style="width:${(r.n-lo)/(hi-lo)*100}%;background:var(--${r.c})"></span><span class="lab">${r.t}</span></span>`;
