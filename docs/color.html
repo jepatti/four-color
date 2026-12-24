@@ -149,9 +149,9 @@ function voronoi(pts){const n=pts.length,cells=[];
   const ord=[...pts.keys()].filter(j=>j!==i).sort((a,b)=>Math.hypot(pts[a][0]-pts[i][0],pts[a][1]-pts[i][1])-Math.hypot(pts[b][0]-pts[i][0],pts[b][1]-pts[i][1]));
   for(const j of ord){const far=Math.hypot(pts[j][0]-pts[i][0],pts[j][1]-pts[i][1]);if(poly.every(v=>2*Math.hypot(v.p[0]-pts[i][0],v.p[1]-pts[i][1])<=far))break;poly=clipT(poly,pts[i],pts[j],j);}
   cells.push(poly)}
- const adj=pts.map(()=>new Set()),seg=[],rim=[];// borders, and stretches of the frame
- cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s<0)rim.push([i,-1,v.p,w.p]);if(v.s>=0&&Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>1.5){adj[i].add(v.s);adj[v.s].add(i);if(i<v.s)seg.push([i,v.s,v.p,w.p])}}));
- return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg,rim}}
+ const adj=pts.map(()=>new Set()),seg=[],tiny=[],rim=[];// borders, borders too short to count, and stretches of the frame
+ cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s<0)rim.push([i,-1,v.p,w.p]);if(v.s>=0){const long=Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>1.5;if(long){adj[i].add(v.s);adj[v.s].add(i)}if(i<v.s)(long?seg:tiny).push([i,v.s,v.p,w.p])}}));
+ return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg,tiny,rim}}
 function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'entering' point lies on bisector
  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny;const out=[];
  for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P.p),fq=f(Q.p);
@@ -165,7 +165,7 @@ function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'enter
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 // the shortest border (or stretch of the frame) a map may have
 const minBorder=n=>.3*Math.sqrt(W*H/n);
-function shortest(G){let m=1e9;for(const s of G.seg.concat(G.rim))m=Math.min(m,len(s[2],s[3]));return m}
+function shortest(G){let m=1e9;for(const s of G.seg.concat(G.tiny,G.rim))m=Math.min(m,len(s[2],s[3]));return m}
 const dotR=n=>n>60?9:n>30?12:15;// dots of the net view
 // Moves the points until no border is short: the two countries at a short border move together, which makes it longer. Points too close for the net view move apart.
 function roomy(n){const L=minBorder(n),Z=2*dotR(n)+8,D=Math.sqrt(W*H/n);let best=null,top=-1;
@@ -173,7 +173,7 @@ function roomy(n){const L=minBorder(n),Z=2*dotR(n)+8,D=Math.sqrt(W*H/n);let best
   for(let r=0;r<150;r++){const G=voronoi(p),near=[];p.forEach((a,i)=>{for(let j=0;j<i;j++)if(len(a,p[j])<Z)near.push([i,j,Z-len(a,p[j])])});const m=near.length?0:shortest(G);if(m>top){top=m;best={pts:p.map(q=>q.slice()),G}}
    if(m>=L)return best
    const mv=p.map(()=>[0,0]);const push=(i,j,d)=>{const l=len(p[i],p[j]),x=(p[j][0]-p[i][0])/l*d,y=(p[j][1]-p[i][1])/l*d;mv[i][0]+=x;mv[i][1]+=y;mv[j][0]-=x;mv[j][1]-=y};
-   for(const [i,j,a,b] of G.seg){const s=L*1.15-len(a,b);if(s<=0)continue;push(i,j,s*.22);
+   for(const [i,j,a,b] of G.seg.concat(G.tiny)){const s=L*1.15-len(a,b);if(s<=0)continue;push(i,j,s*.22);
     // the countries at the two ends move apart
     const e=G.adj[i].filter(k=>G.adj[j].includes(k)&&(G.cells[k].some(q=>len(q,a)<.01)||G.cells[k].some(q=>len(q,b)<.01)));if(e.length===2)push(e[0],e[1],-s*.22)}
    for(const [i,j,s] of near)push(i,j,-s*.6-1);

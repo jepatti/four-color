@@ -99,39 +99,62 @@ input[type=range]{width:100%}
 <script>
 (()=>{const W=800,H=560,NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
 const K=['var(--k0)','var(--k1)','var(--k2)','var(--k3)'],KN=['red','yellow','green','blue'];
-let pts=[],col=[],cells=[],adj=[],view='both',pc=0,rng=mul(7);
-function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// Voronoi cell of point i by half-plane clipping; records which neighbor made each edge
-function cell(i){let poly=[[0,0,-1],[W,0,-1],[W,H,-1],[0,H,-1]];const [px,py]=pts[i];
- for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j];const mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py;
-  const f=v=>(v[0]-mx)*nx+(v[1]-my)*ny;const out=[];
-  for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length],fa=f(a),fb=f(b);
-   if(fa<=0)out.push(a);
-   if((fa<0&&fb>0)||(fa>0&&fb<0)){const t=fa/(fa-fb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),fa<0?j:b[2]])}}
-  // edge label: vertex k carries the id of the bisector for edge k -> k+1
-  poly=out.map((v,k)=>v);if(!poly.length)break;
-  // relabel: an edge lies on bisector j when both endpoints satisfy f≈0
-  poly=poly.map((v,k)=>{const w=poly[(k+1)%poly.length];return [v[0],v[1],(Math.abs(f(v))<1e-6&&Math.abs(f(w))<1e-6)?j:v[2]]})}
- return poly}
-function build(){cells=pts.map((_,i)=>cell(i));adj=pts.map(()=>new Set());
- // i and j are neighbors iff an edge of i's cell (longer than half a pixel) lies on the bisector of i and j
- cells.forEach((c,i)=>{const [px,py]=pts[i];c.forEach((v,k)=>{const w=c[(k+1)%c.length];const L=Math.hypot(v[0]-w[0],v[1]-w[1]);if(L<0.5)return;
-  for(let j=0;j<pts.length;j++){if(j===i)continue;const [qx,qy]=pts[j],mx=(px+qx)/2,my=(py+qy)/2,nx=qx-px,ny=qy-py,nl=Math.hypot(nx,ny)||1;
-   const f=u=>Math.abs(((u[0]-mx)*nx+(u[1]-my)*ny)/nl);if(f(v)<1e-4&&f(w)<1e-4){adj[i].add(j);adj[j].add(i);break}}})})}
+let pts=[],col=[],cells=[],adj=[],view='both',pc=0;
+function voronoi(pts){const n=pts.length,cells=[];
+ for(let i=0;i<n;i++){let poly=[{p:[0,0],s:-1},{p:[W,0],s:-1},{p:[W,H],s:-1},{p:[0,H],s:-1}];
+  const ord=[...pts.keys()].filter(j=>j!==i).sort((a,b)=>Math.hypot(pts[a][0]-pts[i][0],pts[a][1]-pts[i][1])-Math.hypot(pts[b][0]-pts[i][0],pts[b][1]-pts[i][1]));
+  for(const j of ord){const far=Math.hypot(pts[j][0]-pts[i][0],pts[j][1]-pts[i][1]);if(poly.every(v=>2*Math.hypot(v.p[0]-pts[i][0],v.p[1]-pts[i][1])<=far))break;poly=clipT(poly,pts[i],pts[j],j);}
+  cells.push(poly)}
+ const adj=pts.map(()=>new Set()),seg=[],tiny=[],rim=[];// borders, borders too short to count, and stretches of the frame
+ cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s<0)rim.push([i,-1,v.p,w.p]);if(v.s>=0){const long=Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>.5;if(long){adj[i].add(v.s);adj[v.s].add(i)}if(i<v.s)(long?seg:tiny).push([i,v.s,v.p,w.p])}}));
+ return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg,tiny,rim}}
+function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'entering' point lies on bisector
+ const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny;const out=[];
+ for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P.p),fq=f(Q.p);
+  if(fp<=0)out.push({p:P.p,s:P.s});
+  if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);const X=[P.p[0]+t*(Q.p[0]-P.p[0]),P.p[1]+t*(Q.p[1]-P.p[1])];
+   if(fp<0)out.push({p:X,s:j});else{out.push({p:X,s:P.s})}}}
+ // fix: the edge leaving an 'exit' point (fp<0->fq>0) runs along the bisector to the 'entry' point
+ return out}
+function build(){const G=voronoi(pts);cells=G.cells;adj=G.adj.map(a=>new Set(a))}
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
 function draw(){const s=$('vb');s.innerHTML='';const map=view!=='net',net=view!=='map';
  const bad=new Set();adj.forEach((a,i)=>a.forEach(j=>{if(col[i]>=0&&col[i]===col[j]){bad.add(i);bad.add(j)}}));
  if(map)cells.forEach((c,i)=>{const p=el('polygon',{points:c.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' '),fill:col[i]<0?'var(--empty)':K[col[i]],stroke:'#fff','stroke-width':2.2,'stroke-linejoin':'round','data-i':i},s);p.style.cursor='pointer'});
  if(map)bad.forEach(i=>el('polygon',{points:cells[i].map(v=>v[0]+','+v[1]).join(' '),fill:'none',stroke:'var(--bad)','stroke-width':3.5,'pointer-events':'none'},s));
  if(net){const g=el('g',{'pointer-events':'none'},s);adj.forEach((a,i)=>a.forEach(j=>{if(i<j){const cl=col[i]>=0&&col[i]===col[j];el('line',{x1:pts[i][0],y1:pts[i][1],x2:pts[j][0],y2:pts[j][1],stroke:cl?'var(--bad)':(map?'rgba(25,25,25,.55)':'#7a7a7a'),'stroke-width':cl?3:1.6},g)}}))}
- const sk=(svg.getBoundingClientRect().width||W)/W;pts.forEach((p,i)=>{const r=net?Math.max(9,11/sk):Math.max(4.5,5/sk);el('circle',{cx:p[0],cy:p[1],r,fill:net?(col[i]<0?'#fff':K[col[i]]):'rgba(25,25,25,.6)',stroke:net?'#191919':'none','stroke-width':1.6,'data-s':i,style:'cursor:grab'},s)});
+ const sk=(svg.getBoundingClientRect().width||W)/W;pts.forEach((p,i)=>{const r=net?dotR():Math.max(4.5,5/sk);el('circle',{cx:p[0],cy:p[1],r,fill:net?(col[i]<0?'#fff':K[col[i]]):'rgba(25,25,25,.6)',stroke:net?'#191919':'none','stroke-width':1.6,'data-s':i,style:'cursor:grab'},s)});
  let e=0,md=0;adj.forEach(a=>{e+=a.size;md=Math.max(md,a.size)});e/=2;
  $('sc').textContent=pts.length;$('sb').textContent=e;$('sd').textContent=md;$('sk').textContent=bad.size?[...adj.entries()].reduce((t,[i,a])=>t+[...a].filter(j=>j>i&&col[i]>=0&&col[i]===col[j]).length,0):0;
  const left=col.filter(c=>c<0).length;
  if(!$('msg').dataset.keep){$('msg').textContent=bad.size?'Two neighbors share a color (red).':left<pts.length&&left===0?'Four colors, no clashes.':`${e} borders, at most 3n − 6 = ${Math.max(0,3*pts.length-6)}.`}
  $('msg').dataset.keep=''}
-function rand(n){pts=[];for(let i=0;i<n;i++)pts.push([20+rng()*(W-40),20+rng()*(H-40)]);col=pts.map(()=>-1);build();draw()}
-function relax(){build();pts=cells.map((c,i)=>{let a=0,x=0,y=0;for(let k=0;k<c.length;k++){const p=c[k],q=c[(k+1)%c.length],cr=p[0]*q[1]-q[0]*p[1];a+=cr;x+=(p[0]+q[0])*cr;y+=(p[1]+q[1])*cr}return a?[x/(3*a),y/(3*a)]:pts[i]});build();draw()}
+const dotR=()=>Math.max(9,11/((svg.getBoundingClientRect().width||W)/W));// dots of the graph view
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// the shortest border (or stretch of the frame) a random or smoothed map may have
+const minBorder=n=>.3*Math.sqrt(W*H/n);
+function shortest(G){let m=1e9;for(const s of G.seg.concat(G.tiny,G.rim))m=Math.min(m,len(s[2],s[3]));return m}
+function scatter(n){const p=[],m=Math.sqrt(W*H/n)*.55;let tries=0;while(p.length<n){const q=[20+Math.random()*(W-40),20+Math.random()*(H-40)];if(++tries>20000||p.every(r=>len(q,r)>m))p.push(q)}return p}
+const minAngle=30*Math.PI/180;// the smallest angle between two lines of the graph at a dot
+// the angles smaller than A between neighboring lines at a dot: [end of one line, end of the other, angle, dot]
+function sharp(p,G,A){const out=[];G.adj.forEach((a,i)=>{const d=a.map(j=>[j,Math.atan2(p[j][1]-p[i][1],p[j][0]-p[i][0])]).sort((x,y)=>x[1]-y[1]);if(d.length>1)d.forEach(([j,x],k)=>{const [l,y]=d[(k+1)%d.length],g=k+1<d.length?y-x:y-x+2*Math.PI;if(g<A)out.push([j,l,g,i])})});return out}
+// Moves the dots until no border is short and no angle is sharp. The two countries at a short border move together, which makes it longer. The far ends of two lines at a sharp angle move apart, and so do dots too close for the graph view.
+function widen(start){const p=start.map(q=>q.slice()),n=p.length,L=minBorder(n),D=Math.sqrt(W*H/n),Z=Math.min(2*dotR()+8,.6*D);let best=p,top=-1;
+ for(let r=0;r<250;r++){const G=voronoi(p),near=[];p.forEach((a,i)=>{for(let j=0;j<i;j++)if(len(a,p[j])<Z)near.push([i,j,Z-len(a,p[j])])});const small=sharp(p,G,minAngle*1.1),m=near.length?0:Math.min(1,shortest(G)/L,...small.map(s=>s[2]/minAngle));if(m>top){top=m;best=p.map(q=>q.slice())}
+  if(m>=1)break;
+  const mv=p.map(()=>[0,0]);const push=(i,j,d)=>{const l=len(p[i],p[j]),x=(p[j][0]-p[i][0])/l*d,y=(p[j][1]-p[i][1])/l*d;mv[i][0]+=x;mv[i][1]+=y;mv[j][0]-=x;mv[j][1]-=y};
+  for(const [i,j,a,b] of G.seg.concat(G.tiny)){const s=L*1.15-len(a,b);if(s<=0)continue;push(i,j,s*.22);
+   // the countries at the two ends move apart
+   const e=G.adj[i].filter(k=>G.adj[j].includes(k)&&(G.cells[k].some(q=>len(q,a)<.01)||G.cells[k].some(q=>len(q,b)<.01)));if(e.length===2)push(e[0],e[1],-s*.22)}
+  for(const [i,j,s] of near)push(i,j,-s*.6-1);
+  for(const [j,k,g,i] of small)push(j,k,-(minAngle*1.1-g)*(len(p[i],p[j])+len(p[i],p[k]))*.15);
+  for(const [i,,a,b] of G.rim){const s=L*1.15-len(a,b);if(s<=0)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,l=len(p[i],[mx,my]);mv[i][0]+=(mx-p[i][0])/l*s*.3;mv[i][1]+=(my-p[i][1])/l*s*.3}
+  p.forEach((q,i)=>{const l=Math.hypot(...mv[i]),f=l>D*.08?D*.08/l:1;q[0]=Math.min(W-20,Math.max(20,q[0]+mv[i][0]*f));q[1]=Math.min(H-20,Math.max(20,q[1]+mv[i][1]*f))})}
+ return{p:best,ok:top>=1,top}}
+function rand(n){let b=null;for(let t=0;t<6;t++){const w=widen(center(center(scatter(n))));if(!b||w.top>b.top)b=w;if(w.ok)break}pts=b.p;col=pts.map(()=>-1);build();draw()}
+// moves every dot to the middle of its country
+function center(p){return voronoi(p).cells.map((c,i)=>{let a=0,x=0,y=0;for(let k=0;k<c.length;k++){const u=c[k],w=c[(k+1)%c.length],cr=u[0]*w[1]-w[0]*u[1];a+=cr;x+=(u[0]+w[0])*cr;y+=(u[1]+w[1])*cr}return a?[x/(3*a),y/(3*a)]:p[i]})}
+function relax(){pts=widen(center(pts)).p;build();draw()}
 function four(){const n=pts.length,ord=[...Array(n).keys()].sort((a,b)=>adj[b].size-adj[a].size),c=Array(n).fill(-1);let steps=0;
  function go(k){if(k===n)return true;if(++steps>2e6)return false;
   // DSatur: pick the uncolored country with most distinct neighbor colors
@@ -158,9 +181,9 @@ svg.addEventListener('pointerup',e=>{const t=e.target;const now=performance.now(
  else if(t.tagName==='svg'||view==='net'){const p=loc(e);pts.push(p);col.push(-1);build();draw()}down=null});
 $('view').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$('view').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('ns').oninput=()=>$('nsv').textContent=$('ns').value;
-$('rnd').onclick=()=>{rand(+$('ns').value);relax()};$('relax').onclick=relax;$('auto').onclick=()=>{$('msg').dataset.keep='1';four()};
+$('rnd').onclick=()=>rand(+$('ns').value);$('relax').onclick=relax;$('auto').onclick=()=>{$('msg').dataset.keep='1';four()};
 $('clr').onclick=()=>{col=pts.map(()=>-1);draw()};
-rand(30);relax();
+rand(30);
 })();
 </script>
 <div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
