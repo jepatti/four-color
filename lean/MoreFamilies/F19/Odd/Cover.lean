@@ -1,0 +1,7 @@
+import F19.Odd.Data
+
+set_option maxRecDepth 1000000
+open Fam
+namespace F19.Odd
+big_cover
+end F19.Odd

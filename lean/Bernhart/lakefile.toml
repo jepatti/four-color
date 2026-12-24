@@ -1,0 +1,24 @@
+name = "Bernhart"
+version = "0.1.0"
+defaultTargets = ["Bernhart"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+
+[[require]]
+name = "Extras"
+path = "../Extras"
+
+# the searches, compiled
+[[lean_lib]]
+name = "KempeSearch"
+precompileModules = true
+
+# hubs whose neighbors are pentagons and hexagons
+[[lean_lib]]
+name = "Bernhart"

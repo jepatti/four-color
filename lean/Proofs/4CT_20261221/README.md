@@ -1,6 +1,6 @@
 # 600 and 542 configurations (version of 2026-12-21)
 
-Three complete proofs of the four color theorem. Later versions will go in new dated folders next to this one. All are LEAN-PROVEN: they build with the
+Three complete proofs of the four color theorem, built on the port and kept for history. The current proof is in [`../4CT_20261222/`](../4CT_20261222/README.md), which needs only Lean and Mathlib and builds much faster. All are LEAN-PROVEN: they build with the
 standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and their controls pass. This folder is
 self-contained, except that it reads the port in `../../../upstream/`. The older proofs in `../older/` do not use it.
 
@@ -29,7 +29,7 @@ the axioms and the controls. It needs `python3`, `patch` and Lean v4.34.0-rc2 (t
 |---|---|
 | `src/` | Hand-written Lean and the stored block-counting data (`FourColor/Count/`) |
 | `generators/leangen/` | Lean programs that write the certificates and hub checks |
-| `generators/lpgen/` | Optional: how the block-counting weights were computed |
+| `generators/lpgen/` | Optional: the Python script that computes block-counting weights, `hs_weights.py` |
 | `FCT600/`, `FCT542/`, `Native542/` | File lists, inputs, `generate.sh`, `generated.md5` and `RECIPE.md` |
 | `Checks/` | Axiom checks and controls |
 | `scripts/` | `regenerate.sh` and the build scheduler `bprn.py` |
@@ -37,3 +37,7 @@ the axioms and the controls. It needs `python3`, `patch` and Lean v4.34.0-rc2 (t
 The block-counting data is stored, not generated during the build: the weights (`PieceW*.lean`), the rank planes
 (`Piece*B.lean`) and the small check modules (`Piece*O*`, `C*`, `V*`, `F*`, `K*`). None of it is trusted, because the
 kernel checks all of it. The four pieces take about 1,000 files, 27,000 lines and 2.2 MB in total.
+
+The weights come from a linear program. `generators/lpgen/hs_weights.py` is a Python script that solves it with HiGHS
+(it needs numpy and scipy), and `FCT600/gen_lp.sh` runs it for three of the four pieces: 1014, 553 and 465. The weights of
+`Piece186` are stored without a script that recomputes them. The build does not run any of this.

@@ -1,0 +1,29 @@
+name = "Families"
+version = "0.1.0"
+defaultTargets = ["Families"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+
+[[require]]
+name = "FCT"
+path = "../Proofs/4CT_20261222"
+
+# the theory
+[[lean_lib]]
+name = "Fam"
+
+# the search, compiled
+[[lean_lib]]
+name = "Search"
+precompileModules = true
+
+# one folder and one file for each family
+[[lean_lib]]
+name = "Families"
+roots = ["Fan2", "Fan3", "HexTail", "Heptagon"]

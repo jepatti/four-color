@@ -1,0 +1,34 @@
+name = "MoreFamilies"
+version = "0.1.0"
+defaultTargets = ["MoreFamilies"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+
+[[require]]
+name = "Families"
+path = "../Families"
+
+# the search with smaller steps, compiled
+[[lean_lib]]
+name = "MoreSearch"
+precompileModules = true
+
+# commands for halves with many classes and for single members, and what a member looks like
+[[lean_lib]]
+name = "More"
+globs = ["More.+"]
+
+# one folder and one file for each family, named after one of its RSST members
+[[lean_lib]]
+name = "MoreFamilies"
+roots = ["HexFan", "F7", "F12", "F19", "F21", "F25", "F51", "F53", "F98", "F119", "F324", "F326", "F327"]
+
+[[lean_lib]]
+name = "RankSearch"
+precompileModules = true

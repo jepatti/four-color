@@ -76,8 +76,8 @@ section[id]{scroll-margin-top:90px}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html" aria-current="page">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html" aria-current="page">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header><div class="wrap"><p class="kick">Four color theorem · tools</p><h1>Lemmas and conjectures</h1>
 <p class="lede">Smaller theorems we have proved in Lean along the way. Many are classical results, though for many of those we are not aware of an earlier machine-checked proof. Some are new, and a few show when a method cannot work. Open conjectures are at the end.</p></div></header>
@@ -92,13 +92,13 @@ section[id]{scroll-margin-top:90px}
 <div><h3>Euler’s count: small degrees can’t all fit</h3>
 <a href="#euler">No map where every country has fewer than 7 neighbors</a><a href="#mayer">Mayer’s 7s</a><a href="#heesch">No map of only 5s and 7s</a></div>
 <div><h3>When Kempe chains are not enough</h3>
-<a href="#ext2">2-extensions</a><a href="#fan4">The n−4 fan</a><a href="#ext3">3-extensions</a><a href="#onered">Reducers with no inside</a><a href="#legger">The 5-legger</a><a href="#triad">The triad</a><a href="#replace">Replacement</a></div>
+<a href="#ext2">2-extensions</a><a href="#fan4">The n−4 fan</a><a href="#ext3">3-extensions</a><a href="#onered">Reducers with no inside</a><a href="#legger">The 5-legger</a><a href="#triad">The triad</a><a href="#replace">Replacement</a><a href="#fusion">Fusion</a><a href="#as5665">A 7 next to 5, 6, 6, 5</a></div>
 <div><h3>Other coloring results</h3>
-<a href="#thomassen">Thomassen’s five-list theorem</a><a href="#torus">Seven countries on a torus</a></div>
+<a href="#riordan">Ring equations and Riordan numbers</a><a href="#thomassen">Thomassen’s five-list theorem</a><a href="#torus">Seven countries on a torus</a></div>
 <div><h3>Still open</h3>
 <a href="#conj">Conjectures</a></div>
 </nav>
-<p class="small" style="max-width:780px">Every theorem here is LEAN-PROVEN with only Lean's three standard axioms. Each section names its folder under <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras">lean/Extras</a> (the two in the last group are built on our own Lean model of maps, without the port); each folder has a <code>build.sh</code> that builds it and checks that its controls fail.</p>
+<p class="small" style="max-width:780px">Every theorem here is LEAN-PROVEN with only Lean's three standard axioms. Unless a lemma says otherwise, the sources are in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>, and need only Lean, Mathlib and our library about maps. One <code>build.sh</code> builds them and checks that the controls fail; Fusion and the ring equations have their own.</p>
 </div></section>
 
 <section class="grp" id="g-euler"><div class="wrap"><h2>Counting with Euler's formula</h2><p class="small">In these lemmas every country has at least five neighbors. Euler’s formula then says that small degrees must show up somewhere, and each lemma pins down where.</p></div></section>
@@ -107,28 +107,28 @@ section[id]{scroll-margin-top:90px}
 <p class="kick">The basic tool</p><h2>General discharging</h2>
 <p class="st">Give each country the charge 10 × (6 − its degree). Move charge between neighbors however you like, as long as nothing is created or lost. Some country still ends up positive.</p>
 <p>By Euler’s formula the charges start out adding up to 120, and moving charge keeps that total. So something stays positive. Each of the next three lemmas picks a way to move charge and then asks what the positive country can look like.</p>
-<p class="where">Lean: <code>exists_pos_gcharge</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>exists_pos_charge</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="discharge"></figure></div></section>
 
 <section id="wernicke"><div class="wrap lem"><div class="txt">
 <p class="kick">Wernicke, 1904</p><h2>Wernicke's lemma</h2>
 <p class="st">Some 5 borders a 5 or a 6.</p>
 <p>Each 5 starts with 10 and sends 2 to every neighbor of degree 7 or more. If no 5 touched a 5 or a 6, every 5 would end at 0. A country of degree d ≥ 7 has at most d/2 neighbors of degree 5, so it would end at no more than 10(6 − d) + d, which is negative. Nothing would be positive, which general discharging rules out.</p>
-<p class="where">Lean: <code>wernicke</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>wernicke</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="wernicke"></figure></div></section>
 
 <section id="franklin"><div class="wrap lem"><div class="txt">
 <p class="kick">Franklin, 1922</p><h2>Franklin's lemma</h2>
 <p class="st">Some 5 has two neighbors of degree 5 or 6.</p>
 <p>Same idea, different rule: on a doubled scale, each 5 sends 5 to every neighbor of degree 7 or more. If every 5 had at most one neighbor of degree 5 or 6, the 5s would give away all their charge, and counting how many 5s fit around a big country shows the big ones end at 0 or below too.</p>
-<p class="where">Lean: <code>franklin</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>franklin</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="franklin"></figure></div></section>
 
 <section id="light"><div class="wrap lem"><div class="txt">
 <p class="kick">Counting</p><h2>A light triangle</h2>
 <p class="st">Some three countries that meet at a point have degrees adding up to 18 or less.</p>
 <p>On a tripled scale, each 5 sends 10 to every neighbor of degree 7 or more. If every such sum were 19 or more, every country would end at 0 or below. The best possible bound, due to Borodin, is 17; we prove 18. As a check that the statement is not empty, Lean also builds the dodecahedron, where every sum is 15.</p>
-<p class="where">Lean: <code>light_triangle</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>light_triangle</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="light"></figure></div></section>
 
 <section class="grp" id="g-min"><div class="wrap"><h2>Neighbors in a minimal counterexample</h2><p class="small">A <i>minimal counterexample</i> is a smallest map that needs five colors. The four color theorem says there is none, so these are tools for proofs by contradiction. Each result here is a neighborhood it cannot contain. The usual proof: shrink the map, four color the smaller one, and show the coloring can be put back.</p></div></section>
@@ -136,38 +136,43 @@ section[id]{scroll-margin-top:90px}
 <section id="winn"><div class="wrap lem"><div class="txt">
 <p class="kick">Winn, 1937</p><h2>Winn's lemma</h2>
 <p class="st">Every 5 and every 6 borders a country with seven or more neighbors.</p>
-<p>Suppose a 5 or a 6 has only 5s and 6s around it. A short case tree walks outward from it, and every branch ends in a configuration that cannot occur: nine small ones, the 5 ringed by five 6s (next section), and two wheels. The last case, a 6 ringed by six 6s, is Birkhoff’s. Merge the 6 with every other neighbor and with the six countries in the outer ring, color the smaller map, and the six neighbors form an even cycle where each has two colors left. Such a cycle can always be colored.</p>
+<p>Suppose a 5 or a 6 has only 5s and 6s around it. A short case tree walks outward from it, and every branch ends in a configuration that cannot occur: eight small ones and three wheels, one of them the 5 ringed by five 6s (next section). The last case, a 6 ringed by six 6s, is Birkhoff’s. Merge the 6 with every other neighbor and with the six countries in the outer ring, color the smaller map, and the six neighbors form an even cycle where each has two colors left. Such a cycle can always be colored.</p>
 <p>Winn proved this by hand; the Lean proof is ours.</p>
-<p class="where">Lean: for degree 5, <code>pentagon_touches_major</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/WinnMayer"><code>lean/Extras/WinnMayer</code></a>; the full lemma, <code>minor_touches_major</code>, in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/MixedWheels"><code>lean/Extras/MixedWheels</code></a>.</p>
+<p class="where">Lean: <code>WinnMayer.minor_touches_major</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="winn"></figure></div></section>
 
 <section id="w5"><div class="wrap lem"><div class="txt">
 <p class="kick">Chojnacki, 1942</p><h2>A 5 ringed by five 6s</h2>
 <p class="st">No 5 has five neighbors that are all 6s.</p>
-<p>Kempe chain swaps alone do not fix every coloring here. Instead, first merge across four borders (a contraction): every coloring of the smaller map then gives one that fits back in. This contraction fails the usual safety test, so Lean checks a sharper one: no long path through the merged borders can close up.</p>
-<p class="where">Lean: <code>not_embed_cfW5</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/WinnMayer"><code>lean/Extras/WinnMayer</code></a>.</p>
+<p>Kempe chain swaps alone do not fix every coloring here. Instead, first merge across four borders (a contraction): every coloring of the smaller map then gives one that fits back in. This contraction fails the usual safety test, so Lean checks a sharper one.</p>
+<p class="where">Lean: part of <code>WinnMayer.minor_touches_major</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>, since such a 5 would border no country with seven or more neighbors.</p>
 </div><figure class="fig" data-fig="w5"></figure></div></section>
 
 <section id="mixed"><div class="wrap lem"><div class="txt">
 <p class="kick">Franklin, 1922; Winn, 1938; Mayer, 1975</p><h2>Mixed wheels</h2>
 <p class="st">Read the neighbors of a country (the hub) in order. If they split into blocks “6” and “55”, with at least one of each, the hub cannot occur.</p>
 <p>Merge the hub with every second 6 (borrowing a 5 where a run of 6s has even length) and with the ring countries in between. Color the smaller map and give the hub back its color: each neighbor now has exactly two colors left. A cycle like that can be colored unless it is odd and every vertex has the same two colors. That happens for only one ring coloring, and one Kempe chain swap fixes it. Franklin said in 1922 that the odd case “could easily” be shown; we are not aware of an earlier proof of it for every word of blocks at once.</p>
-<p>The same folder rules out more wheels of 5s and 6s:</p>
+<p>The Lean proof takes a shortcut: a “55” may be replaced by two 6s, which leaves only four kinds of wheel, and a finite automaton settles each kind for every size. More wheels of 5s and 6s are ruled out too:</p>
 <ul>
 <li>a 6 ringed by six 6s, and any even hub ringed only by 6s (Birkhoff, 1913);</li>
 <li>6 5 6 followed by blocks “6” and “55” with an odd number of 6s, also when the lone 5 sits next to a “55” (Winn, 1938, Mayer’s A9), every even hub at once;</li>
 <li>the eight wheels around a 7 that Mayer lists (after Winn and Heesch), such as 6 5 5 5 6 5 6;</li>
 <li>a hub of any odd degree whose 5s form exactly one run of odd length, with at least one 6 (other 5s may come in pairs “55”). With one 5 and the rest 6s, at hub 7, this is the case Mayer’s list leaves out; we are not aware of an earlier proof for every odd hub.</li>
 </ul>
-<p>Together: a 7 whose neighbors are all 5s and 6s cannot occur unless it has no 5s, or exactly two 5s that do not touch. Apart from the odd-hub wheel these results are classical; the Lean proofs are ours. With one more theorem that checks the remaining 51 wheels one at a time, every wheel of 5s and 6s whose ring has at most 14 faces is covered, except a 7 ringed by seven 6s.</p>
-<p class="where">Lean: <code>not_embed_mixed</code>, <code>not_embed_six</code>, <code>not_embed_hub7</code>, <code>not_embed_a9g</code>, <code>not_embed_odd</code> and <code>not_embed_ring14</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/MixedWheels"><code>lean/Extras/MixedWheels</code></a>. The <a href="bernhart.html">Bernhart page</a> shows which wheels are covered.</p>
+<p>Later results go further: every even hub with exactly two odd runs of 5s, unless both are a single 5 with at least two 6s on each side, and a 7 or a 9 ringed only by 6s. With one more theorem that checks small wheels one at a time, every wheel of 5s and 6s whose ring has at most 14 faces is covered. In particular, a 7 whose neighbors are all 5s and 6s cannot occur. The odd-hub and the two-run results are ours as far as we know; the rest is classical, and the Lean proofs are ours.</p>
+<p class="where">Lean: <code>Wheels.reducible_pair</code>, <code>Wheels.reducible_one</code>, <code>Wheels.reducible_six</code>, <code>Wheels.reducible_twoSix</code> and <code>Wheels.Single.reducible</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>; the later results are <code>one_hexagon</code>, <code>long_runs</code>, <code>one_pentagon</code>, <code>seven_hexagons</code> and <code>nine_hexagons</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Bernhart"><code>lean/Bernhart</code></a>. The <a href="bernhart.html">Bernhart page</a> shows which wheels are covered.</p>
 </div><figure class="fig" data-fig="mixed"></figure></div></section>
 
 <section id="frwheel"><div class="wrap lem"><div class="txt">
 <p class="kick">Franklin, 1922</p><h2>Franklin's wheels</h2>
 <p class="st">No hub of degree n ≥ 5 is ringed by two neighboring 5s and n − 2 sixes.</p>
-<p>This is the simplest mixed wheel: one “55” and the rest 6s. Franklin proved the even case; one Kempe statement covers every n. Three of these wheels are among the 633 configurations of the 1997 proof.</p>
-<p class="where">Lean: <code>not_embed_fr</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/MixedWheels"><code>lean/Extras/MixedWheels</code></a>.</p>
+<p>This is the simplest mixed wheel: one “55” and the rest 6s. Franklin proved the even case. Three of these wheels are among the 633 configurations of the 1997 proof.</p>
+<p><strong>By hand.</strong> Merge the hub with every second 6 and with every outer country that touches two neighbors of the hub, except the one between the two 5s. Color the smaller map and undo the merge. Those outer countries and the hub are all gray, and each neighbor of the hub has two colors left. They can be colored unless n is odd and all the remaining outer countries have the same color, say pink. Call the last two colors teal and amber.</p>
+<ul>
+<li>If some pink-and-teal chain meets some of the pink outer countries but not all of them, swap it. They no longer all match, so the neighbors can be colored.</li>
+<li>Otherwise all the pink ones lie on one chain. Pick either place where a 5 meets a 6. That chain fences off the gray outer country there, so swap it from gray to amber and nothing else on the ring changes. Now the hub takes pink, that 5 takes gray, and the other neighbors alternate teal and amber, with teal at that 6.</li>
+</ul>
+<p class="where">Lean: <code>no_franklin_wheel</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>, which follows this argument step by step.</p>
 </div><figure class="fig" data-fig="frwheel"></figure></div></section>
 
 <section class="grp" id="g-few"><div class="wrap"><h2>Euler’s count: small degrees can’t all fit</h2><p class="small">A minimal counterexample cannot keep all its degrees small. Each result names a kind of map it cannot be.</p></div></section>
@@ -175,34 +180,34 @@ section[id]{scroll-margin-top:90px}
 <section id="euler"><div class="wrap lem"><div class="txt">
 <p class="kick">Errera, Franklin, Winn</p><h2>No map where every country has fewer than 7 neighbors</h2>
 <p class="st">Some country has seven or more neighbors.</p>
-<p>If not, Euler’s formula gives a 5, and a short case tree around it always reaches one of five configurations that cannot occur, one of them the 5 ringed by five 6s. No charge moving is needed.</p>
+<p>Euler’s formula gives a 5, and by <a href="#winn">Winn’s lemma</a> that 5 borders a country with seven or more neighbors. No charge moving is needed.</p>
 <p>Errera, Franklin and Winn proved this by hand; the Lean proof is ours.</p>
-<p class="where">Lean: <code>minimalCounterExample_<wbr>has_arity_ge_seven</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/WinnMayer"><code>lean/Extras/WinnMayer</code></a>.</p>
+<p class="where">Lean: <code>WinnMayer.has_seven</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="euler"></figure></div></section>
 
 <section id="mayer"><div class="wrap lem"><div class="txt">
 <p class="kick">Mayer, 1975</p><h2>No map of 5s, 6s and separated 7s</h2>
 <p class="st">Some country has eight or more neighbors, or two 7s share a border.</p>
-<p>If not, every 7 is ringed by 5s and 6s. Two rules move charge from each 5 to a neighboring 7, and any country still positive sits in one of 12 configurations that cannot occur: 11 from the 1997 proof and the 5 ringed by five 6s.</p>
+<p>If not, every 7 is ringed by 5s and 6s. Two rules move charge from each 5 to a neighboring 7, and any country still positive sits in a configuration that cannot occur. Winn’s lemma and this theorem share a list of 18 configurations.</p>
 <p>Mayer proved this by hand; the Lean proof, its configuration list and its two rules are ours.</p>
-<p class="where">Lean: <code>minimalCounterExample_<wbr>big_or_adjacent_<wbr>sevens</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/WinnMayer"><code>lean/Extras/WinnMayer</code></a>.</p>
+<p class="where">Lean: <code>WinnMayer.Mayer.<wbr>big_or_adjacent_<wbr>sevens</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="mayer"></figure></div></section>
 
 <section id="heesch"><div class="wrap lem"><div class="txt">
 <p class="kick">Heesch, 1972</p><h2>No map of only 5s and 7s</h2>
 <p class="st">Not every country can have degree 5 or 7.</p>
-<p><b>Heesch's theorem (1972), formally verified. Our proof needs 17 of his 19 configurations; we are not aware of an earlier proof with fewer.</b></p>
-<p>Heesch listed 19 configurations of 5s and 7s that cannot occur, and moved charge between clusters of 5s to show every such map contains one. We prove all 19 in Lean. R8 and R13 need a merge across four borders; R19, which Kempe chains alone do not handle as printed, needs a merge across one. The counting step uses a simpler version of his rule and only 17 configurations: R11 and R15 are not needed. We have not shown that 17 is the fewest. A Lean program searches the case tree during the build (about 8,500 splits), and the Lean kernel checks every split.</p>
-<p class="where">Lean: <code>heesch_reducible</code> and <code>heesch_no6</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Heesch"><code>lean/Extras/Heesch</code></a>.</p>
+<p><b>Heesch's theorem (1972), formally verified.</b></p>
+<p>Heesch listed 19 configurations of 5s and 7s that cannot occur, and moved charge between clusters of 5s to show every such map contains one. We prove all 19 in Lean. R8 and R13 need a merge across four borders; R19, which Kempe chains alone do not handle as printed, needs a merge across one. Our counting step moves charge in another way, by the 32 rules of the 1997 proof, and uses 17 configurations: eleven of his nineteen and six from the 1997 list. Lean searches round a 5 and round a 7 during the build, and its kernel checks every case.</p>
+<p class="where">Lean: <code>Heesch.nineteen_reducible</code> and <code>Heesch.not_only_five_seven</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="heesch"></figure></div></section>
 
-<section class="grp" id="g-kempe"><div class="wrap"><h2>When Kempe chains are not enough</h2><p class="small">A configuration is D-reducible when Kempe chain swaps alone turn every coloring of its ring into one that fits inside. These results, mostly from Stromquist’s 1975 thesis, show when that cannot work.</p></div></section>
+<section class="grp" id="g-kempe"><div class="wrap"><h2>When Kempe chains are not enough</h2><p class="small">A configuration is D-reducible when Kempe chain swaps alone turn every coloring of its ring into one that fits inside. These results, mostly from Stromquist’s 1975 thesis, show when that cannot work. The last one is a piece where counting gets further.</p></div></section>
 
 <section id="ext2"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>2-extensions</h2>
 <p class="st">Pull one ring country inside, so the ring grows by one. The new configuration is D-reducible exactly when the old one is.</p>
 <p>The picture shows the step. Starting from a single 5 and repeating it gives the n−4 fan (next section).</p>
-<p class="where">Lean: <code>stromquist_two_extension</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Fan4"><code>lean/Extras/Fan4</code></a>.</p>
+<p class="where">Lean: <code>stromquist_two_extension</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="ext2"></figure></div></section>
 
 <section id="fan4"><div class="wrap lem"><div class="txt">
@@ -210,51 +215,77 @@ section[id]{scroll-margin-top:90px}
 <p class="st">A hub of degree n next to n − 4 consecutive 5s is never D-reducible, for any n ≥ 5. For n ≥ 6, merging countries first does not help either, unless something is left inside.</p>
 <p>A single 5 is not D-reducible: some ring coloring can never be swapped into one that fits. Each bigger fan is a 2-extension of the one before, so none of them is D-reducible either.</p>
 <p>Merging across borders first does not help, as long as nothing is left inside. For every n ≥ 6, however the ring is closed up, some ring coloring that does not fit survives (C*-irreducibility, in Stromquist’s terms). We are not aware of this being stated or proved before for every n; we give a proof. A Lean program builds the finite set of ring states reached by every way of closing up the ring, and the kernel checks it. For n = 5 this is checked by computer search only, not in Lean.</p>
-<p class="where">Lean: <code>fan4_not_dred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Fan4"><code>lean/Extras/Fan4</code></a>, and <code>port_fan4_not_dred</code> for the port's configuration maps. The C*-irreducibility is <code>fan4_cstar_irred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/FanCStar"><code>lean/Extras/FanCStar</code></a>.</p>
+<p class="where">Lean: <code>fan4_not_dred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>, and <code>fan4_not_dred_graph</code> for the fan as a graph. The C*-irreducibility is <code>FanCStar.fan4_cstar_irred</code>.</p>
 </div><figure class="fig" data-fig="fan4"></figure></div></section>
 
 <section id="ext3"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>3-extensions</h2>
 <p class="st">Pull one ring country inside so that it touches five ring countries in a row; the ring grows by two. If the old configuration cannot be handled by merging borders and Kempe chains together (it is C*-irreducible), neither can the new one.</p>
-<p>This is Stromquist’s Theorem 4. One of the two cases in his proof appears to miss a configuration: a far ring country joined to all five touched ones. The Lean proof fixes this. It treats the ways of closing up the ring as moves in a game; a Lean program solves the game during the build (3,056 positions) and writes a 75-position winning strategy, which the kernel checks for every ring size.</p>
-<p class="where">Lean: <code>stromquist_thm4_all</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p>This is Stromquist’s Theorem 4. One of the two cases in his proof appears to miss a configuration: a far ring country joined to all five touched ones. The Lean proof fixes this. It treats the ways of closing up the ring as moves in a game; a Lean program solves the game during the build and writes a 75-position winning strategy, which the kernel checks for every ring size.</p>
+<p class="where">Lean: <code>stromquist_thm4_all</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="ext3"></figure></div></section>
 
 <section id="onered"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>Reducers with no inside</h2>
 <p class="st">A 2-extension also keeps a weaker property: having no reducer that leaves nothing inside. So the n−4 fan has no such reducer, for any n ≥ 5.</p>
 <p>This is Stromquist’s Theorem 5. The proof follows chains of nested ring edges and swaps colors on all but the outermost ones. A square (a country with four neighbors) does have such a reducer, and Lean checks that as a control.</p>
-<p class="where">Lean: <code>one_irred_ext2</code> and <code>fan4_oneIrred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>one_irred_ext2</code> and <code>fan4_oneIrred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="onered"></figure></div></section>
 
 <section id="legger"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>The 5-legger</h2>
 <p class="st">If one inside country touches five ring countries, the configuration is not D-reducible.</p>
 <p>Any coloring that fits inside leaves those five ring countries one color short, since the inside country uses it. Stromquist’s interior image theorem then compares it with the pentagon, which is not D-reducible. The gradient theorem, where one ring country splits in two, is in the same file.</p>
-<p class="where">Lean: <code>interior_image</code>, <code>five_legger</code> and <code>gradient</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>interior_image</code>, <code>five_legger</code> and <code>gradient</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="legger"></figure></div></section>
 
 <section id="triad"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>The triad</h2>
 <p class="st">Three 5s that all touch each other (the triad) are not D-reducible, and neither is any configuration with an inside triangle that plays the same role.</p>
 <p>The proof gives 81 ring colorings that Kempe swaps can never make fit. Everything built from the pentagon and the triad by 2-extensions, rotations and interior images is also not D-reducible; Lean proves this for the whole family at once.</p>
-<p class="where">Lean: <code>triad_not_dred</code>, <code>interior_triad</code> and <code>constructible_not_dred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>triad_not_dred</code>, <code>interior_triad</code> and <code>constructible_not_dred</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="triad"></figure></div></section>
 
 <section id="replace"><div class="wrap lem"><div class="txt">
 <p class="kick">Stromquist, 1975</p><h2>Replacement</h2>
 <p class="st">If a configuration splits at one inside country into two wings, and neither wing is D-reducible, the whole is not D-reducible.</p>
 <p>Bad ring colorings of the two wings glue together at the shared country into a bad ring coloring of the whole. Special cases: a pair of 5s hanging from one country, and countries where two or three wings meet (2-leggers and 3-leggers).</p>
-<p class="where">Lean: <code>replacement</code>, <code>hanging_pair</code>, <code>two_legger</code> and <code>three_legger</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Lemmas"><code>lean/Extras/Lemmas</code></a>.</p>
+<p class="where">Lean: <code>replacement</code>, <code>hanging_pair</code>, <code>two_legger</code> and <code>three_legger</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>.</p>
 </div><figure class="fig" data-fig="replace"></figure></div></section>
 
-<section class="grp" id="g-color"><div class="wrap"><h2>Other coloring results</h2><p class="small">Not about the four color theorem's own cases, but built on a Lean model of maps.</p></div></section>
+<section id="fusion"><div class="wrap lem"><div class="txt">
+<p class="kick">After Allaire and Swart, 1978</p><h2>Fusion</h2>
+<p class="st">An inside country that touches the ring cuts a configuration into sectors. If no sector is D-reducible, the whole is not D-reducible.</p>
+<p>The country must touch at least three ring countries, or at least four if they are all in a row. Each sector is a smaller configuration with its own ring: the shared country, the two ring countries it touches on either side, and the stretch of ring between them. The proof takes a set of ring colorings that defeats Kempe swaps in each sector and glues these sets around the shared country into one set for the whole ring.</p>
+<p>This is a version of <a href="references.html#AllaireSwart">Allaire and Swart’s Conjecture A</a> for Kempe chains alone. It says nothing about configurations that are reducible only after merging countries. We have not found this case proved elsewhere, but we have not made a full literature search.</p>
+<p class="where">Lean: <code>fused</code> and <code>fusion</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Fusion"><code>lean/Extras/Fusion</code></a>. Controls: a single 5 is not D-reducible, a single 4 is.</p>
+</div><figure class="fig" data-fig="fusion"></figure></div></section>
+
+<section id="as5665"><div class="wrap lem"><div class="txt">
+<p class="kick">A question from Allaire and Swart, 1978</p><h2>A 7 next to 5, 6, 6, 5</h2>
+<p class="st">A 7 with neighbors 5, 6, 6, 5 in a row is reducible.</p>
+<p>Allaire and Swart write it 7[5665] and call it “of some interest”. Their tables mark it as not reducible, on the strength of a conjecture (their Conjecture B), but they add that it may turn out to be reducible after all. It is.</p>
+<p>Kempe chain swaps alone do not settle it, and our searches found no contraction that does. The proof uses <a href="reducibility.html#blockcount">block counting</a>, which looks at all the colorings of the outside map at once. That rules out more ring colorings, and then a contraction that erases three borders is enough. It is the piece BC1 on the <a href="reducibility.html#blockcount">Reducibility page</a>. This does not disprove Conjecture B, which is about ordinary Kempe chain reductions.</p>
+<p>Ten of the 633 configurations of the 1997 proof contain it, so this one piece replaces all ten. We have not found an earlier proof, but our search of the literature after 1978 is not complete. Source: <a href="references.html#AllaireSwart">Allaire and Swart</a>, section 8.</p>
+<p class="where">Lean: <code>FCT.Cfg.usable648</code>, which the build makes for line 648 of the table of configurations, in <a href="https://github.com/jepatti/four-color/tree/main/lean/Proofs/4CT_20261222"><code>lean/Proofs/4CT_20261222</code></a>, where it is part of the proof from 600 configurations. Lean finds the weights for counting while it builds.</p>
+</div><figure class="fig" data-fig="as5665"></figure></div></section>
+
+<section class="grp" id="g-color"><div class="wrap"><h2>Other coloring results</h2><p class="small">Not needed for the four color theorem itself.</p></div></section>
+
+<section id="riordan"><div class="wrap lem"><div class="txt">
+<p class="kick">After Birkhoff and Lewis, 1946</p><h2>Ring equations and Riordan numbers</h2>
+<p class="st">Take a ring of n countries around any map. For each coloring of the ring, count the ways to color the map inside. These counts always satisfy the same linear equations, and the equations leave exactly as many free values as the n-th Riordan number.</p>
+<p>For rings of 3 to 8 countries that is 1, 3, 6, 15, 36 and 91. No other linear equation holds for every map. The proof writes the four colors as 2 × 2 matrices; the equations then say that the counts do not change when space is rotated.</p>
+<p>Two more facts are proved with it. The equations also hold when only the colorings of one Kempe class are counted (those linked by Kempe swaps). And at ring 12, equations that each look at only four ring countries are not enough: Lean checks a function that satisfies all of those but breaks the full ones.</p>
+<p>The sizes 3, 6 and 15 are in earlier work (<a href="references.html#Marcotte">Marcotte</a>), and the general count may follow from known results on chromatic joins (<a href="references.html#Tutte">Tutte</a>; <a href="references.html#CautisJackson">Cautis and Jackson</a>). We have not made a full literature search and do not claim it is new.</p>
+<p class="where">Lean: <code>finrank_sol</code> (the count), <code>span_pl</code> (no other equation), <code>kempe_sol</code> and <code>four_not_enough</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Riordan"><code>lean/Extras/Riordan</code></a>. Control: four countries that all touch each other, taken in crossing order, break the equations.</p>
+</div><figure class="fig" data-fig="riordan"></figure></div></section>
 
 <section id="thomassen"><div class="wrap lem"><div class="txt">
 <p class="kick">Thomassen, 1994</p><h2>Five colors from any lists</h2>
 <p class="st">Give every country of a map its own list of five colors. Each country can then take a color from its list so that neighbors always differ.</p>
 <p>Thomassen proved a stronger claim by induction. Two neighboring countries on the outside are already colored, every other outside country has a list of 3 and every inside one a list of 5. Each step either cuts the map into two smaller maps of the same kind, or sets one outside country aside and puts it back at the end. The drawing runs the proof on a small map: circles are countries, lines join neighbors, and the dots under each country are its list. We prove it first for maps where three borders meet at every corner, then for every map by cutting each corner off into a small new country.</p>
-<p class="where">Lean: <code>five_choosable_map</code> (the cubic case is <code>five_choosable_cubic</code>) in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Thomassen"><code>lean/Extras/Thomassen</code></a>, on our own Lean model of maps. Controls: the tetrahedron and the octahedron satisfy the theorem's hypotheses; the torus map below fails it, as it must.</p>
+<p class="where">Lean: <code>five_choosable_map</code> (the cubic case is <code>five_choosable_cubic</code>) in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>, on our own Lean model of maps. Controls: the tetrahedron and the octahedron satisfy the theorem's hypotheses; the torus map below fails it, as it must.</p>
 </div><figure class="fig" id="thomfig"><svg viewBox="0 20 440 330" role="img" aria-label="Thomassen's proof, step by step, on a small map"></svg><div class="tbtn" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 4px"></div><figcaption aria-live="polite"></figcaption></figure>
 </div></section>
 
@@ -262,7 +293,7 @@ section[id]{scroll-margin-top:90px}
 <p class="kick">Heawood, 1890</p><h2>Seven countries on a torus</h2>
 <p class="st">On a torus, seven countries can all touch each other, so they need seven colors.</p>
 <p>The repeating hexagon pattern wraps onto a torus as just seven countries (click a hexagon: its six neighbors are always the six others). The map has no bridge and three borders meet at every corner, but Euler's count fails: darts plus twice the number of pieces is 44, while edges, corners and countries add up to 21 + 14 + 7 = 42. So it is a map our theorems must not apply to, and it shows their planarity hypothesis cannot be dropped.</p>
-<p class="where">Lean: <code>hw_not_planar</code> and <code>hw_not_five</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras/Thomassen"><code>lean/Extras/Thomassen</code></a>; Lean builds the map from its rotation system and computes every count itself.</p>
+<p class="where">Lean: <code>hw_not_planar</code> and <code>hw_not_five</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>; Lean builds the map from its rotation system and computes every count itself.</p>
 </div><figure class="fig" id="torusfig"><svg viewBox="0 0 420 300" role="img" aria-label="Seven countries on a torus, all touching"></svg><figcaption>Click a hexagon.</figcaption></figure></div></section>
 <style>
 #thomfig .tbtn button{font:600 13px system-ui,sans-serif;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--rule);background:#fff;color:inherit;cursor:pointer}
@@ -355,11 +386,9 @@ drawH();
 <div class="cj">
 <div><h3>Kempe-class floor <span class="pill so">SEARCH-ONLY</span></h3><p>Ours. At a country of degree d, every class of colorings linked by Kempe swaps contains at least a 2<sup>3−d</sup> share of colorings that extend. True on every map with up to 24 countries. The bound for d = 5 would imply the four color theorem.</p></div>
 <div><h3>Kempe locking needs a diamond</h3><p>Tilley's conjecture: a map where Kempe swaps get stuck must contain Birkhoff's diamond (four 5s). If true, it gives a short proof of the four color theorem.</p></div>
-<div><h3>Ring equations and Riordan numbers <span class="pill so">SEARCH-ONLY</span></h3><p>The ring colorings left after the Birkhoff–Lewis equations number 3, 6, 15, 36, 91 for rings of 4 to 8 countries, the Riordan numbers; checked to ring 10. A count for every ring size is open.</p></div>
-<div><h3>Fusion without contraction</h3><p>A version of Allaire and Swart's Conjecture A for Kempe chains alone: lowering a degree keeps D-reducibility. Two proof routes have failed; a proof would need to combine at least two sectors of the ring.</p></div>
 </div>
 </div></section>
-<script>(function(){
+<script src="contract.js"></script><script>(function(){
 const NS='http://www.w3.org/2000/svg';
 const COL={5:'#e9604f',6:'#f2b600',7:'#3a78d8',x:'#ecebe6',r:'#fff'};
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
@@ -386,6 +415,14 @@ function txt(s,x,y,t,o){const e=el('text',Object.assign({x,y,'text-anchor':'midd
 function ringBox(s,cx,cy,R,n){const P=ring(cx,cy,R,n);for(let i=0;i<n;i++)line(s,P[i],P[(i+1)%n],{stroke:'#c9c5bb'});return P;}
 
 const F={
+as5665(f){const s=el('svg',{viewBox:'-1.12 -1.12 2.24 2.24',role:'img','aria-label':'A 7 with neighbors 5, 6, 6, 5 in a row, inside a ring of ten countries'});f.appendChild(s);
+ const P=[[-0.2284,-0.314],[-0.5252,0.1774],[-0.018,0.4666],[0.4495,0.1272],[0.3309,-0.4445],[-0.0165,-0.9999],[0.5811,-0.8138],[0.9527,-0.3037],[0.9493,0.3145],[0.5874,0.8092],[0.0048,1],[-0.5839,0.8118],[-0.9538,0.3002],[-0.9456,-0.3254],[-0.5874,-0.8092]];
+ const E=[[0,1],[0,2],[0,3],[0,4],[0,5],[0,13],[0,14],[1,2],[1,11],[1,12],[1,13],[2,3],[2,9],[2,10],[2,11],[3,4],[3,7],[3,8],[3,9],[4,5],[4,6],[4,7]];
+ for(let i=0;i<10;i++)E.push([5+i,5+(i+1)%10]);
+ const o=Contraction.of({pos:Object.assign({},P),edges:E},[[0,2],[1,11],[2,9]]),bar=document.createElement('div');bar.className='seg';
+ const T=['7[5665]: a 7 and four of its neighbors, inside a ring of ten (gray).','Erase the three dotted borders, and countries of one color become one.','15 countries became 12. The numbers show the sides that are left.'];
+ ['Piece','Erase borders','After'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i);bar.appendChild(b)});f.appendChild(bar);cap(f,'');
+ const go=i=>{Contraction.show(s,o,i,true);[...bar.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));f.querySelector('figcaption').textContent=T[i]};go(1);},
 discharge(f){const s=svg(f,300,250,'Starting charges and transfers');
  const A=[[60,70],[150,40],[240,80],[80,180],[200,190],[150,120]],D=[5,7,5,6,8,5];
  [[0,1],[1,2],[0,5],[1,5],[2,5],[0,3],[3,5],[3,4],[4,5],[2,4]].forEach(([i,j])=>line(s,A[i],A[j],{stroke:'#d8d4cb'}));
@@ -464,12 +501,35 @@ replace(f){const s=svg(f,300,250,'Replacement');const v=[150,125];
  el('ellipse',{cx:150,cy:70,rx:72,ry:55,fill:'#ebf2fb',stroke:'#9a968c'},s);el('ellipse',{cx:150,cy:180,rx:72,ry:55,fill:'#fcefed',stroke:'#9a968c'},s);
  txt(s,150,56,'wing C',{fill:'#191919','font-weight':600});txt(s,150,200,'wing A',{fill:'#191919','font-weight':600});
  node(s,v,'x',13);txt(s,196,129,'shared country',{'text-anchor':'start'});
- cap(f,'Two wings joined at one country. Neither wing D-reducible means the whole is not.');}
+ cap(f,'Two wings joined at one country. Neither wing D-reducible means the whole is not.');},
+fusion(f){const s=svg(f,300,260,'Fusion: an inside country cuts the configuration into three sectors');const c=[150,124],P=ring(150,124,100,9);
+ const FILL=['#ebf2fb','#fcefed','#ecf6f0'];
+ [0,3,6].forEach((a,k)=>{const Q=[c,P[a],P[a+1],P[a+2],P[(a+3)%9]];el('path',{d:'M'+Q.map(q=>q.join(',')).join(' L')+' Z',fill:FILL[k]},s);});
+ for(let i=0;i<9;i++)line(s,P[i],P[(i+1)%9],{stroke:'#c9c5bb'});
+ [0,3,6].forEach(a=>{const t=-Math.PI/2+2*Math.PI*(a+1.5)/9,h=[150+56*Math.cos(t),124+56*Math.sin(t)];
+  line(s,c,h);[a,a+1,a+2,(a+3)%9].forEach(i=>line(s,h,P[i]));node(s,h,5,13);});
+ [0,3,6].forEach(a=>line(s,c,P[a],{stroke:'#191919','stroke-width':3.2}));
+ P.forEach(p=>node(s,p,'r',8));node(s,c,6,15);
+ cap(f,'The 6 touches three ring countries (bold) and cuts the inside into three sectors, each a single 5. A 5 is not D-reducible, so neither is this configuration.');},
+riordan(f){const s=svg(f,300,250,'Non-crossing groupings of points on a circle');const g=el('g',{},s);
+ const w=document.createElement('label');w.className='sl';w.innerHTML='ring of <b>5</b> <input type=range min=3 max=7 value=5 aria-label="ring size">';f.appendChild(w);
+ // all ways to group 0..n-1 with no crossing and no group of one
+ const parts=n=>{const out=[],go=(i,B)=>{if(i===n){if(B.every(b=>b.length>1))out.push(B.map(b=>b.slice()));return;}
+   for(const b of B){const l=b[b.length-1];if(B.every(d=>d===b||!(d[0]<l&&d[d.length-1]>l))){b.push(i);go(i+1,B);b.pop();}}
+   B.push([i]);go(i+1,B);B.pop();};go(0,[]);return out;};
+ const c=document.createElement('figcaption');const FILL=['#3a78d8','#e9604f','#f2b600'];
+ const draw=n=>{g.innerHTML='';const L=parts(n),C=n<4?1:n<6?3:n<7?5:8,R=Math.ceil(L.length/C),u=Math.min(290/C,240/R),r=Math.min(u*.36,44),q=n>6?2:3.4;
+  L.forEach((B,k)=>{const x=150+(k%C-(C-1)/2)*u,y=125+(Math.floor(k/C)-(R-1)/2)*u,P=ring(x,y,r,n);
+   el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#d8d4cb'},g);
+   B.forEach((b,m)=>{const col=FILL[m%3];el('path',{d:'M'+b.map(i=>P[i].map(v=>v.toFixed(1)).join(',')).join(' L')+' Z',fill:col,'fill-opacity':.25,stroke:col,'stroke-width':n>6?1.5:2.2,'stroke-linejoin':'round'},g);
+    b.forEach(i=>el('circle',{cx:P[i][0],cy:P[i][1],r:q,fill:col},g));});});
+  w.querySelector('b').textContent=n;c.innerHTML=`<b>${L.length}</b> free value${L.length>1?'s':''} at ring ${n}: one for each way to sort ${n} points on a circle into groups of two or more that do not cross.`;};
+ w.querySelector('input').addEventListener('input',e=>draw(+e.target.value));draw(5);f.appendChild(c);}
 };
 document.querySelectorAll('figure.fig[data-fig]').forEach(f=>{const k=f.dataset.fig;if(F[k])F[k](f);});
 })();
 </script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body>
 </html>

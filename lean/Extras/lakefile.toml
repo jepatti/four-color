@@ -1,0 +1,54 @@
+name = "Extras"
+version = "0.1.0"
+defaultTargets = ["Lemmas", "FanCStar", "Wheels", "FranklinWheel", "WinnMayer", "Heesch", "Thomassen"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+
+[[require]]
+name = "Families"
+path = "../Families"
+
+# color sums round a ring, and words of brackets that match them
+[[lean_lib]]
+name = "Traces"
+
+# the searches, compiled
+[[lean_lib]]
+name = "Gen"
+precompileModules = true
+
+[[lean_lib]]
+name = "Lemmas"
+
+[[lean_lib]]
+name = "FanCStar"
+
+# searches around a face of a minimal counterexample
+[[lean_lib]]
+name = "Around"
+
+# the theorems of Winn and Mayer
+[[lean_lib]]
+name = "WinnMayer"
+
+# hubs whose neighbors are pentagons and hexagons
+[[lean_lib]]
+name = "Wheels"
+
+# n - 2 hexagons and two pentagons round a hub, by a hand proof
+[[lean_lib]]
+name = "FranklinWheel"
+
+# maps whose faces have 5 or 7 sides
+[[lean_lib]]
+name = "Heesch"
+
+# every planar map can be colored from lists of five colors
+[[lean_lib]]
+name = "Thomassen"

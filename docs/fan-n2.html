@@ -35,10 +35,8 @@ ol.moves{padding-left:1.3em} ol.moves li{margin:8px 0}
 svg text{font:600 14px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .e{stroke:var(--edge);stroke-width:1.5;fill:none}
 .e.faded{stroke-dasharray:3 5;opacity:.45}
-.mg{stroke:var(--accent);stroke-width:3;stroke-dasharray:7 5;fill:none}
 .ck{stroke:var(--accent);stroke-width:6;fill:none;stroke-linecap:round;opacity:.85}
 .hyp{stroke:var(--bad);stroke-width:4;stroke-dasharray:8 6;fill:none}
-.mg2{stroke:var(--amb);stroke-width:3;stroke-dasharray:7 5;fill:none}
 .ch1{stroke:var(--fg);stroke-width:3.5;stroke-dasharray:1 7;stroke-linecap:round;fill:none}
 .ch2{stroke:var(--accent);stroke-width:3;stroke-dasharray:9 5;fill:none}
 .n circle.b{stroke:var(--fg);stroke-width:1.5}
@@ -86,15 +84,15 @@ main p,main li,figcaption{overflow-wrap:break-word}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html" aria-current="page">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html" aria-current="page">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header class="famhead"><div class="wrap">
 <p class="fh-kick">Families · n−2 fan</p>
 <h1>The n−2 fan is reducible for every hub degree</h1>
 <p class="fh-lede">In a smallest map that needs five colors, no country with n ≥ 6 neighbors has n − 2 pentagons in a row among them. This page is the proof a person can follow: for <b>even</b> n one merge and then greedy coloring (Franklin, 1922); for <b>odd</b> n a different merge and at most two Kempe swaps. Both arguments are the same for every n.</p>
 <div class="fh-novel"><span class="fh-nh">We are not aware of an earlier written proof of the odd case</span>The even case is Franklin's 1922 theorem, and Winn (1940) states the fan as known for every n &gt; 7. Our contribution is a short hand proof for odd n with at most two Kempe swaps, and a Lean proof for every n ≥ 6.</div>
-<div class="fh-stats"><div><b>Every n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fan_n2</code>, standard axioms only</span></div><div><b>Even n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fanEven</code>: one edge flip, then Franklin's 1922 merge and greedy coloring, no swaps</span></div><div><b>Odd n ≥ 7</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_fanOdd</code>: one merge, at most two Kempe swaps</span></div></div>
+<div class="fh-stats"><div><b>Every n ≥ 6</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>Fan2.reducible</code>, standard axioms only</span></div><div><b>Even n</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">14 classes of colorings, at most 3 rounds of swaps; the hand proof below needs no swap</span></div><div><b>Odd n</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">17 classes, at most 2 rounds, with the merge of section 6</span></div></div>
 </div></header>
 <main>
 <div class="nbar" id="nbar"><label for="nall"><b>Hub size n = <span id="nallv">8</span></b> <span id="nallp" class="np"></span></label><input type="range" id="nall" min="6" max="12" step="1" value="8" aria-label="Hub size n"><span class="nh">Every drawing and both try-it panels follow this.</span></div>
@@ -113,7 +111,8 @@ main p,main li,figcaption{overflow-wrap:break-word}
   <li><b>Un-merge.</b> We now have a proper coloring of everything except the pentagons, in which h, e, r₂, r₄, …, f are all gray.</li>
 </ol>
 <figure>
-  <svg id="fig2" role="img" aria-label="The pentagons are removed and h is joined to e, r2, r4 and f, which all become one gray country."></svg>
+  <svg id="fig2" role="img" aria-label="The pentagons are removed and h is joined to e, r2, r4 and f, which all become one country."></svg>
+  <div class="bar" role="group" aria-label="Step"><button id="m1a">The merge</button><button id="m1b">After</button></div>
   <figcaption id="cap2"></figcaption>
 </figure>
 <p><b>Why this helps.</b> A pentagon touches h, the two pentagons beside it, and two outer countries. One of those two outer countries is always gray, the same as h. So apart from its fellow pentagons, each pentagon sees only gray and <i>one</i> other color. The pentagons pair up: v₁ and v₂ share r₁, v₃ and v₄ share r₃, and so on.</p>
@@ -150,7 +149,8 @@ main p,main li,figcaption{overflow-wrap:break-word}
 <p>The second merge was found by a computer search over <i>every</i> way of merging countries round the hole (1.3 million of them at n = 11), measuring for each how many swaps its worst coloring needs. At n = 11 exactly one merge, with its mirror image, is best: it needs only two swaps. The same merge needs two swaps at n = 7, 9, 11 and 13 as well. Here it is.</p>
 <figure>
   <svg id="fig8" role="img" aria-label="The second merge for n = 9: h2 is joined to r1, and h is joined to r3, r5 and f."></svg>
-  <figcaption><b>The second merge (n = <span id="n8">9</span>).</b> Two groups instead of one. h₂ is joined to r₁ (amber dashes), and h is joined to r₃, r₅, …, f (blue dashes). So h₂ and r₁ get one color, call it amber, and h, r₃, r₅, …, f get another, gray. The joins do not cross, so the map stays flat.</figcaption>
+  <div class="bar" role="group" aria-label="Step"><button id="m2a">The merge</button><button id="m2b">After</button></div>
+  <figcaption><b>The second merge (n = <span id="n8">9</span>).</b> Two groups instead of one. h₂ is joined to r₁ (amber), and h is joined to r₃, r₅, …, f (blue). So h₂ and r₁ get one color, call it amber, and h, r₃, r₅, …, f get another, which we call gray, as in the pictures below. The joins do not cross, so the map stays flat.<span id="cap8"></span></figcaption>
 </figure>
 <p><b>What this buys.</b> With the first merge the trouble was at the far end. With this one the pentagons can always be colored <i>unless e and r₂ have the same color</i>, and then the trouble is right at the start: v₁ and v₂ both need the same color. A problem in one small corner is something Kempe swaps can deal with.</p>
 <figure>
@@ -194,7 +194,7 @@ main p,main li,figcaption{overflow-wrap:break-word}
   <figcaption><b>Case C, after.</b> Both chains swapped: e is gray, r₅ pink, r₁ and r₄ teal. Now every pentagon has a color.</figcaption>
 </figure>
 </div>
-<p>That covers every possibility, and nothing in it depends on n. The full written proof is in our families paper (in preparation); the Lean proof is <code>not_embed_fanOdd</code> in <a href="https://github.com/jepatti/four-color/tree/main/lean/Families/Fan2"><code>lean/Families/Fan2</code></a>.</p>
+<p>That covers every possibility, and nothing in it depends on n. The full written proof is in our families paper (in preparation).</p>
 
 <h2>7. Why the merges are allowed</h2>
 <p>Merging is only legal if the merged countries are all different and no two of them touch (otherwise the merged country would border itself). This uses Birkhoff's facts about a smallest counterexample: a loop of 3 countries is always three countries meeting at a point, a loop of 4 has nothing on one side, and a loop of 5 has at most one country on one side.</p>
@@ -214,14 +214,14 @@ main p,main li,figcaption{overflow-wrap:break-word}
 <h2>8. How it is checked</h2>
 <div class="tw"><table>
 <tr><th>Part</th><th>Status</th></tr>
-<tr><td>Even n: Franklin's merge and greedy coloring (sections 2 to 4)</td><td><b>Hand proof</b> (Franklin 1922). <b>CHECKED</b> by brute force for n = 6, 8, …, 16, and the checker rejects a deliberately wrong criterion. <b>LEAN-PROVEN</b> for every even n (<code>not_embed_fanEven</code>).</td></tr>
-<tr><td>Odd n: the second merge and at most two swaps (section 6)</td><td><b>Hand proof.</b> <b>CHECKED</b> for n = 5 to 15 against every way the chains can link up (9.1 million cases), by a program independent of our reducibility engine; three deliberately wrong versions of the argument are rejected. <b>LEAN-PROVEN</b> for every odd n (<code>fan_core</code> for the coloring, <code>not_embed_fanOdd</code> for the whole statement).</td></tr>
+<tr><td>Even n: Franklin's merge and greedy coloring (sections 2 to 4)</td><td><b>Hand proof</b> (Franklin 1922). <b>CHECKED</b> by brute force for n = 6, 8, …, 16, and the checker rejects a deliberately wrong criterion. The theorem is <b>LEAN-PROVEN</b> for every even n, with a slightly different merge (section 9).</td></tr>
+<tr><td>Odd n: the second merge and at most two swaps (section 6)</td><td><b>Hand proof.</b> <b>CHECKED</b> for n = 5 to 15 against every way the chains can link up (9.1 million cases), by a program independent of our reducibility engine; three deliberately wrong versions of the argument are rejected. The theorem is <b>LEAN-PROVEN</b> for every odd n with this merge; Lean finds the swaps itself.</td></tr>
 <tr><td>The merges are allowed (section 7)</td><td><b>Hand proof</b>, and part of the Lean theorems for every n.</td></tr>
 </table></div>
 <h2>9. In Lean</h2>
-<p>Both parities are one theorem, <code>not_embed_fan_n2</code>, built on the Lean port of the four color proof with standard axioms only. The odd merge is one the port accepts directly. Franklin's even merge is not, so the Lean proof first flips one edge (the border between the last two pentagons) and then merges; the flip lemma holds for any map. How the port stores maps, and this fan as a worked example you can click, is on <a href="background.html#dartlab">Graph concepts</a>. Sources: <code>lean/Families/Fan2/</code>.</p>
+<p>Both parities are one theorem, <code>Fan2.reducible</code>, an instance of <a href="method.html">one theorem</a> that all our families use. Lean reads the ring colorings as words, sorts them into classes and finds a swap for each class. For odd n the merge is the one of section 6. For even n it is Franklin's without one country at the end of the fan: his full merge closes a triangle, which the shared theorem does not allow. That costs up to three rounds of swaps, where the hand proof needs none. How maps are stored, with this fan as a worked example you can click, is on <a href="background.html#dartlab">Graph concepts</a>. Sources: <a href="https://github.com/jepatti/four-color/tree/main/lean/Families"><code>lean/Families</code></a>.</p>
 </main>
-<script>
+<script src="contract.js"></script><script>
 (function(){
 const SUB='₀₁₂₃₄₅₆₇₈₉', CN=['gray','amber','teal','pink'];
 const sub=n=>String(n).split('').map(c=>SUB[+c]).join('');
@@ -252,8 +252,6 @@ function draw(svg,o){
   let s='';
   if(o.circuit){const c=o.circuit;for(let i=0;i+1<c.length;i++)s+=L(c[i],c[i+1],'ck');}
   for(const [a,b] of E)s+=L(a,b,'e'+((faded.has(a)||faded.has(b))?' faded':''));
-  if(o.merge)for(const x of o.merge)s+=L('h',x,'mg');
-  if(o.merge2){const A=P.h2,B=P.r1,Cc=g.at(156,1.1);s+=`<path class="mg2" d="M${A[0].toFixed(1)} ${A[1].toFixed(1)}Q${Cc[0].toFixed(1)} ${Cc[1].toFixed(1)} ${B[0].toFixed(1)} ${B[1].toFixed(1)}"/>`;}
   for(const [p,q,cl,bump] of (o.arcs||[])){const t0=g.A[p],t1=g.A[q];let d='';
     for(let k=0;k<=60;k++){const t=k/60,R=R2+bump*Math.min(1,2.2*Math.sin(Math.PI*t)),pt=g.at(R,t0+(t1-t0)*t);d+=(k?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1);}
     s+=`<path class="${cl}" d="${d}"/>`;}
@@ -276,15 +274,25 @@ function draw(svg,o){
   svg.innerHTML=s;
 }
 const grays=(d)=>{const m=d-2,T=['h'];for(let j=0;j<=m;j+=2)T.push('r'+j);return T;};
+// the merges as maps of countries; every pentagon goes to a merged country it touches
+function ctOpts(key){const two=key[0]==='b',d=+key.slice(1),g=geom(d),m=d-2,nm=['h','h2','h1'];for(let j=0;j<=m;j++)nm.push('r'+j);for(let i=1;i<=m;i++)nm.push('v'+i);
+  const id=x=>nm.indexOf(x),c=[],am=new Set(['h2','r1','v1'].map(id));
+  if(two){c.push([id('h2'),id('v1')],[id('v1'),id('r1')]);for(let i=2;i<=m;i++)c.push([0,id('v'+i)]);for(let j=3;j<=m;j+=2)c.push([id('v'+j),id('r'+j)])}
+  else{for(let i=1;i<=m;i++)c.push([0,id('v'+i)]);for(let j=0;j<=m;j+=2)if(!(d%2&&j===m))c.push([id('v'+Math.max(j,1)),id('r'+j)])}
+  return {p:nm.map(x=>g.P[x].map(v=>(v-C)/205)),e:g.E.map(e=>e.map(id)),c,hub:0,box:[C,C,205],col:v=>two&&am.has(v)?'#f0a020':'#4d8ff5',tag:v=>nm[v][0]==='v'?null:label(nm[v],m)};}
+const aft={1:false,2:false};
+function drawAfter(w,key,move){const b=x=>document.getElementById('m'+w+x),o=ctOpts(key),n=Contraction.count(o),svg=document.getElementById(w===1?'fig2':'fig8');b('b').textContent=`After: ${n} countries`;
+  b('a').setAttribute('aria-pressed',!aft[w]);b('b').setAttribute('aria-pressed',aft[w]);svg.setAttribute('viewBox','-8 -8 456 456');Contraction.show(svg,o,aft[w]?2:1,move===w);
+  return aft[w]?` <b>After:</b> ${o.p.length} countries became ${n}.`:'';}
+[1,2].forEach(w=>{document.getElementById('m'+w+'a').onclick=()=>{aft[w]=false;drawTop(topD)};document.getElementById('m'+w+'b').onclick=()=>{const go=!aft[w];aft[w]=true;drawTop(topD,go?w:0)}});
+let topD=8;
 // static figures
-function drawTop(d){const m=d-2;
+function drawTop(d,move){const m=d-2;topD=d;
   draw(document.getElementById('fig1'),{d});
-  const T=grays(d),f={};T.forEach(x=>f[x]=0);const fd=new Set();for(let i=1;i<=m;i++)fd.add('v'+i);
-  draw(document.getElementById('fig2'),{d,fill:f,faded:fd,merge:T.slice(1)});
+  const T=grays(d);
   const nm=T.slice(1).map(x=>x==='r0'?'e':x===('r'+m)?'f':x.replace(/r(\d+)/,(_,k)=>'r'+String(k).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]))).join(', ');
-  document.getElementById('cap2').innerHTML=`<b>The merge (n = ${d}).</b> The pentagons are gone (faint). The dashed blue lines join h to ${nm}: these become one country, so they end up with one color. `+(d%2?`n is odd, so the last country f cannot join: it touches r<sub>${m-1}</sub>, which is already merged. Section 5 shows what goes wrong.`:`Because n is even, the last country f is one of them. That is the whole reason even n is easy.`);
-  const o=d%2?d:Math.min(d+1,11),mo=o-2,fd8=new Set(),f8={h:0,h2:1,r1:1},mg=[];for(let i=1;i<=mo;i++)fd8.add('v'+i);for(let j=3;j<=mo;j+=2){f8['r'+j]=0;mg.push('r'+j)}
-  draw(document.getElementById('fig8'),{d:o,fill:f8,faded:fd8,merge:mg,merge2:true});document.getElementById('n8').textContent=o;
+  document.getElementById('cap2').innerHTML=`<b>The merge (n = ${d}).</b> Erase the dotted borders. The pentagons are gone, and h is joined to ${nm}: these become one country (blue), so they end up with one color. `+(d%2?`n is odd, so the last country f cannot join: it touches r<sub>${m-1}</sub>, which is already merged. Section 5 shows what goes wrong.`:`Because n is even, the last country f is one of them. That is the whole reason even n is easy.`)+drawAfter(1,'a'+d,move);
+  const o=d%2?d:Math.min(d+1,11);document.getElementById('n8').textContent=o;document.getElementById('cap8').innerHTML=drawAfter(2,'b'+o,move);
 }
 window.drawTop=drawTop;
 draw(document.getElementById('fig4'),{d:8,pad:34,circuit:['r2','v3','v4','r4'],hyp:['r2','r4']});
@@ -430,7 +438,7 @@ setDeg(8);window.fanW1=setDeg;
  const go=()=>{const d=+sl.value;document.getElementById('nallv').textContent=d;document.getElementById('nallp').textContent=d%2?'(odd)':'(even)';
   document.querySelectorAll('.nn').forEach(e=>e.textContent=d);window.drawTop(d);window.fanW1(d);window.fanW2(d%2?Math.min(d,11):Math.min(d+1,11));};
  sl.addEventListener('input',go);go();})();
-</script><section id="confnums" class="confnums" style="padding:28px max(5vw,16px);max-width:1100px;margin:0 auto"><h2>Configuration numbers</h2><p>Only the smallest member, at hub degree 5, is in the Robertson, Sanders, Seymour and Thomas list of 633: it is configuration 1. The theorem on this page starts at n = 6, so it does not cover that member. A Lean check outside the proof (<code>rsst_scan</code>) reads the shape of each of the 633 configurations off its map and finds the n−2 fan only at configuration 1, hub 5. No member with hub degree 6 or more is on the list.</p></section>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+</script><section id="confnums" class="confnums" style="padding:28px max(5vw,16px);max-width:1100px;margin:0 auto"><h2>Configuration numbers</h2><p>Only the smallest member, at hub degree 5, is in the Robertson, Sanders, Seymour and Thomas list of 633: it is configuration 1. The theorem on this page starts at n = 6, so it does not cover that member. A separate check reads the shape of each of the 633 configurations off its map and finds the n−2 fan only at configuration 1, hub 5. No member with hub degree 6 or more is on the list.</p></section>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body></html>

@@ -1,0 +1,30 @@
+name = "FCT"
+version = "0.1.0"
+defaultTargets = ["FCT"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "FCT"
+
+[[lean_lib]]
+name = "Tool"
+precompileModules = true
+
+[[lean_lib]]
+name = "Plan"
+precompileModules = true
+
+[[lean_lib]]
+name = "RP"

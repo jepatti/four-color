@@ -42,7 +42,9 @@ the port), and the hub presentations (upstream/gonthier-coq/theories/proof/
 present6.v to present11.v, the presentation data in lean/Proofs/*/*/inputs/,
 and the Lean modules the generators write from them). This notice gives the
 credit that CeCILL-B article 5.3.4 requires; keep it in redistributions of
-this software, modified or not.
+this software, modified or not. lean/Proofs/4CT_20261222/RP/Statement.lean
+transcribes the definitions of the Coq file theories/proof/realplane.v and is
+itself under CeCILL-B; the full text is next to it in LICENSE.CeCILL-B.
 
 Reference: G. Gonthier, "Formal Proof - The Four-Color Theorem", Notices of
 the AMS 55 (11), 2008.

@@ -77,13 +77,15 @@ footer{padding:30px 0 4px;color:var(--mute);font-size:14.5px;border-top:1px soli
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html" aria-current="page">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header class="hero"><div class="wrap">
   <div class="kick">Four color theorem · Lean 4 · Jeff Patti and Claude (Anthropic)</div>
   <h1>Towards a more understandable proof of the four color theorem</h1>
-  <p class="lede">Stronger ways to prove configurations reducible, one discharging rule with a clear purpose, and whole families of configurations proven at once. We build on the 1997 proof by Robertson, Sanders, Seymour and Thomas (RSST). The main results are checked by the Lean kernel, starting from Chris Emery's Lean 4 port of Gonthier and Werner's Coq version of that proof. Each result is labeled by how it was checked.</p>
+  <p class="lede">Stronger ways to prove configurations reducible, one discharging rule with a clear purpose, and whole families of configurations proven at once. <b>Our <a href="lean.html">new proof of the whole theorem</a> has its own Lean code and needs only Lean and Mathlib.</b> It builds on a laptop in 15 minutes.</p>
+  <p class="lede" style="margin-top:14px">The work grew out of the 1997 proof by Robertson, Sanders, Seymour and Thomas (RSST), Gonthier and Werner's Coq version of it, and Chris Emery's Lean 4 port.</p>
+  <p class="lede" style="margin-top:14px">Each result is labeled by how it was checked.</p>
   <div class="legend" style="margin-top:18px">
     <span><span class="tag lp">LEAN-PROVEN</span> checked by the Lean 4 kernel, standard axioms only</span>
     <span><span class="tag ck">CHECKED</span> an independent exact program agrees</span>
@@ -161,11 +163,12 @@ init();requestAnimationFrame(step)})();
 <section><div class="wrap">
   <h2>What this is about</h2>
   <p>The four color theorem says that any map can be colored with four colors so that countries sharing a border get different colors. Every proof so far works by computer. Appel and Haken (1976) and Robertson, Sanders, Seymour and Thomas (RSST, 1997) both give a long list of <i>configurations</i>, small patches of map, and show two things: every map contains one of them, which is proven with a set of <i>discharging rules</i>, and none of them can appear in a smallest map that needs five colors. RSST's version needs 633 configurations and 32 rules. Gonthier and Werner checked it in Coq, and Chris Emery ported that to Lean 4.</p>
-  <p>The proof is correct, and machine-checked several times over. But it is hard to <i>understand</i>: a reader has to accept hundreds of configurations and dozens of rules, each checked one by one, without being told why each is needed. We try to make it easier to understand in three ways:</p>
+  <p>The proof is correct, and machine-checked several times over. But it is hard to <i>understand</i>: a reader has to accept hundreds of configurations and dozens of rules, each checked one by one, without being told why each is needed. We try to make it easier to understand in three ways, and we built a new Lean proof as a base to build on:</p>
   <ul>
     <li><a href="reducibility.html"><b>Stronger reducibility.</b></a> New tools let fewer, smaller configurations do the same job, and Lean proves the tools are safe: 633 → 600.</li>
     <li><a href="share-rule.html"><b>The share rule.</b></a> One discharging rule with a clear purpose: a country with charge to spare passes it to a neighbor that has room. It removes 58 more configurations (600 → 542). Or it can replace 15 of RSST's 32 rules, and the list still has only 600 configurations.</li>
-    <li><a href="families.html"><b>Families.</b></a> Many configurations are the same shape at different sizes: add a neighbor to the center country and you get the next one. We prove four of these families for every size at once.</li>
+    <li><a href="families.html"><b>Families.</b></a> Many configurations are the same shape at different sizes: add a neighbor to the center country and you get the next one. We prove seventeen of these families for every size at once.</li>
+    <li><a href="lean.html"><b>A new Lean proof.</b></a> It is fast and light: 15 minutes on a laptop, split into more than 500 small modules that run side by side at about 1 GB of memory per core. It is also pluggable. Swap the configurations, the discharging rules or the reducibility methods, and Lean tells you whether the proof still works. We hope it can serve as a research platform for the four color theorem.</li>
   </ul>
   <p>A shorter list is not the goal in itself. It is how we measure progress: fewer cases means less to take on trust.</p>
 </div></section>
@@ -187,10 +190,10 @@ init();requestAnimationFrame(step)})();
   <h2>Two routes, and how they combine</h2>
   <div class="grid">
     <div class="card"><div class="big">633 → 600</div><h3>Stronger reducibility <span class="tag lp">LEAN-PROVEN</span></h3>
-      <p>Two safety lemmas allow contractions of up to eight edges. Deleting two vertices and refilling the hole reduces four more pieces, and block counting another four. Same 32 rules, 33 fewer configurations. The 600 list is LEAN-PROVEN.</p>
+      <p>A safety check proven in Lean allows contractions of up to eight edges. Deleting two vertices and refilling the hole reduces four more pieces, and block counting another four. Same 32 rules, 33 fewer configurations. The 600 list is LEAN-PROVEN.</p>
       <a class="go" href="reducibility.html">Reducibility</a></div>
     <div class="card"><div class="big">600 → 542</div><h3>The share rule <span class="tag lp">LEAN-PROVEN</span></h3>
-      <p>After the 32 rules, a country still over its limit hands one unit to a neighbor that has room. The 542 proof is LEAN-PROVEN in two forms: with the rule written out line by line (static), and with the rule stated once (native).</p>
+      <p>After the 32 rules, a country still over its limit hands one unit to a neighbor that has room. The 542 proof is LEAN-PROVEN in two forms: with the lines of the rule as further rules (static), and as a second round for countries that still have too much (native).</p>
       <a class="go" href="share-rule.html">Share rule</a></div>
     <div class="card"><div class="big">32 → 18</div><h3>Fewer discharging rules <span class="tag ck">CHECKED</span></h3>
       <p>Each of RSST's 32 rules is an exact local pattern for moving charge, with no stated reason for being there. One plain idea can replace fifteen of them: pass spare charge to a neighbor with room. With the share rule, 17 of RSST's rules are enough (18 rules in all). The list has 600 configurations, the same number as with all 32 rules and no sharing.</p>
@@ -202,16 +205,18 @@ init();requestAnimationFrame(step)})();
 
 <section><div class="wrap">
   <h2>Families: one theorem for every hub degree</h2>
-  <p class="small" style="margin-top:0">Many RSST configurations are the same shape at different sizes: add one more neighbor to the hub and you get the next. Four such families are now proven for every hub degree n. Each row is a family and each column a hub degree n; click any cell to read what that member is (and its RSST number, if it has one), its proof status and the Lean theorem that proves it.</p>
-  <div class="novel" style="border-left:4px solid #0a8f5a;background:color-mix(in srgb,#0a8f5a 10%,transparent);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px;line-height:1.5"><b style="color:#0a8f5a">Believed to be a new result.</b> The n−3 fan, heptagon and hexagon-tail theorems are new as far as we know. The n−2 fan was known: Franklin proved the even case in 1922, and Winn (1940) states the fan for every n &gt; 7. We are not aware of an earlier written proof of the odd case.<span style="display:block;margin-top:6px">Grouping RSST's configurations into families that grow with n also appears to be new. Earlier work only looked at runs of pentagons around a hub (fans and belts, from Franklin, Winn, Chojnacki and Bernhart).</span></div>
+  <p class="small" style="margin-top:0">Many RSST configurations are the same shape at different sizes: add one more neighbor to the hub and you get the next. Seventeen such families are now proven for every hub degree n. The table shows the five with a name of their own; the other twelve are on the <a href="families.html">Families page</a>. Each row is a family and each column a hub degree n; click any cell to read what that member is (and its RSST number, if it has one), its proof status and the Lean theorem that proves it.</p>
+  <div class="novel" style="border-left:4px solid #0a8f5a;background:color-mix(in srgb,#0a8f5a 10%,transparent);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px;line-height:1.5"><b style="color:#0a8f5a">Believed to be a new result.</b> The n−3 fan, heptagon, hexagon-tail and hexagon-fan theorems are new as far as we know, and so are those for <a href="families.html">twelve more families</a>, each for every n. The n−2 fan was known: Franklin proved the even case in 1922, and Winn (1940) states the fan for every n &gt; 7. We are not aware of an earlier written proof of the odd case.<span style="display:block;margin-top:6px">Grouping RSST's configurations into families that grow with n also appears to be new. Earlier work only looked at runs of pentagons around a hub (fans and belts, from Franklin, Winn, Chojnacki and Bernhart).</span></div>
   <div class="cov"><table id="cov"></table></div>
   <div class="legend" style="margin-top:8px"><span><i style="background:var(--lp)"></i>LEAN-PROVEN for this n</span></div>
   <div id="covmsg" aria-live="polite"></div>
   <div class="grid famgrid" style="margin-top:14px">
     <div class="card"><svg class="mini" id="m3" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="n−3 fan"></svg><h3>n−3 fan <span class="tag lp">LEAN-PROVEN</span> <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every n ≥ 6. Jump reducers keep the Kempe depth at 6 (even) and 8 (odd), and an engine over regular languages closes all n at once.</p><a class="go" href="fan-n3.html">n−3 fan</a></div>
     <div class="card"><svg class="mini" id="m2" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="n−2 fan"></svg><h3>n−2 fan <span class="tag lp">LEAN-PROVEN</span> <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">ODD CASE BELIEVED NEW</span></h3><p>Every n ≥ 6. Odd n by a hand proof with at most two Kempe swaps; even n is Franklin's 1922 merge.</p><a class="go" href="fan-n2.html">n−2 fan</a></div>
-    <div class="card"><svg class="mini" id="m7" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Heptagon family"></svg><h3>Heptagon family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub n ≥ 5 <span class="tag lp">LEAN-PROVEN</span>. Odd hubs use one reducer with three rounds of swaps; even hubs a jump reducer with six.</p><a class="go" href="heptagon.html">Heptagon family</a></div>
-    <div class="card"><svg class="mini" id="m6" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Hexagon-tail family"></svg><h3>Hexagon-tail family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub ≥ 6 <span class="tag lp">LEAN-PROVEN</span>, at most 3 rounds of swaps for even hubs and 5 for odd, one theorem <code>not_embed_h6_from6</code>.</p><a class="go" href="hexagon-tail.html">Hexagon tail</a></div>
+    <div class="card"><svg class="mini" id="m7" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Heptagon family"></svg><h3>Heptagon family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub n ≥ 5 <span class="tag lp">LEAN-PROVEN</span>. Odd hubs need at most three rounds of swaps; even hubs use another reducer and more rounds.</p><a class="go" href="heptagon.html">Heptagon family</a></div>
+    <div class="card"><svg class="mini" id="m6" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Hexagon-tail family"></svg><h3>Hexagon-tail family <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub ≥ 6 <span class="tag lp">LEAN-PROVEN</span>, at most 3 rounds of swaps for even hubs and 4 for odd.</p><a class="go" href="hexagon-tail.html">Hexagon tail</a></div>
+    <div class="card"><svg class="mini" id="mh" viewBox="-1.15 -1.15 2.3 2.3" role="img" aria-label="Hexagon fan"></svg><h3>Hexagon fan <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Every hub n ≥ 5 <span class="tag lp">LEAN-PROVEN</span>, at most 6 rounds of swaps for even hubs and 11 for odd.</p><a class="go" href="hexagon-fan.html">Hexagon fan</a></div>
+    <div class="card"><h3>Twelve more families <span class="tag lp">LEAN-PROVEN</span> <span style="display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;border:1.5px solid #0a8f5a;color:#0a8f5a;white-space:nowrap;vertical-align:2px">BELIEVED NEW</span></h3><p>Each for every hub from its smallest member on. One theorem covers all seventeen: it turns every family into a finite check.</p><a class="go" href="families.html">All families</a></div>
   </div>
   <p style="margin-top:16px"><a class="go" href="families.html">All 153 families in the 633</a></p>
 </div></section>
@@ -231,42 +236,25 @@ init();requestAnimationFrame(step)})();
   <p><b>The safety problem.</b> A reduction contracts a few edges of the configuration and colors the smaller map. That only works if the contraction does not glue the map to itself. The inner vertices of a configuration are always different vertices of the map, but two <i>ring</i> vertices may turn out to be the same one. So a path of contracted edges can leave through one ring vertex and come back in through another, closing a loop. RSST checked this by hand for contracts of at most four edges (their condition 3.5). At five to eight edges the cases multiply, and they stopped.</p>
   <p><b>What we proved in Lean</b> (all <span class="tag lp">LEAN-PROVEN</span>, standard axioms):</p>
   <ul>
-    <li><b>Lemma A.</b> Two ring vertices joined through at most three inner vertices are always different vertices of the map. This is the best possible: at distance five they can be the same.</li>
-    <li><b>Lemma B.</b> A contract ring has length at least five, and a 5-ring is the link of a degree-5 vertex carrying four contract edges, in one of two shapes.</li>
-    <li><b>A Boolean safety check with a soundness theorem.</b> The kernel evaluates it on each contract, so none of our search code has to be trusted.</li>
-    <li><b>Block counting.</b> The hardest of the three. Ordinary reducibility looks at one ring coloring at a time. Block counting counts how many colorings of the outside map give each ring coloring, and shows that no set of counts fits. In Lean we had to prove Kempe's argument again for counts (<code>Kempe_count</code>), then a soundness theorem for the checker (<code>count_check_sound</code>): if weights on the Kempe blocks cover the colorings a piece cannot reach, the piece is reducible. The weights come from a linear program solved outside Lean; the kernel only checks them, in exact integer arithmetic.</li>
-    <li><b>Delete and refill as flips.</b> The port only knows contractions. Filling a hole with chords equals edge flips followed by an ordinary contraction, and flips commute with how the port builds configurations. Proving this took lemmas for flip steps, isomorphisms, seeds, crossings and starting edges.</li>
+    <li><b>Safe contractions of any size.</b> Countries of the configuration that must stay different are different in the map. The reasons are short: two edges of one country, a triangle, or a ring of four with no shortcut. The kernel checks one such list for each configuration, so none of our search code has to be trusted.</li>
+    <li><b>Delete and refill as an exchange.</b> Lean reduces G1 to G4 by exchanging two edges at once: one is replaced by the edge that crosses it, and at the other the two countries become one. The new map has one country fewer, so it can be colored, and the coloring carries back.</li>
+    <li><b>Block counting.</b> The hardest of the three. Ordinary reducibility looks at one ring coloring at a time. Block counting counts how many colorings of the outside map give each ring coloring, and shows that no set of counts fits. In Lean we proved that weights which are never negative on a Kempe block are never negative in total (<code>Counted</code>). So a ring coloring whose weights would have to be negative cannot occur. A Lean program finds the weights during the build; the kernel only checks them.</li>
   </ul>
-  <div class="grid" style="margin-top:8px">
-    <div class="card"><div class="big" style="font-size:30px">8,500 lines of Lean</div><p>for the safety lemmas and lift checks, plus 2.8 MB of generated certificates</p></div>
-    <div class="card"><div class="big" style="font-size:30px">9,200 lines of Lean</div><p>for delete-and-refill (G1 to G4) and the flip route</p></div>
-    <div class="card"><div class="big" style="font-size:30px">2,100 lines of Lean</div><p>for the block-counting theory, plus 27,000 lines (2.2 MB) of certificates for the four pieces, checked in about 1,000 modules</p></div>
-  </div>
   <div style="overflow-x:auto;margin-top:10px"><table class="t stack">
-  <thead><tr><th>Lean files</th><th>What they prove</th><th>Lines</th></tr></thead><tbody>
-  <tr><td colspan="3"><b>Safety (contracts of 5 to 8 edges)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
-  <tr><td><code>RingApart</code></td><td>Lemma A: ring vertices joined through ≤ 3 inner vertices stay apart</td><td style="text-align:right">283</td></tr>
-  <tr><td><code>LemmaB</code></td><td>Lemma B: contract rings have length ≥ 5, and the two 5-ring shapes</td><td style="text-align:right">392</td></tr>
-  <tr><td><code>LiftCheck, LiftCheckA, LiftCheckB</code></td><td>Boolean safety checks and their soundness theorems</td><td style="text-align:right">966</td></tr>
-  <tr><td><code>EmbedLift, EmbedLiftA, LiftTransfer</code></td><td>lifting the configuration's embedding through a contract</td><td style="text-align:right">551</td></tr>
-  <tr><td><code>FiveRing, ShortContract</code></td><td>the 5-ring case and short contracts</td><td style="text-align:right">140</td></tr>
-  <tr><td><code>BulkLift, HybridLift</code></td><td>running the checks over the whole list</td><td style="text-align:right">493</td></tr>
+  <thead><tr><th>Lean files in <code>FCT/</code></th><th>What they prove</th><th>Lines</th></tr></thead><tbody>
+  <tr><td colspan="3"><b>Safe contractions</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
+  <tr><td><code>Conf, Embed, Embed2</code></td><td>a configuration sits in a smallest counterexample without overlapping itself</td><td style="text-align:right">1,026</td></tr>
+  <tr><td><code>MultiFace, MultiVd, MultiQuad</code></td><td>countries that must stay different are different: triangles and rings of four</td><td style="text-align:right">807</td></tr>
+  <tr><td><code>DelMany, MultiRed, Bulk/Crit</code></td><td>contracting several edges at once, and the one criterion for all configurations</td><td style="text-align:right">789</td></tr>
   <tr><td colspan="3"><b>Delete and refill (G1 to G4)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
-  <tr><td><code>FlipStep, FlipProg, FlipOKProg</code></td><td>one edge flip, and programs of flips that stay legal</td><td style="text-align:right">548</td></tr>
-  <tr><td><code>HIso, PIso</code></td><td>flips commute with how configurations are built</td><td style="text-align:right">421</td></tr>
-  <tr><td><code>FlipSeed, Seed2</code></td><td>the starting edge of a flip program</td><td style="text-align:right">509</td></tr>
-  <tr><td><code>FlipCross, FlipCross2, FlipForward, FlipTransfer</code></td><td>crossing chords and carrying colorings through flips</td><td style="text-align:right">394</td></tr>
-  <tr><td><code>FlipChordReduce, FlipChordK, FlipCtr, ChordG1</code></td><td>chord fillings, and G1's six-chord reducer</td><td style="text-align:right">1,493</td></tr>
-  <tr><td><code>FlipTwoReduce, FlipHybrid</code></td><td>G2: two flips, and the hybrid with ordinary contraction</td><td style="text-align:right">624</td></tr>
-  <tr><td><code>FlipSepMerge, FlipSepMergeChain, FlipSepMergeEmbed</code></td><td>G3 and G4: separating and merging flips</td><td style="text-align:right">1,049</td></tr>
+  <tr><td><code>AddEdge, StepNF, Flip</code></td><td>the exchange of two edges, and why the coloring carries back</td><td style="text-align:right">854</td></tr>
   <tr><td colspan="3"><b>Block counting (four pieces)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
-  <tr><td><code>Basic, Gram, Closed</code></td><td>counting ring colorings by trace, chromogram words, count-closed sets</td><td style="text-align:right">337</td></tr>
-  <tr><td><code>Step</code></td><td>Kempe's closure theorem in counting form</td><td style="text-align:right">553</td></tr>
-  <tr><td><code>Contract, Embed</code></td><td>colorings across the contraction, and the piece cannot embed</td><td style="text-align:right">212</td></tr>
-  <tr><td><code>Check, Cert</code></td><td>the checker's soundness theorem and the certificate format</td><td style="text-align:right">740</td></tr>
-  <tr><td><code>Chunk, KBridge, Gen</code></td><td>kernel-sized chunks, the bridge to bulk certificates, build-time literals</td><td style="text-align:right">284</td></tr>
+  <tr><td><code>Counted, Bulk/Count, Bulk/CountSound</code></td><td>averages over Kempe chains, and why the counting step is safe</td><td style="text-align:right">572</td></tr>
+  <tr><td colspan="3"><b>Kempe chains (all configurations)</b> <span class="tag lp">LEAN-PROVEN</span></td></tr>
+  <tr><td><code>Kempe, KempeRing, NodeTrace</code></td><td>Kempe chains in a map, and how they meet a ring</td><td style="text-align:right">663</td></tr>
+  <tr><td><code>Bulk/Pairs, Kit, KitSound, Trees, Round, Link</code></td><td>rounds of color swaps on sets of ring colorings, and why they are safe</td><td style="text-align:right">1,433</td></tr>
   </tbody></table></div>
-  <p class="small">Line counts are <code>wc -l</code> of the Lean source folders <span class="tag ck">measured</span>; they include some exploratory variants. Across the whole project about 289,000 lines of Lean were written directly (by Claude) and 32.2 million were generated.</p>
+  <p class="small">The same files serve every variant of the proof. The lists they work on (the configurations, and a few contractions that are not searched for) come to about 105 KB.</p>
   </details>
   <p>542 also uses one extra discharging rule, <a href="share-rule.html">the share rule</a>, so it is not directly comparable with RSST's 633.</p>
 </div></section>
@@ -276,19 +264,22 @@ init();requestAnimationFrame(step)})();
   <div style="overflow-x:auto"><table class="t stack">
     <thead><tr><th>Result</th><th>Status</th><th>Lean theorem / evidence</th></tr></thead>
     <tbody>
-    <tr><td>Four color theorem from 600 configurations, RSST's 32 rules, with four block-count reducible pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, standard axioms only; controls on damaged data fail</td></tr>
-    <tr><td>Four color theorem from 542 configurations, share rule (static rule lines), with four block-count reducible pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>fourColorTheorem</code>, unconditional, standard axioms only; controls on damaged data fail</td></tr>
-    <tr><td>Four color theorem from 542 configurations, share rule stated once (native), with the same four pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Unconditional, standard axioms only; controls pass</td></tr>
+    <tr><td>Four color theorem from RSST's 633 configurations and 32 rules</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>FCT.P633.fourColor</code>, standard axioms only; damaged lists fail</td></tr>
+    <tr><td>Four color theorem from 600 configurations, RSST's 32 rules, with four block-count reducible pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>FCT.P600.fourColor</code>, standard axioms only; damaged lists fail</td></tr>
+    <tr><td>Four color theorem from 542 configurations, share rule with its lines as rules (static), with the same four pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>FCT.P542.fourColor</code>, standard axioms only; damaged lists fail</td></tr>
+    <tr><td>Four color theorem from 542 configurations, share rule as a second round (native), with the same four pieces</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>FCT.P542.fourColor_native</code>, standard axioms only; damaged lists fail</td></tr>
     <tr><td>17 of RSST's rules plus the share rule, with 600 configurations</td><td><span class="tag ck">CHECKED</span></td><td>Configurations re-chosen; every hub 5 to 12 with the static share lines; control fails</td></tr>
-    <tr><td><a href="lemmas.html#euler">A minimal counterexample has a country with 7 or more neighbors</a> (Errera, Franklin, Winn), 5 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
-    <tr><td><a href="lemmas.html#mayer">No map of 5s, 6s and separated 7s</a> (Mayer 1975), 12 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
-    <tr><td><a href="lemmas.html#heesch">No map of only 5s and 7s</a> (Heesch 1972), 17 of his 19 configurations</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#euler">A minimal counterexample has a country with 7 or more neighbors</a> (Errera, Franklin, Winn)</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#mayer">No map of 5s, 6s and separated 7s</a> (Mayer 1975)</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td><a href="lemmas.html#heesch">No map of only 5s and 7s</a> (Heesch 1972), 17 configurations, eleven of them his; the 19 on his own list are proven too</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
     <tr><td><a href="lemmas.html#mixed">Mixed wheels</a>: a hub ringed by blocks 6 and 55 cannot occur (Franklin 1922, Winn 1938), with more wheels of 5s and 6s from <a href="bernhart.html">Bernhart's wheel conjecture</a></td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
-    <tr><td><a href="lemmas.html#fan4">The n−4 fan is never D-reducible</a>, for every hub size (Stromquist's 1975 2-extension theorem in Lean), and for n ≥ 6 no reducer that merges countries and leaves nothing inside works either</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only; that the Lean program is the n−4 fan is CHECKED for n = 5 to 14</td></tr>
-    <tr><td>n−2 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_fan_n2</code></td></tr>
-    <tr><td>n−3 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_fan3_allN</code></td></tr>
-    <tr><td>Heptagon family, every hub ≥ 5</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>heptagon_family_f7G</code>, one program for every hub. Hubs 5, 6, 7 (RSST 24, 27, 113) by the family's own exact certificates; odd hubs ≥ 9 <code>not_embed_f7</code>; hubs 8, 10, 12 exact certificates; even hubs ≥ 14 one argument for all sizes (<code>EvAll.H</code>)</td></tr>
-    <tr><td>Hexagon-tail family, every hub ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>not_embed_h6_from6</code></td></tr>
+    <tr><td><a href="lemmas.html#fan4">The n−4 fan is never D-reducible</a>, for every hub size (Stromquist's 1975 2-extension theorem in Lean), and for n ≥ 6 no reducer that merges countries and leaves nothing inside works either</td><td><span class="tag lp">LEAN-PROVEN</span></td><td>Kernel, standard axioms only</td></tr>
+    <tr><td>n−2 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>Fan2.reducible</code></td></tr>
+    <tr><td>n−3 fan, every n ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>Fan3.reducible</code></td></tr>
+    <tr><td>Heptagon family, every hub ≥ 5</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>Heptagon.reducible</code></td></tr>
+    <tr><td>Hexagon-tail family, every hub ≥ 6</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>HexTail.reducible</code></td></tr>
+    <tr><td><a href="hexagon-fan.html">Hexagon fan</a>, every hub ≥ 5</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>HexFan.reducible</code></td></tr>
+    <tr><td><a href="method.html#shared">Twelve more families</a>, each for every hub from its smallest member on</td><td><span class="tag lp">LEAN-PROVEN</span></td><td><code>F7.reducible</code>, <code>F12.reducible</code> and ten more</td></tr>
     </tbody>
   </table></div>
   <p class="small">"Standard axioms" means <code>#print axioms</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Every proof ships with negative controls: deliberately broken inputs that must fail.</p>
@@ -296,12 +287,12 @@ init();requestAnimationFrame(step)})();
 
 <section><div class="wrap">
   <h2>Check it yourself</h2>
-  <p>Every proof is in <a href="https://github.com/jepatti/four-color/tree/main/lean"><code>lean/</code></a> of the <a href="https://github.com/jepatti/four-color">repository</a>, with its theorem name and expected axioms (<code>[propext, Classical.choice, Quot.sound]</code>). The repository has the hand-written Lean and the generators (also written in Lean) with their input files, plus the block-counting certificates; each build writes its other generated files first.</p>
+  <p>Every proof is in <a href="https://github.com/jepatti/four-color/tree/main/lean"><code>lean/</code></a> of the <a href="https://github.com/jepatti/four-color">repository</a>, with its theorem name and expected axioms (<code>[propext, Classical.choice, Quot.sound]</code>). Our proof of the whole theorem, in all four variants, builds with one script in about a quarter of an hour on a laptop.</p>
   <p class="small">Build times and peak memory per proof are in <a href="lean.html">the Lean page</a> and <a href="https://github.com/jepatti/four-color/blob/main/lean/README.md"><code>lean/README.md</code></a>. Background on the classical tools: <a href="background.html">Kempe chains, hypermaps, discharging, reducibility</a>.</p>
 </div></section>
 
 <footer><div class="wrap">
-  <p><b>Built on.</b> G. Gonthier and B. Werner's Coq proof of the four color theorem (CeCILL-B), and its Lean 4 port by Chris Emery (MIT; written with heavy use of AI). The 633 configurations and 32 rules are from N. Robertson, D. P. Sanders, P. D. Seymour and R. Thomas, "The four-colour theorem", J. Combin. Theory Ser. B 70 (1997). Versions used: <a href="https://github.com/rocq-community/fourcolor">rocq-community/fourcolor</a> at <code>c1d6b1c</code> and <a href="https://github.com/corun1024/4ct">corun1024/4ct</a> at <code>3db71e0</code>.</p>
+  <p><b>Grew out of.</b> G. Gonthier and B. Werner's Coq proof of the four color theorem (CeCILL-B), and its Lean 4 port by Chris Emery (MIT; written with heavy use of AI). The 633 configurations and 32 rules are from N. Robertson, D. P. Sanders, P. D. Seymour and R. Thomas, "The four-colour theorem", J. Combin. Theory Ser. B 70 (1997). Versions used: <a href="https://github.com/rocq-community/fourcolor">rocq-community/fourcolor</a> at <code>c1d6b1c</code> and <a href="https://github.com/corun1024/4ct">corun1024/4ct</a> at <code>3db71e0</code>.</p>
   <p>Papers: <i>Towards a more understandable proof of the four color theorem</i> and <i>Machine-checked reducibility for every hub degree: the n−3 and n−2 fans and further families of configurations for the four color theorem</i>, Jeff Patti and Claude (Anthropic), in preparation.</p>
 </div></footer>
 
@@ -309,8 +300,8 @@ init();requestAnimationFrame(step)})();
 (()=>{
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const L=[
- {n:633,c:'lp',t:'RSST 1997',d:'The unavoidable set of Robertson, Sanders, Seymour and Thomas, with 32 discharging rules. Formalized in Coq by Gonthier and Werner and ported to Lean 4.',s:'lp'},
- {n:625,c:'lp',t:'Contracts of up to 8 edges',d:'Lemma A (ring vertices at inner distance ≤ 4 are distinct) and Lemma B make larger contractions safe, checked by a Boolean test with a soundness theorem in Lean. 11 new pieces replace 18 configurations; 3 more are no longer needed.',s:'lp',h:'reducibility.html'},
+ {n:633,c:'lp',t:'RSST 1997',d:'The unavoidable set of Robertson, Sanders, Seymour and Thomas, with 32 discharging rules. Formalized in Coq by Gonthier and Werner and ported to Lean 4 by Emery. Our own Lean proof uses the same list and rules.',h:'lean.html',s:'lp'},
+ {n:625,c:'lp',t:'Contracts of up to 8 edges',d:'A safety check that is proven sound in Lean allows contractions of up to eight edges. 11 new pieces replace 18 configurations; 3 more are no longer needed. Whole theorem LEAN-PROVEN.',s:'lp',h:'reducibility.html'},
  {n:616,c:'lp',t:'Delete and refill',d:'Deleting one or two vertices and re-triangulating the hole reduces four configurations G1 to G4 that no contraction can. G1 alone sits inside six originals. Whole theorem LEAN-PROVEN, unconditional.',s:'lp',h:'reducibility.html#delete-refill'},
  {n:600,c:'lp',t:'Block counting',d:'616 → 600 by block counting: counting all the colorings of the outside map at once, in Kempe blocks, makes four more pieces reducible. They replace 20 configurations. With all four pieces (600) the whole theorem is LEAN-PROVEN, unconditional.',s:'lp',h:'reducibility.html#blockcount'},
  {n:542,c:'lp',t:'+ share rule',d:'One extra discharging rule: a country still over its limit after the 32 rules sends one unit to a neighbor that provably has room. 58 configurations retire on top of 600. The whole theorem is LEAN-PROVEN, unconditional.',s:'lp',h:'share-rule.html'}];
@@ -325,17 +316,20 @@ const i0=r=>{const k=L.indexOf(r);const p=r.from||(k?L[k-1].n:0);return k?`<p cl
 drawBars();addEventListener('resize',()=>drawBars());
 
 // family coverage grid
+const HF={5:2,6:5,7:27,8:329,9:572};// RSST numbers of the hexagon fan
 const N=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
 const F=[
  {name:'n−3 fan',href:'fan-n3.html',f:n=>{const r={6:2,7:24,8:324,9:567,10:622,11:633}[n];return n<6?['na','']:r?['lp',r]:['lp','']}},
  {name:'n−2 fan',href:'fan-n2.html',f:n=>n>=6?['lp','']:['na','']},
  {name:'Heptagon',href:'heptagon.html',f:n=>{const r={5:24,6:27,7:113,8:405}[n];if(r)return['lp',r];if(n%2)return['lp',''];return['lp','']}},
- {name:'Hexagon tail',href:'hexagon-tail.html',f:n=>{const r={6:8,7:38,8:344,9:583}[n];if(n<6)return['na',''];return['lp',r||'']}}];
+ {name:'Hexagon tail',href:'hexagon-tail.html',f:n=>{const r={6:8,7:38,8:344,9:583}[n];if(n<6)return['na',''];return['lp',r||'']}},
+ {name:'Hexagon fan',href:'hexagon-fan.html',f:n=>['lp',HF[n]||'']}];
 const msg={
- 'n−2 fan':n=>`n−2 fan, hub ${n}: a vertex of degree ${n} with ${n-2} consecutive degree-5 neighbors never occurs in a minimal counterexample. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_fan_n2</code>.`,
- 'n−3 fan':n=>`n−3 fan, hub ${n}: ${n-3} consecutive degree-5 neighbors. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_fan3_allN</code>${n<=11?` (this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]})`:''}.`,
- 'Heptagon':n=>n<=7?`Heptagon family, hub ${n}: RSST configuration ${({5:24,6:27,7:113})[n]}. <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_f7_hub${n}</code>: the family's own exact certificate on the same program.`:n%2?`Heptagon family, odd hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_f7</code>, one merge, three rounds of Kempe swaps.`:n<=12?`Heptagon family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by exact certificates${n===8?' (this member is RSST configuration 405)':''}.`:`Heptagon family, even hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>heptagon_family_f7G</code>, through one Kempe statement on class languages (<code>EvAll.H</code>).`,
- 'Hexagon tail':n=>n===6?`Hexagon-tail family, hub 6: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_h6_from6</code> (RSST configuration 8).`:`Hexagon-tail family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>not_embed_h6_from6</code>${({7:38,8:344,9:583})[n]?` (RSST configuration ${({7:38,8:344,9:583})[n]})`:''}.`};
+ 'Hexagon fan':n=>`Hexagon fan, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>HexFan.reducible</code>${HF[n]?` (RSST configuration ${HF[n]})`:''}.`,
+ 'n−2 fan':n=>`n−2 fan, hub ${n}: a vertex of degree ${n} with ${n-2} consecutive degree-5 neighbors never occurs in a minimal counterexample. <span class="tag lp">LEAN-PROVEN</span> by <code>Fan2.reducible</code>.`,
+ 'n−3 fan':n=>`n−3 fan, hub ${n}: ${n-3} consecutive degree-5 neighbors. <span class="tag lp">LEAN-PROVEN</span> by <code>Fan3.reducible</code>${n<=11?` (this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]})`:''}.`,
+ 'Heptagon':n=>`Heptagon family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>Heptagon.reducible</code>${({5:24,6:27,7:113,8:405})[n]?` (RSST configuration ${({5:24,6:27,7:113,8:405})[n]})`:''}.`,
+ 'Hexagon tail':n=>n===6?`Hexagon-tail family, hub 6: <span class="tag lp">LEAN-PROVEN</span> by <code>HexTail.reducible</code> (RSST configuration 8).`:`Hexagon-tail family, hub ${n}: <span class="tag lp">LEAN-PROVEN</span> by <code>HexTail.reducible</code>${({7:38,8:344,9:583})[n]?` (RSST configuration ${({7:38,8:344,9:583})[n]})`:''}.`};
 let cs=null;
 function drawCov(){const t=$('cov');t.innerHTML='<tr class="hd"><th style="text-align:left">hub n</th>'+N.map(n=>`<td>${n}${n===20?'+':''}</td>`).join('')+'</tr>';
  F.forEach((fm,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<th><a href="${fm.href}">${fm.name}</a></th>`;
@@ -343,7 +337,7 @@ function drawCov(){const t=$('cov');t.innerHTML='<tr class="hd"><th style="text-
    if(k!=='na'){td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',fm.name+' hub '+n);
     const go=()=>{cs=[i,n];$('covmsg').innerHTML=msg[fm.name](n);drawCov()};td.onclick=go;td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
    tr.appendChild(td)});t.appendChild(tr)})}
-drawCov();$('covmsg').innerHTML='<span class="small">Numbers in cells are RSST configuration numbers: these members were each proven separately before; the family theorems now cover the whole row.</span>';
+drawCov();$('covmsg').innerHTML='<span class="small">Numbers in cells are RSST configuration numbers: these members were each proven separately before; the family theorems now cover the whole row. A configuration can belong to two families, growing at different countries.</span>';
 
 // mini fan drawings: hub n=10, k fives
 function fan(id,w,X){X=X||[];const s=$(id),n=w.length,R=.6,RX=.95;const ang=i=>-Math.PI/2+2*Math.PI*i/n;const P=i=>[Math.cos(ang(i))*R,Math.sin(ang(i))*R];
@@ -361,6 +355,7 @@ function fan(id,w,X){X=X||[];const s=$(id),n=w.length,R=.6,RX=.95;const ang=i=>-
  el('circle',{cx:0,cy:0,r:.15,fill:'var(--ink)'});const t=el('text',{x:0,y:.045,'text-anchor':'middle','font-size':.13,fill:'var(--bg)','font-weight':700});t.textContent='n'}
 fan('m3','555555???');fan('m2','5555555??');
 fan('m7','???755555',[{d:'5',at:3.5,to:[3,4]},{d:'5',at:2.75,to:[3],tx:[0]}]);
+fan('mh','5555556???',[{d:'5',at:5.5,to:[5,6]}]);
 fan('m6','555556???',[{d:'6',at:4.5,to:[4,5]},{d:'5',at:3.5,to:[3,4],tx:[0]}]);
 })();
 </script>

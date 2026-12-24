@@ -66,8 +66,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html" aria-current="page">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html" aria-current="page">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header><div class="wrap">
   <div class="kick">Four color theorem · try it yourself</div>
@@ -147,11 +147,11 @@ function clip(poly,a,b,j){// keep side closer to a than b
 function voronoi(pts){const n=pts.length,cells=[];
  for(let i=0;i<n;i++){let poly=[{p:[0,0],s:-1},{p:[W,0],s:-1},{p:[W,H],s:-1},{p:[0,H],s:-1}];
   const ord=[...pts.keys()].filter(j=>j!==i).sort((a,b)=>Math.hypot(pts[a][0]-pts[i][0],pts[a][1]-pts[i][1])-Math.hypot(pts[b][0]-pts[i][0],pts[b][1]-pts[i][1]));
-  for(const j of ord){poly=clipT(poly,pts[i],pts[j],j);}
+  for(const j of ord){const far=Math.hypot(pts[j][0]-pts[i][0],pts[j][1]-pts[i][1]);if(poly.every(v=>2*Math.hypot(v.p[0]-pts[i][0],v.p[1]-pts[i][1])<=far))break;poly=clipT(poly,pts[i],pts[j],j);}
   cells.push(poly)}
- const adj=pts.map(()=>new Set()),seg=[];
- cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s>=0&&Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>1.5){adj[i].add(v.s);adj[v.s].add(i);if(i<v.s)seg.push([i,v.s,v.p,w.p])}}));
- return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg}}
+ const adj=pts.map(()=>new Set()),seg=[],rim=[];// borders, and stretches of the frame
+ cells.forEach((poly,i)=>poly.forEach((v,k)=>{const w=poly[(k+1)%poly.length];if(v.s<0)rim.push([i,-1,v.p,w.p]);if(v.s>=0&&Math.hypot(v.p[0]-w.p[0],v.p[1]-w.p[1])>1.5){adj[i].add(v.s);adj[v.s].add(i);if(i<v.s)seg.push([i,v.s,v.p,w.p])}}));
+ return{cells:cells.map(c=>c.map(v=>v.p)),adj:adj.map(s=>[...s]),seg,rim}}
 function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'entering' point lies on bisector
  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny;const out=[];
  for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P.p),fq=f(Q.p);
@@ -160,6 +160,26 @@ function clipT(poly,a,b,j){// tag new edges: edge starting at an inserted 'enter
    if(fp<0)out.push({p:X,s:j});else{out.push({p:X,s:P.s})}}}
  // fix: the edge leaving an 'exit' point (fp<0->fq>0) runs along the bisector to the 'entry' point
  return out}
+
+/* ---------- no short borders ---------- */
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// the shortest border (or stretch of the frame) a map may have
+const minBorder=n=>.3*Math.sqrt(W*H/n);
+function shortest(G){let m=1e9;for(const s of G.seg.concat(G.rim))m=Math.min(m,len(s[2],s[3]));return m}
+const dotR=n=>n>60?9:n>30?12:15;// dots of the net view
+// Moves the points until no border is short: the two countries at a short border move together, which makes it longer. Points too close for the net view move apart.
+function roomy(n){const L=minBorder(n),Z=2*dotR(n)+8,D=Math.sqrt(W*H/n);let best=null,top=-1;
+ for(let t=0;t<6;t++){const p=points(n);
+  for(let r=0;r<150;r++){const G=voronoi(p),near=[];p.forEach((a,i)=>{for(let j=0;j<i;j++)if(len(a,p[j])<Z)near.push([i,j,Z-len(a,p[j])])});const m=near.length?0:shortest(G);if(m>top){top=m;best={pts:p.map(q=>q.slice()),G}}
+   if(m>=L)return best
+   const mv=p.map(()=>[0,0]);const push=(i,j,d)=>{const l=len(p[i],p[j]),x=(p[j][0]-p[i][0])/l*d,y=(p[j][1]-p[i][1])/l*d;mv[i][0]+=x;mv[i][1]+=y;mv[j][0]-=x;mv[j][1]-=y};
+   for(const [i,j,a,b] of G.seg){const s=L*1.15-len(a,b);if(s<=0)continue;push(i,j,s*.22);
+    // the countries at the two ends move apart
+    const e=G.adj[i].filter(k=>G.adj[j].includes(k)&&(G.cells[k].some(q=>len(q,a)<.01)||G.cells[k].some(q=>len(q,b)<.01)));if(e.length===2)push(e[0],e[1],-s*.22)}
+   for(const [i,j,s] of near)push(i,j,-s*.6-1);
+   for(const [i,,a,b] of G.rim){const s=L*1.15-len(a,b);if(s<=0)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,l=len(p[i],[mx,my]);mv[i][0]+=(mx-p[i][0])/l*s*.3;mv[i][1]+=(my-p[i][1])/l*s*.3}
+   p.forEach((q,i)=>{const l=Math.hypot(...mv[i]),f=l>D*.08?D*.08/l:1;q[0]=Math.min(W-20,Math.max(20,q[0]+mv[i][0]*f));q[1]=Math.min(H-20,Math.max(20,q[1]+mv[i][1]*f))})}}
+ return best}
 
 /* ---------- solver ---------- */
 function solve(adj,fixed,limit=300000){const n=adj.length,c=fixed.slice();let steps=0;
@@ -184,7 +204,7 @@ let won=false,mode='map',N=28,G=null,col=[],cur=0,kem=false,kemSel=null,moves=0,
 function palette(box,onpick,getCur){box.querySelectorAll('.sw').forEach(b=>b.remove());
  for(let k=0;k<4;k++){const b=document.createElement('button');b.className='sw';b.style.background=K[k];b.textContent=KL[k];b.setAttribute('aria-label',KN[k]);pressed(b,getCur()===k);b.onclick=()=>onpick(k);box.appendChild(b)}
  {const b=document.createElement('button');b.className='sw clr';b.textContent='Clear';b.title='Clear a country (key 0)';b.setAttribute('aria-label','clear a country');pressed(b,getCur()===-1);b.onclick=()=>onpick(-1);box.appendChild(b)}}
-function newMap(){pts=points(N);G=voronoi(pts);col=pts.map(()=>-1);moves=0;kemSel=null;draw();say('A new map with '+pts.length+' countries. Every one needs a color.')}
+function newMap(){({pts,G}=roomy(N));col=pts.map(()=>-1);moves=0;kemSel=null;draw();say('A new map with '+pts.length+' countries. Every one needs a color.')}
 function say(t){$('fmsg').innerHTML=t}
 function conflicts(){let c=0;for(const [i,j] of G.seg)if(col[i]>=0&&col[i]===col[j])c++;if(mode==='net'){}return c}
 function edgesNet(){const E=[];G.adj.forEach((a,i)=>a.forEach(j=>{if(i<j)E.push([i,j])}));return E}
@@ -203,7 +223,7 @@ function draw(){const s=$('fp');s.innerHTML='';
   el('rect',{x:1,y:1,width:W-2,height:H-2,fill:'none',stroke:'var(--ink)','stroke-width':2.5,'pointer-events':'none'},s);
   if(kem&&kemSel!==null){const c=G.cells[kemSel];el('polygon',{points:c.map(q=>q.join(',')).join(' '),fill:'none',stroke:'var(--ink)','stroke-width':4,'stroke-dasharray':'8 5','pointer-events':'none'},s)}}
  else{for(const [i,j] of edgesNet()){const bad=col[i]>=0&&col[i]===col[j];el('line',{x1:pts[i][0],y1:pts[i][1],x2:pts[j][0],y2:pts[j][1],stroke:bad?'var(--bad)':'var(--mute)','stroke-width':bad?5:1.6},s)}
-  const r=N>60?9:N>30?12:15;
+  const r=dotR(N);
   pts.forEach((p,i)=>{const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':'dot '+(i+1)},s);
    el('circle',{cx:p[0],cy:p[1],r:r+5,fill:'transparent'},g);
    el('circle',{cx:p[0],cy:p[1],r,fill:col[i]<0?'var(--panel)':K[col[i]],stroke:kem&&kemSel===i?'var(--ink)':col[i]<0?'var(--mute)':'var(--panel)','stroke-width':kem&&kemSel===i?4:2},g);
@@ -252,13 +272,13 @@ function h6Graph(n){const d=H6[n],m=d.inner.length;const V=d.inner.map(p=>({p:[p
  return{V,E,R}}
 const FAM=[
  {id:'n3',name:'n−3 fan',min:6,max:14,step:1,mk:n=>fanGraph(n,n-3,3),
-  info:n=>`<b>n−3 fan.</b> ${n} neighbors, ${n-3} of them fives in a row. Every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_fan3_allN</code>)${({6:2,7:24,8:324,9:567,10:622,11:633})[n]?`; this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]}`:''}. <a href="fan-n3.html">More</a>`},
+  info:n=>`<b>n−3 fan.</b> ${n} neighbors, ${n-3} of them fives in a row. Every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>Fan3.reducible</code>)${({6:2,7:24,8:324,9:567,10:622,11:633})[n]?`; this member is RSST configuration ${({6:2,7:24,8:324,9:567,10:622,11:633})[n]}`:''}. <a href="fan-n3.html">More</a>`},
  {id:'n2',name:'n−2 fan',min:6,max:14,step:1,mk:n=>fanGraph(n,n-2,2),
-  info:n=>`<b>n−2 fan.</b> A country with ${n} neighbors, ${n-2} of them in a row with five neighbors each. Never in a minimal counterexample, for every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_fan_n2</code>). <a href="fan-n2.html">More</a>`},
+  info:n=>`<b>n−2 fan.</b> A country with ${n} neighbors, ${n-2} of them in a row with five neighbors each. Never in a minimal counterexample, for every n ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>Fan2.reducible</code>). <a href="fan-n2.html">More</a>`},
  {id:'f7',name:'Heptagon family',min:7,max:15,step:2,mk:heptGraph,
-  info:n=>`<b>Heptagon family, odd hubs.</b> A run of fives, a heptagon, and two more fives beside it. ${n===7?'n = 7 is RSST configuration 113: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7_hub7</code>, the port\'s certificate joined to the family).':`Hub ${n}: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_f7</code>, every odd n ≥ 9).`} Every even hub is LEAN-PROVEN too. <a href="heptagon.html">More</a>`},
+  info:n=>`<b>Heptagon family, odd hubs.</b> A run of fives, a heptagon, and two more fives beside it. Every hub ≥ 5: <span class="tag lp">LEAN-PROVEN</span> (<code>Heptagon.reducible</code>)${n===7?'; this member is RSST configuration 113':''}. <a href="heptagon.html">More</a>`},
  {id:'h6',name:'Hexagon tail',min:8,max:16,step:1,mk:h6Graph,
-  info:n=>`<b>Hexagon-tail family.</b> A run of fives ending in a hexagon tail. Every hub ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>not_embed_h6_from6</code>)${({8:344,9:583})[n]?`; this member is RSST configuration ${({8:344,9:583})[n]}`:''}. <a href="hexagon-tail.html">More</a>`}];
+  info:n=>`<b>Hexagon-tail family.</b> A run of fives ending in a hexagon tail. Every hub ≥ 6: <span class="tag lp">LEAN-PROVEN</span> (<code>HexTail.reducible</code>)${({8:344,9:583})[n]?`; this member is RSST configuration ${({8:344,9:583})[n]}`:''}. <a href="hexagon-tail.html">More</a>`}];
 let fwon=false,F=FAM[0],fn=9,FG=null,fadj=null,fcol=[],fcur=0,rsw=false,rsel=null,lastKind='tricky';
 FAM.forEach(fm=>{const b=document.createElement('button');b.textContent=fm.name;b.onclick=()=>{F=fm;[...$('ftabs').children].forEach(x=>pressed(x,x===b));
  $('nsl').min=fm.min;$('nsl').max=fm.max;$('nsl').step=fm.step;fn=Math.min(fm.max,Math.max(fm.min,fn));if(fm.step===2&&fn%2===0)fn++;if(fn>fm.max)fn-=2;$('nsl').value=fn;build()};$('ftabs').appendChild(b);pressed(b,fm===F)});
@@ -402,7 +422,7 @@ $('chDo').onclick=()=>{if(!ch.cur)return;if(!ch.show){const f=ch.cur.L.fix;if(!f
 build();
 })();
 </script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body>
 </html>

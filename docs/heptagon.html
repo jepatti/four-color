@@ -90,26 +90,26 @@ ul{margin:0;padding-left:20px;max-width:66ch} li{margin:3px 0}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html" aria-current="page">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html" aria-current="page">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header class="famhead"><div class="wrap">
 <p class="fh-kick">Families · heptagon</p>
 <h1>The heptagon family is reducible for every hub degree</h1>
 <p class="fh-lede">A hub with a run of pentagons ending at a heptagon. The family appears four times in the list of 633 configurations, and it keeps going at every hub size. For odd hub sizes one merge and at most three rounds of color swaps settle every case at once; even sizes use a second reducer and the same engine.</p>
 <div class="fh-novel"><span class="fh-nh">Believed to be a new result</span>Reducibility of the heptagon family for every hub degree, proven in Lean.</div>
-<div class="fh-stats"><div><b>Every n ≥ 5</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>heptagon_family_f7G</code>: one program <code>f7G n</code> for every hub, one theorem joining all the parts below, standard axioms only</span></div><div><b>Every odd n ≥ 9</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>not_embed_f7</code>, no hypotheses, standard axioms only</span></div><div><b>n = 5, 6, 7</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">the family's own exact certificates on the same program <code>f7G</code>; these members are RSST configurations 24, 27 and 113</span></div><div><b>n = 8, 10, 12</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">one size at a time</span></div><div><b>Every even n ≥ 14</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">every class wins by round 6; one Kempe statement (<code>EvAll.H</code>) checked by the kernel</span></div></div>
+<div class="fh-stats"><div><b>Every n ≥ 5</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t"><code>Heptagon.reducible</code>, standard axioms only</span></div><div><b>n = 5 to 8</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">one size at a time; these members are RSST configurations 24, 27, 113 and 405</span></div><div><b>Odd n ≥ 9</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">110 classes of colorings, at most 3 rounds of swaps</span></div><div><b>Even n ≥ 10</b><span class="fh-pill lp">LEAN-PROVEN</span><span class="t">945 classes, at most 18 rounds</span></div></div>
 </div></header>
-<section class="band" style="padding:6px 0 0"><div class="wrap"><div class="brief" style="background:#fff;border:1px solid #e3e0d8;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.55"><b>The proof in brief.</b> Same plan as the n−3 fan. Merge the hub with chosen ring countries, four-color the smaller map, then repair any ring coloring that does not extend inside with Kempe swaps. For odd n, at most three rounds of swaps always suffice; even n uses a second reducer and up to six rounds. The ring colorings form a regular language, so one finite check covers every n; hubs 5 to 12 are also checked one by one. More on the method: <a href="method.html">How the proofs work</a>.</div></div></section>
+<section class="band" style="padding:6px 0 0"><div class="wrap"><div class="brief" style="background:#fff;border:1px solid #e3e0d8;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.55"><b>The proof in brief.</b> Same plan as the n−3 fan. Merge the hub with chosen ring countries, four-color the smaller map, then repair any ring coloring that does not extend inside with Kempe swaps. For odd n, at most three rounds of swaps always suffice; even n uses a second reducer and more rounds. The ring colorings form a regular language, so one finite check covers every n; hubs 5 to 8 are checked one by one. More on the method: <a href="method.html">How the proofs work</a>.</div></div></section>
 
 <main>
 
 <div id="stickyn" style="position:sticky;top:0;z-index:45;max-width:1100px;margin:10px auto 0;padding:0 16px"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:Canvas;color:CanvasText;border:1px solid color-mix(in srgb,CanvasText 18%,transparent);border-radius:12px;padding:8px 14px;font:15px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08)"><label for="stn"><b>Hub size n = <span id="stnv"></span></b> <span id="stnp" style="opacity:.65;font-size:.85em"></span></label><input type="range" id="stn" style="flex:1 1 160px"><span style="opacity:.65;font-size:.85em">Stays with you as you scroll.</span></div></div>
-<script>addEventListener('DOMContentLoaded',function(){const o=document.getElementById('famN'),t=document.getElementById('stn'),bar=document.getElementById('stickyn'),nav=document.getElementById('sitenav');
+<script src="contract.js"></script><script>addEventListener('DOMContentLoaded',function(){const o=document.getElementById('famN'),t=document.getElementById('stn'),bar=document.getElementById('stickyn'),nav=document.getElementById('sitenav');
 ['min','max','step'].forEach(a=>t[a]=o[a]);t.value=o.value;
 const fit=()=>{bar.style.top=(nav?(window.navShownH?navShownH():nav.offsetHeight):0)+'px'};fit();addEventListener('resize',fit);
 const lab=()=>{document.getElementById('stnv').textContent=t.value;document.getElementById('stnp').textContent=(+t.value%2?'(odd)':'(even)')};lab();
-t.addEventListener('input',()=>{o.value=t.value;o.dispatchEvent(new Event('input',{bubbles:true}));lab();if(typeof exN!=='undefined'){exN=Math.min(15,+t.value);drawWords()}});
+t.addEventListener('input',()=>{o.value=t.value;o.dispatchEvent(new Event('input',{bubbles:true}));lab();if(typeof exN!=='undefined'){exN=Math.min(15,+t.value-(+t.value%2?0:1));drawWords()}});
 o.addEventListener('input',()=>{if(t.value!==o.value){t.value=o.value;lab()}});
 document.querySelectorAll('.hsl label, #famN').forEach(e=>e.style.display='none');});</script>
 
@@ -117,25 +117,27 @@ document.querySelectorAll('.hsl label, #famN').forEach(e=>e.style.display='none'
 <section id="family">
   <span class="num">1</span>
   <h2>The family: one shape, grown along a fan</h2>
-  <p>A hub with n neighbors. Going round it: a run of pentagons, then a heptagon, then three countries of the surrounding ring. Two more pentagons sit beside the heptagon. Adding two pentagons to the run gives the next odd member.</p>
+  <p>A hub with n neighbors. Going round it: a run of pentagons, then a heptagon, then three countries of the surrounding ring. Two more pentagons sit beside the heptagon. Adding a pentagon to the run gives the next member.</p>
   <div class="panel">
-    <div class="row hsl"><label for="famN" class="lab"><b>Hub size n = <span id="famNv"></span></b> (odd)</label><input type="range" id="famN" min="7" max="17" step="2" value="7" style="flex:1 1 160px;accent-color:var(--accent)"><span id="nbtn" hidden></span>
-      <button id="mergeBtn" aria-pressed="true">Show the merge</button></div>
+    <div class="row hsl"><label for="famN" class="lab"><b>Hub size n = <span id="famNv"></span></b></label><input type="range" id="famN" min="7" max="18" step="1" value="9" style="flex:1 1 160px;accent-color:var(--accent)"><span id="nbtn" hidden></span>
+      <button id="mergeBtn" aria-pressed="true">Show the merge</button><button id="afterBtn" aria-pressed="false">After</button></div>
     <svg id="famSvg" viewBox="-262 -262 524 524" role="img" aria-label="Drawing of the configuration"></svg>
     <div class="key">
-      <span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/></svg>inside the configuration (number = neighbors)</span>
-      <span><svg width="18" height="18"><circle cx="9" cy="9" r="5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.5"/></svg>ring country</span>
-      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--accent)"/></svg>merged into one (every second ring country along the run)</span>
-      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--accent2)"/></svg>merged into one (three by the heptagon)</span>
-      <span><svg width="26" height="18"><line x1="1" y1="9" x2="25" y2="9" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>forced to differ</span>
+      <span><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" style="fill:#fff;stroke:var(--ink)" stroke-width="1.5"/></svg>inside the configuration (number = sides)</span>
+      <span><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" style="fill:#eceef1;stroke:var(--ink)" stroke-width="1.5"/></svg>ring country</span>
+      <span><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" style="fill:color-mix(in srgb,var(--accent) 50%,#fff);stroke:var(--ink)" stroke-width="1.5"/></svg>first merged country: the hub, with every second country along the run</span>
+      <span><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" style="fill:color-mix(in srgb,var(--accent2) 50%,#fff);stroke:var(--ink)" stroke-width="1.5"/></svg><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" style="fill:color-mix(in srgb,var(--ca) 50%,#fff);stroke:var(--ink)" stroke-width="1.5"/></svg>merged countries at the heptagon end: one for odd n, two for even n</span>
+      <span><svg width="26" height="18"><line x1="3" y1="9" x2="25" y2="9" stroke="#8a0f3c" stroke-width="3" stroke-linecap="round" stroke-dasharray=".5 6"/></svg>border to erase</span>
     </div>
-    <p class="lab">The merge is the reducer. Delete the inside, glue each colored group into one country, and the map is smaller, so it can be 4-colored. That coloring comes back with each glued group in one color. The question is whether it can always be repaired to fit the inside.</p>
+    <p class="lab" id="famAft" hidden></p>
+    <p class="lab">The merge is the reducer. Erase the dotted borders, so that each colored group becomes one country, and the map is smaller, so it can be 4-colored. In that coloring each merged group has one color. The question is whether it can always be repaired to fit the inside.</p>
   </div>
 </section>
 
 <section id="words">
   <span class="num">2</span>
   <h2>A ring coloring is a word, and the word has a long repeating stretch</h2>
+  <p>Steps 2 to 5 show how our search settles odd n. The Lean proof uses the same merge but sorts the colorings its own way, into 110 classes. Step 7 covers even n.</p>
   <p>Read the ring colors in order. Because every second country along the run was glued, the word looks like <span class="word">a b ? b ? b … b</span> followed by six letters round the heptagon. A color pairing (say a with d, b with c) cuts the ring into runs. Kempe chains join runs; a swap flips whole runs.</p>
   <div class="panel">
     <div class="row" id="exBtns"></div>
@@ -160,7 +162,7 @@ document.querySelectorAll('.hsl label, #famN').forEach(e=>e.style.display='none'
 <section id="chains">
   <span class="num">3</span>
   <h2>Chains cannot cross, so every layout is nested</h2>
-  <p>We do not know how the chains run outside the configuration. We only know they cannot cross. So an argument must work for every nested way of joining runs. Step through the layouts for one coloring at n = 7 and try the swaps yourself. The page decides "fits the inside" live with the same automaton the proof uses.</p>
+  <p>We do not know how the chains run outside the configuration. We only know they cannot cross. So an argument must work for every nested way of joining runs. Step through the layouts for one coloring at n = 7 and try the swaps yourself. The page decides "fits the inside" live with a small automaton.</p>
   <div class="panel">
     <div class="row" id="cEx"></div>
     <div class="row"><span class="lab">Pairing</span><span id="cSp" class="row"></span></div>
@@ -215,12 +217,13 @@ document.querySelectorAll('.hsl label, #famN').forEach(e=>e.style.display='none'
     </div>
     <div class="scroll"><table class="mstack" style="min-width:560px">
       <tr><th>Link</th><th>How it was checked</th><th>Label</th></tr>
-      <tr><td>The merge is legal in a smallest counterexample</td><td>Lean, for every n ≥ 8 (both parities): a distance-5 lift check proven sound once, then run on the configuration program in n</td><td><span class="chip ok">LEAN-PROVEN</span></td></tr>
+      <tr><td>The merge is legal in a smallest counterexample</td><td>The merged countries are far enough apart in the configuration, for every n ≥ 8</td><td><span class="chip ok">CHECKED</span></td></tr>
       <tr><td>"Fits the inside" automaton</td><td>Equal to brute force on every ring coloring, n = 6 to 10</td><td><span class="chip ok">CHECKED</span></td></tr>
-      <tr><td>The 162 patterns cover every coloring the merge can return</td><td>Language inclusion, every length; fails when one pattern is removed. In Lean, the merge's colorings are linked to automaton words for every n</td><td><span class="chip ok">LEAN-PROVEN</span></td></tr>
+      <tr><td>The 162 patterns cover every coloring the merge can return</td><td>Language inclusion, every length; fails when one pattern is removed</td><td><span class="chip ok">CHECKED</span></td></tr>
       <tr><td>One-round checker on single colorings</td><td>Agrees with our fixed-n engine on 300 cases at n = 7, 9, in Python and C++. This page's own script agrees on the 78 cases at n = 7</td><td><span class="chip ok">CHECKED</span></td></tr>
-      <tr><td>One-round checker on whole patterns (every n)</td><td>Replayed in Lean as 88 class certificates (1.3 MB, under an hour of CPU); kernel controls that drop a class fail</td><td><span class="chip ok">LEAN-PROVEN</span></td></tr>
+      <tr><td>One-round checker on whole patterns (every n)</td><td>All 88 classes that need swaps pass, for every length and every nested layout; a run with a class left out fails</td><td><span class="chip ok">CHECKED</span></td></tr>
       <tr><td>Fixed sizes</td><td>Engine gives exactly three rounds at n = 7, 9, 11, 13</td><td><span class="chip ok">CHECKED</span></td></tr>
+      <tr><td>The whole theorem</td><td>Lean, for every n ≥ 5. It follows the same plan with the merges drawn in step 1, and 110 classes of its own for odd n</td><td><span class="chip ok">LEAN-PROVEN</span></td></tr>
     </table></div>
   </div>
 </section>
@@ -240,12 +243,13 @@ document.querySelectorAll('.hsl label, #famN').forEach(e=>e.style.display='none'
 <section id="limits">
   <span class="num">7</span>
   <h2>Even hub sizes</h2>
-  <p>A second merge works for even n: in exact runs at each even size up to n = 20, every ring coloring is fixed within four to five rounds. The all-n proof works with classes of colorings instead and allows up to six rounds.</p>
+  <p>Even n needs a merge of its own: pick an even hub size in step 1 to see it. The Lean proof has 945 classes of colorings for even n and uses at most 18 rounds.</p>
   <ul>
-    <li>n = 8, 10, 12: exact certificates in the port's format, checked by the kernel. <span class="chip ok">LEAN-PROVEN</span></li>
-    <li>Every even n ≥ 14: Lean reduces the claim to one Kempe statement about a class language, and that statement (<code>EvAll.H</code>) is proven from the class certificates. <span class="chip ok">LEAN-PROVEN</span></li>
-    <li>n = 5, 6, 7 use the family's own exact certificates on the same program <code>f7G</code>, with no use of the port's configuration list. A shape theorem (<code>f7G_shape_allN</code>) reads the ring size, the hub's run and the heptagon's run off the map of every member, n ≥ 5. These members are RSST configurations 24, 27 and 113. <span class="chip ok">LEAN-PROVEN</span></li>
+    <li>Every even n ≥ 10 and every odd n ≥ 9: compiled Lean searches for the classes and the swaps during the build, and the kernel checks what it finds. <span class="chip ok">LEAN-PROVEN</span></li>
+    <li>n = 5 to 8 are too small for the general argument and are checked one by one. <span class="chip ok">LEAN-PROVEN</span></li>
+    <li>A second theorem, <code>Heptagon.shape</code>, says which configuration was proven: it reads the ring size and the countries around the hub and the heptagon off the map of every member. <span class="chip ok">LEAN-PROVEN</span></li>
   </ul>
+  <p>The sources are in <a href="https://github.com/jepatti/four-color/tree/main/lean/Families"><code>lean/Families</code></a>.</p>
 </section>
 <section id="confnums" class="confnums" style="padding:28px max(5vw,16px);max-width:1100px;margin:0 auto"><h2>Configuration numbers</h2><p>The members of this family that appear in the Robertson, Sanders, Seymour and Thomas list of 633 configurations.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:15px;margin:8px 0"><tr><th style="text-align:left;padding:4px 14px 4px 0">Hub degree n</th><td style="padding:4px 10px">5</td><td style="padding:4px 10px">6</td><td style="padding:4px 10px">7</td><td style="padding:4px 10px">8</td></tr><tr><th style="text-align:left;padding:4px 14px 4px 0">Configuration in the 633</th><td style="padding:4px 10px"><b>24</b></td><td style="padding:4px 10px"><b>27</b></td><td style="padding:4px 10px"><b>113</b></td><td style="padding:4px 10px"><b>405</b></td></tr></table></div></section>
 </main>
@@ -301,9 +305,19 @@ const ROUNDS = ['none: it fits the inside directly', 'one', 'two', 'three'];
 function pressed(container, idx) { [...container.children].forEach((b, i) => b.setAttribute('aria-pressed', i === idx ? 'true' : 'false')); }
 
 /* ---------- 1. family picture ---------- */
-let famN = 9, famMerge = true;
-function drawFamily() {
-  const svg = $('famSvg'); svg.innerHTML = ''; const n = famN, k = n - 5, L = n + 3, u = 2 * Math.PI / (k + 6.2), R1 = 108, R2 = 205, Rm = 160;
+let famN = 9, famMerge = true, famAfter = false;
+const famGen = n => n >= 9; // smaller hubs are checked one by one, without the general merge
+function famCt(n, V, E) { // the merges of the Lean proof, one for odd n and one for even n
+  const L = n + 3, k = n - 5, nm = Object.keys(V), id = v => nm.indexOf(v), r = i => 'r' + i, c = [], odd = n % 2 === 1;
+  for (let i = 1; i <= k; i += 2) c.push(['H', 'f' + i], ['f' + i, r(i)]);
+  if (odd) c.push(['H', 'g'], ['g', r(L - 7)], ['S', r(L - 2)], ['S', r(L - 4)], ['S', 'v1'], ['v1', r(L - 6)]);
+  else c.push(['v4', r(L - 4)], ['v4', r(L - 6)], ['g', r(L - 7)], ['g', 'S']);
+  const two = new Set(odd ? ['S', 'v1', r(L - 2), r(L - 4), r(L - 6)] : ['v4', r(L - 4), r(L - 6)]), three = new Set(odd ? [] : ['g', 'S', r(L - 7)]);
+  return {p: nm.map(v => V[v].map(x => x / 205)), e: E.map(e => e.map(id)), c: famGen(n) && (famMerge || famAfter) ? c.map(e => e.map(id)) : [], hub: id('H'), box: [0, 0, 222],
+    col: v => two.has(nm[v]) ? 'var(--accent2)' : three.has(nm[v]) ? 'var(--ca)' : 'var(--accent)'};
+}
+function drawFamily(move) {
+  const svg = $('famSvg'), n = famN, k = n - 5, L = n + 3, u = 2 * Math.PI / (k + 6.2), R1 = 108, R2 = 205, Rm = 160;
   const P = (t, r) => [r * Math.sin(t * u), -r * Math.cos(t * u)];
   const V = {H: [0, 0], g: P(k + 1, R1), S: P(k + 3.2, R1), v1: P(k + 1.62, Rm), v4: P(k + 2.6, Rm)};
   for (let i = 1; i <= k; i++) V['f' + i] = P(i, R1);
@@ -315,20 +329,17 @@ function drawFamily() {
   E.push(['f1', 'r0'], ['H', 'g'], ['H', 'S'], ['H', 'r' + (L - 2)], ['H', 'r' + (L - 1)], ['H', 'r0'], ['g', 'v1'], ['g', 'S'], ['v1', 'v4'], ['v1', 'S'], ['v4', 'S'],
     ['g', 'r' + (L - 7)], ['v1', 'r' + (L - 7)], ['v1', 'r' + (L - 6)], ['v4', 'r' + (L - 6)], ['v4', 'r' + (L - 5)], ['v4', 'r' + (L - 4)], ['S', 'r' + (L - 4)], ['S', 'r' + (L - 3)], ['S', 'r' + (L - 2)]);
   for (let i = 0; i < L; i++) E.push(['r' + i, 'r' + ((i + 1) % L)]);
-  const rad = v => v === 'H' ? 17 : v === 'S' ? 14 : v[0] === 'r' ? 8 : 11;
-  for (const [a, b] of E) { const [x1, y1] = V[a], [x2, y2] = V[b]; const d = Math.hypot(x2 - x1, y2 - y1), ra = rad(a) + 2, rb = rad(b) + 2;
-    const ring = a[0] === 'r' && b[0] === 'r';
-    el('line', {x1: x1 + (x2 - x1) * ra / d, y1: y1 + (y2 - y1) * ra / d, x2: x2 - (x2 - x1) * rb / d, y2: y2 - (y2 - y1) * rb / d, stroke: ring ? 'var(--muted)' : 'var(--ink)', 'stroke-width': ring ? 1.2 : 1.5, 'stroke-opacity': ring ? .7 : .9}, svg); }
-  if (famMerge) { const [x1, y1] = V.r1, [x2, y2] = V['r' + (L - 1)], [mx, my] = P(rp[0], R2 + 48);
-    el('path', {d: `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'}, svg); }
-  for (const v in V) { const [x, y] = V[v], r = rad(v); let fill = v[0] === 'r' ? 'var(--bg)' : 'var(--panel)', stroke = v[0] === 'r' ? 'var(--muted)' : 'var(--ink)';
-    if (famMerge && v[0] === 'r') { const i = +v.slice(1); if (i % 2 === 1 && i <= L - 7) { fill = 'var(--accent)'; stroke = 'var(--accent)'; } if (i === L - 6 || i === L - 4 || i === L - 2) { fill = 'var(--accent2)'; stroke = 'var(--accent2)'; } }
-    el('circle', {cx: x, cy: y, r, fill, stroke, 'stroke-width': 1.5}, svg);
-    if (v[0] !== 'r') el('text', {x, y: y + 4, 'text-anchor': 'middle', 'font-size': v === 'H' ? 13 : 11}, svg, v === 'H' ? n : v === 'S' ? 7 : 5); }
+  const O = famCt(n, V, E), cnt = famAfter ? Contraction.count(O) : 0;
+  const on = famGen(n); $('mergeBtn').disabled = $('afterBtn').disabled = !on;
+  { const m = famMerge; famMerge = true; $('afterBtn').textContent = on ? `After: ${Contraction.count(famCt(n, V, E))} countries` : 'After'; famMerge = m; }
+  $('famAft').textContent = !on ? 'This size is too small for the general merge, so Lean checks it on its own.' : famAfter ? `${O.p.length} countries became ${cnt}. The numbers show the sides that are left.` : '';
+  $('famAft').hidden = on && !famAfter; Contraction.show(svg, O, !on ? 0 : famAfter ? 2 : famMerge ? 1 : 0, move === true);
 }
 { const sl = $('famN'); const go = () => { famN = +sl.value; $('famNv').textContent = famN; drawFamily(); }; sl.addEventListener('input', go); sl.value = famN; $('famNv').textContent = famN; }
 
-$('mergeBtn').onclick = () => { famMerge = !famMerge; $('mergeBtn').setAttribute('aria-pressed', famMerge); drawFamily(); };
+const famBtns = () => { $('mergeBtn').setAttribute('aria-pressed', famMerge && !famAfter); $('afterBtn').setAttribute('aria-pressed', famAfter); };
+$('mergeBtn').onclick = () => { if (famAfter) { famAfter = false; famMerge = true; } else famMerge = !famMerge; famBtns(); drawFamily(); };
+$('afterBtn').onclick = () => { famAfter = !famAfter; if (!famAfter) famMerge = true; famBtns(); drawFamily(famAfter); };
 drawFamily();
 
 /* ---------- ring drawing shared by 2 and 3 ---------- */
@@ -408,7 +419,7 @@ STN.forEach((name, st) => { const l = document.createElement('div'); l.className
   TAILS.forEach((t, i) => { const x = document.createElement('div'); x.className = 'xn'; x.textContent = i + 1; x.title = 'ending ' + [...t].join(' '); grid.appendChild(x); });
   const ax = document.createElement('div'); ax.className = 'xl'; ax.textContent = 'ending number (the six letters round the heptagon), 1 to ' + TAILS.length; grid.appendChild(ax); }
 </script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body>
 </html>

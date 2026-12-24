@@ -60,17 +60,17 @@ select{font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html" aria-current="page">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html" aria-current="page">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <section class="band"><div class="wrap">
 <h1>153 families: one shape, grown one country at a time</h1>
 <div class="novel" style="border-left:4px solid #0a8f5a;background:color-mix(in srgb,#0a8f5a 9%,#fff);padding:12px 16px;border-radius:10px;margin:12px 0;font-size:15px;line-height:1.5">
 <div style="font-weight:700;color:#0a8f5a;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">Believed to be a new result</div>
 <p style="margin:0 0 6px"><b>Families</b> are configurations that grow with the hub degree. We picked them out of RSST's list of 633, where they were hidden: the list is not ordered by family, so the members sit far apart (the heptagon family is numbers 24, 27, 113 and 405).</p>
-<p style="margin:0 0 8px"><b>We prove four whole families reducible, for every n.</b> Several simpler families were already known (Birkhoff, Franklin, Errera, Winn). Of our four, only the n−2 fan was known (Franklin 1922 for even n; Winn 1940 states it for every n &gt; 7).</p>
+<p style="margin:0 0 8px"><b>We prove seventeen families reducible, each for every n.</b> Several simpler families were already known (Birkhoff, Franklin, Errera, Winn). Of ours, only the n−2 fan was known, as far as we are aware (Franklin 1922 for even n; Winn 1940 states it for every n &gt; 7).</p>
 <div class="fam4" style="display:flex;flex-wrap:wrap;gap:8px">
-<a href="fan-n3.html">n−3 fan</a><a href="fan-n2.html">n−2 fan</a><a href="heptagon.html">Heptagon</a><a href="hexagon-tail.html">Hexagon tail</a><a href="method.html">How the proofs work</a>
+<a href="fan-n3.html">n−3 fan</a><a href="fan-n2.html">n−2 fan</a><a href="heptagon.html">Heptagon</a><a href="hexagon-tail.html">Hexagon tail</a><a href="hexagon-fan.html">Hexagon fan</a><a href="method.html">How the proofs work</a>
 </div></div>
 <style>.novel .fam4 a{display:inline-block;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid color-mix(in srgb,#0a8f5a 40%,#fff);color:#0a5f3d;font-weight:600;font-size:14px;text-decoration:none}.novel .fam4 a:hover{background:#0a8f5a;color:#fff}</style>
 <div class="stats">
@@ -96,7 +96,7 @@ select{font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border
 
 <section class="band" style="background:var(--bg)"><div class="wrap">
 <h2>Every family as a row</h2>
-<label for="rowmin" class="mut">Show families with at least </label><select id="rowmin"><option value="3">3 members (153)</option><option value="4" selected>4 members (22)</option><option value="5">5 members (4)</option></select>
+<label for="rowmin" class="mut">LEAN-PROVEN families come first. After them, show families with at least </label><select id="rowmin"><option value="3">3 members (153)</option><option value="4" selected>4 members (22)</option><option value="5">5 members (4)</option></select>
 <div class="rows" style="margin-top:12px"><table class="rt"><thead id="rth"></thead><tbody id="rtb"></tbody></table></div>
 <h2 style="margin-top:36px">Everything else</h2>
 <p class="mut">Faint: not in 600. Faint with the number struck through: retired by the share rule in 542.</p>
@@ -118,7 +118,7 @@ select{font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border
 <p style="margin-top:16px">Families overlap, because a config can grow at more than one hub. Why the numbers look random: every step adds one country to the ring, and RSST's list is loosely ordered by ring size, so each member lands in a later block (2, 24, 324, 567, 622, 633).</p>
 <p><span class="lab s">SEARCH-ONLY</span> family finder (canonical form of the plane graph, mirror images identified). <span class="lab c">CHECKED</span> every member of every 3+ family rebuilt and matched by an independent graph-isomorphism test (networkx), 333 of 333; the control (insert the wrong degree) matched 0 of 333. Beyond-list reducibility: our D-test, <span class="lab s">SEARCH-ONLY</span> as a family claim.</p>
 <h3>Labels</h3>
-<p style="margin:6px 0 10px;font-size:15px"><b>Every family carries a label</b> for its all-n result. The n−3 fan, the hexagon tail and the heptagon family are LEAN-PROVEN for every n. In families with no tag, the port proves every listed member, but there is no theorem for every n yet. The n−2 fan has only one member in the list (config 1, hub degree 5), so it appears under "Everything else"; it is LEAN-PROVEN for every n ≥ 6.</p>
+<p style="margin:6px 0 10px;font-size:15px"><b>Every family carries a label</b> for its all-n result. LEAN-PROVEN means every n. In families with no tag, every listed member is LEAN-PROVEN as part of the <a href="lean.html">four color proof</a>, but there is no theorem for every n yet. The n−2 fan has only one member in the list (config 1, hub degree 5), so it appears under "Everything else"; it is LEAN-PROVEN for every n ≥ 6.</p>
 <p class="mut">Sorted by size. A family's word is the hub's neighbors in order: digits are degrees, r is a ring country. The run that grows repeats one digit.</p>
 <p>In the browser, the slider steps the hub degree n: each step slots one more country into the hub's run (dashed), with the drawing rotated so the base shape stays in place. Dashed cards are members past the list, checked with our D-reducibility test.</p>
 <h3>Rows and everything else</h3>
@@ -126,7 +126,7 @@ select{font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border
 <p>The <span id="mc"></span> configurations in no family of 3 or more: the 633 plus our 11 new contraction pieces (N1 to N11: X, Y, Z, W and P164 to P500 on the reducibility page). Faint: not in the best reducibility-only list (600). Struck through: in the 600 but retired by the share rule in the best share-rule list (542, LEAN-PROVEN).</p>
 <h3>Past the list</h3>
 <p>The test is whether the shape stays reducible past the list. For the families with 4 or more members, the next one or two members (ring 13 and 14) were checked with our D-reducibility engine:</p>
-<p style="margin-top:14px">Families that stay D-reducible are candidates for an all-n lemma in the style of our n&minus;2 fan proof. A family that stops being D-reducible (for example 4, 26, 327, 570, 623) still has its listed members, which use contractions, but proving it for every size would need a stronger method. Four families now have a theorem for every hub degree, all LEAN-PROVEN: the n&minus;2 fan, the n&minus;3 fan, the heptagon family and the hexagon-tail family. See their pages.</p>
+<p style="margin-top:14px">Families that stay D-reducible are candidates for an all-n lemma in the style of our n&minus;2 fan proof. A family that stops being D-reducible (for example 4, 26, 327, 570, 623) still has its listed members, which use contractions, but proving it for every size would need a stronger method. The families that now have an all-n theorem come first in the table above.</p>
 
 </div></section>
 
@@ -147,15 +147,31 @@ const card=(m,i)=>`<button class="card${m.id?'':' out'}" data-i="${i}"><svg view
 const sum=(k)=>{const u=new Set();DATA.filter(f=>f.members.length>=k).forEach(f=>f.members.forEach(x=>{if(!String(x).startsWith('N'))u.add(x)}));return u.size};
 document.getElementById('s3').textContent=sum(3);document.getElementById('s4').textContent=sum(4);document.getElementById('s5').textContent=sum(5);
 
-const ST={0:{t:'LEAN-PROVEN',c:'#257de0',d:'n−3 fan: reducible for every n ≥ 6 (not_embed_fan3_allN). Earlier proofs took one size at a time: Franklin (n = 6), Winn and Chojnacki (n = 7), Chojnacki (n = 8, 9). Proves a conjecture of Bernhart (1974).'},
-16:{t:'LEAN-PROVEN',c:'#257de0',d:'Hexagon tail: reducible for every n ≥ 6, its smallest member (not_embed_h6_from6).'},
-7:{t:'LEAN-PROVEN',c:'#257de0',d:'Heptagon family: reducible for every n ≥ 5 (heptagon_family_f7G).'},
+const ST={0:{t:'LEAN-PROVEN',c:'#257de0',d:'n−3 fan: reducible for every n ≥ 6 (Fan3.reducible). Earlier proofs took one size at a time: Franklin (n = 6), Winn and Chojnacki (n = 7), Chojnacki (n = 8, 9). Proves a conjecture of Bernhart (1974).'},
+16:{t:'LEAN-PROVEN',c:'#257de0',d:'Hexagon tail: reducible for every n ≥ 6, its smallest member (HexTail.reducible).'},
+7:{t:'LEAN-PROVEN',c:'#257de0',d:'Heptagon family: reducible for every n ≥ 5 (Heptagon.reducible).'},
+1:{t:'LEAN-PROVEN',c:'#257de0',d:'Hexagon fan: reducible for every n ≥ 5, its smallest member (HexFan.reducible).'},
+103:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 6, its smallest member (F19.reducible).'},
+67:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F324.reducible).'},
+101:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 6, its smallest member (F21.reducible).'},
+95:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 6, its smallest member (F12.reducible).'},
+26:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F25.reducible).'},
+5:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F51.reducible).'},
+4:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F53.reducible).'},
+102:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 6, its smallest member (F98.reducible).'},
+148:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 7, its smallest member (F119.reducible).'},
+73:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F327.reducible).'},
+70:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 5, its smallest member (F326.reducible).'},
+94:{t:'LEAN-PROVEN',c:'#257de0',d:'Reducible for every n ≥ 6, its smallest member (F7.reducible).'},
 };
-const DEF={t:'members only',c:'#6b7a90',d:'Each listed member is LEAN-PROVEN by the port\'s certificate. Reducibility for every n is not proven. Members past the list: D-test is SEARCH-ONLY.'};
-const NAME={0:'n−3 fan',16:'Hexagon tail',7:'Heptagon family'};
+const DEF={t:'members only',c:'#6b7a90',d:'Each listed member is LEAN-PROVEN as part of the four color proof. Reducibility for every n is not proven. Members past the list: D-test is SEARCH-ONLY.'};
+const NAME={0:'n−3 fan',16:'Hexagon tail',7:'Heptagon family',1:'Hexagon fan'};
+const HREF={0:'fan-n3.html',16:'hexagon-tail.html',7:'heptagon.html',1:'hexagon-fan.html'};
+// families with a theorem for every n
+const PROVEN=[0,16,1,7,103,67,101,95,26,70,94,5,4,102,148,73];
 function famName(k,sep){const f=DATA[k];return NAME[k]?`${NAME[k]} (${f.members.join(', ')}, …)`:f.members.join(sep)}
 function stOf(k){return ST[k]||DEF}
-function pill(k){if(!ST[k])return '';const x=stOf(k);const one=(t,c)=>`<span title="${x.d}" style="display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;color:#fff;background:${c};white-space:nowrap;margin-left:6px;vertical-align:1px">${t}</span>`;return one(x.t,x.c)+(x.t2?one(x.t2,x.c2):'')}
+function pill(k){if(!ST[k])return '';const x=stOf(k);const one=(t,c)=>`<span title="${x.d}" style="display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;color:#fff;background:${c};white-space:nowrap;margin-left:6px;vertical-align:1px">${t}</span>`;return one(x.t,x.c)}
 const NOT600=new Set(["33", "34", "37", "50", "55", "57", "59", "98", "150", "151", "121", "122", "123", "124", "155", "274", "67", "91", "579", "581", "146", "147", "154", "205", "208", "369", "370", "49", "52", "54", "56", "60", "85"]),NOT542=new Set(["33", "34", "37", "50", "55", "57", "59", "98", "150", "151", "121", "122", "123", "124", "155", "274", "67", "91", "579", "581", "108", "129", "130", "146", "147", "154", "165", "167", "168", "175", "183", "185", "20", "204", "205", "208", "211", "213", "214", "215", "216", "226", "239", "255", "266", "270", "275", "279", "280", "288", "297", "299", "300", "306", "316", "317", "318", "322", "348", "351", "367", "369", "370", "375", "385", "400", "419", "437", "441", "452", "486", "488", "49", "502", "506", "514", "516", "518", "52", "530", "531", "532", "54", "546", "548", "553", "56", "60", "62", "85", "94"]);
 const in600=x=>x.kept&&!NOT600.has(String(x.id)),in542=x=>x.kept&&!NOT542.has(String(x.id));
 const F0=DATA[0];
@@ -167,7 +183,7 @@ function showBig(f,i){const m=f.m[i];big.innerHTML=svg(m.g,true);
 function showFam(k){cur=k;const f=DATA[k];document.getElementById('famst').innerHTML=ST[k]?`<b>${NAME[k]?NAME[k]+':':'Status of this family:'}</b>${pill(k)} ${stOf(k).d}`:'';strip.innerHTML=f.m.map(card).join('');stopPlay();
   chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',+c.dataset.k===k));showBig(f,0)}
 function renderChips(){const ms=+document.getElementById('minsz').value;
-  const ORD=[0,16,7,...DATA.map((_,k)=>k).filter(k=>![0,16,7].includes(k))];chips.innerHTML=ORD.map(k=>{const f=DATA[k];return f.members.length>=ms?`<button class="chip" data-k="${k}">${famName(k,' · ')}${pill(k)}</button>`:''}).join('');
+  const ORD=[...PROVEN,...DATA.map((_,k)=>k).filter(k=>!PROVEN.includes(k))];chips.innerHTML=ORD.map(k=>{const f=DATA[k];return f.members.length>=ms||PROVEN.includes(k)?`<button class="chip" data-k="${k}">${famName(k,' · ')}${pill(k)}</button>`:''}).join('');
   showFam(DATA.findIndex(f=>f.members.length>=ms))}
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)showFam(+b.dataset.k)});
 strip.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)showBig(DATA[cur],+b.dataset.i)});
@@ -180,18 +196,18 @@ document.getElementById('move').innerHTML=[F0.m[0],F0.m[1]].map(m=>`<div><svg vi
 document.getElementById('ext').innerHTML=DATA.filter(f=>f.members.length>=4).map(f=>{const b=f.m.filter(m=>!m.id);
   return `<tr><td>${famName(DATA.indexOf(f),', ')}</td><td class="mono">${f.m[0].w}</td><td>${b.length?b.map(m=>`n = ${m.n} (ring ${m.ring}): ${m.D?'D-reducible':'<b style="color:var(--pink)">not D-reducible</b>'}`).join('<br>'):'not tested'}</td></tr>`}).join('');
 const rth=document.getElementById('rth'),rtb=document.getElementById('rtb');
-function renderRows(){const ms=+document.getElementById('rowmin').value;const PR=[0,16,7];const fs0=DATA.filter(f=>f.members.length>=ms);const fs=[...PR.map(k=>DATA[k]).filter(f=>fs0.includes(f)),...fs0.filter(f=>!PR.includes(DATA.indexOf(f)))];const nPR=fs.filter(f=>PR.includes(DATA.indexOf(f))).length;
+function renderRows(){const ms=+document.getElementById('rowmin').value;const PR=PROVEN;const fs0=DATA.filter((f,k)=>f.members.length>=ms||PR.includes(k));const fs=[...PR.map(k=>DATA[k]).filter(f=>fs0.includes(f)),...fs0.filter(f=>!PR.includes(DATA.indexOf(f)))];const nPR=fs.filter(f=>PR.includes(DATA.indexOf(f))).length;
   let lo=99,hi=0;fs.forEach(f=>f.m.forEach(m=>{lo=Math.min(lo,m.n);hi=Math.max(hi,m.n)}));
   const ns=[];for(let n=lo;n<=hi;n++)ns.push(n);
   rth.innerHTML='<tr><th>family</th>'+ns.map(n=>`<th>n = ${n}</th>`).join('')+'</tr>';
   const sep=t=>`<tr class="sep"><td colspan="${ns.length+1}">${t}</td></tr>`;
-  rtb.innerHTML=fs.map((f,ix)=>{const by={};const hd=ix===0&&nPR?sep('Proven for every n (the n−3 fan first: it started this search, and it is the longest family)'):ix===nPR?sep('Every listed member LEAN-PROVEN by the port; no all-n theorem yet'):'';f.m.forEach(m=>by[m.n]=m);
-    return hd+`<tr><td class="nm">${famName(DATA.indexOf(f),', ')}<br>adds ${f.letter}s<br>${pill(DATA.indexOf(f))}</td>`+ns.map(n=>{const m=by[n];if(!m)return '<td class="cell"></td>';
+  rtb.innerHTML=fs.map((f,ix)=>{const by={};const hd=ix===0&&nPR?sep('LEAN-PROVEN for every n'):ix===nPR?sep('Every listed member LEAN-PROVEN as part of the four color proof; no all-n theorem yet'):'';f.m.forEach(m=>by[m.n]=m);
+    return hd+`<tr><td class="nm">${(k=>HREF[k]?`<a href="${HREF[k]}">${famName(k,', ')}</a>`:famName(k,', '))(DATA.indexOf(f))}<br>adds ${f.letter}s<br>${pill(DATA.indexOf(f))}</td>`+ns.map(n=>{const m=by[n];if(!m)return '<td class="cell"></td>';
       return `<td class="cell${m.id?'':' out'}"><svg viewBox="-1.15 -1.15 2.3 2.3">${svg(m.g,false)}</svg><span class="id">${m.id?m.id:(m.D?'D ✓':'not D')}</span></td>`}).join('')+'</tr>'}).join('')}
 document.getElementById('rowmin').addEventListener('change',renderRows);renderRows();
 document.getElementById('mc').textContent=MISC.length;
 document.getElementById('misc').innerHTML=MISC.map(m=>{const ret=in600(m)&&!in542(m);return `<div style="${in600(m)&&!ret?'':'opacity:.45'}${ret?';position:relative':''}"><svg viewBox="-1.15 -1.15 2.3 2.3">${svg(m.g,false)}</svg><span style="${ret?'text-decoration:line-through;text-decoration-thickness:2px':''}">${m.id}</span></div>`}).join('');
 }
-</script><div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+</script><div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body></html>

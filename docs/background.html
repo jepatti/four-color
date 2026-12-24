@@ -58,8 +58,8 @@ svg :focus:not(:focus-visible){outline:none}}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html" aria-current="page">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html" aria-current="page">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <nav id="topicnav" aria-label="Topics"><a href="#mapnet">Maps and graphs</a><a href="#kempe">Kempe chains</a><a href="#hyper">Hypermaps</a><a href="#discharge">Discharging</a><a href="#reduce">Reducibility</a><a href="#tait">Tait colorings</a><a href="#flip">Flips and contractions</a><a href="#dartlab">Darts at work</a></nav>
 
@@ -107,7 +107,7 @@ svg :focus:not(:focus-visible){outline:none}}
 </tbody></table>
 <p class="small" style="margin-top:12px">Countries that touch only at a single point do not count as neighbors, so they get no line. Every graph drawn from a map can be drawn without lines crossing (each line passes through its shared border). The proofs may assume three countries meet at every corner, because a corner where four or more meet can be shrunk into a tiny extra country without making the map easier to color; then every face of the graph is a triangle. Make your own on the <a href="voronoi.html">Voronoi and dual</a> page.</p>
 </div>
-<script>
+<script src="contract.js"></script><script>
 (()=>{const W=640,H=400,NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
 const K=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
 let seed=11,pts,cells,adj,col,sel=-1;
@@ -157,7 +157,7 @@ make();})();
 
 <section class="band" id="hyper"><div class="wrap">
 <h2>2. Hypermaps: a map as three permutations</h2>
-<p class="lede">Gonthier and Werner's proof (and Chris Emery's Lean 4 port of it, which we build on) never draws a map. It cuts each edge into two <b>darts</b> and records three permutations of the darts: <b>edge</b> (the other half of the same edge), <b>node</b> (turn round the dart's vertex) and <b>face</b> (walk round a face), with edge ∘ node ∘ face = identity. Vertices, edges and faces are just the cycles of these permutations, and planarity becomes a count.</p>
+<p class="lede">Gonthier and Werner's proof (and Chris Emery's Lean 4 port of it) never draws a map. It cuts each edge into two <b>darts</b> and records three permutations of the darts: <b>edge</b> (the other half of the same edge), <b>node</b> (turn round the dart's vertex) and <b>face</b> (walk round a face), with edge ∘ node ∘ face = identity. Vertices, edges and faces are just the cycles of these permutations, and planarity becomes a count.</p>
 <div class="lab">
 <div class="card"><svg id="hSvg" viewBox="-1.2 -1.2 2.4 2.4" aria-label="Hypermap darts"></svg></div>
 <div class="ui">
@@ -167,7 +167,7 @@ make();})();
 <p><span class="sw" style="background:var(--c0)"></span>its edge partner · <span class="sw" style="background:var(--c2)"></span>its node cycle · <span class="sw" style="background:var(--c3)"></span>its face cycle</p>
 <div class="msg" id="hMsg"></div>
 </div></div>
-<p class="src">Source: G. Gonthier, "Formal proof: the four-color theorem", Notices AMS 55 (2008). Every cycle above is computed from the three permutations, not from the drawing. To see darts at work in our own proof, read <a href="fan-n2.html">darts in the n−2 fan lemma</a>.</p>
+<p class="src">Source: G. Gonthier, "Formal proof: the four-color theorem", Notices AMS 55 (2008). Every cycle above is computed from the three permutations, not from the drawing. Our own Lean library stores maps the same way; section 7 shows darts at work.</p>
 </div></section>
 
 <section class="band alt" id="discharge"><div class="wrap">
@@ -275,36 +275,31 @@ make();})();
 }
 #dartlab h2{font-family:"Red Hat Display",system-ui,sans-serif}#dartlab .inner{padding:24px 0 0}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><div class="wrap">
-<h2>7. Darts at work: the n−2 fan as the Lean proof sees it</h2>
-<p>The Lean port stores every map as three permutations of <b>darts</b> (half-edges), as in section 2. Here is one real configuration, the <a href="fan-n2.html">n−2 fan</a>, for any n: step through its darts, the contract, the lifted paths and the flip used for even n. The hand proof is on the fan's own page.</p>
+<h2>7. Darts at work: the n−2 fan</h2>
+<p>Gonthier's proof, its Lean port and our own Lean library all store a map as three permutations of <b>darts</b> (half-edges), as in section 2. Here is one real configuration, the <a href="fan-n2.html">n−2 fan</a>, for any n: step through its darts, a contract, the paths that decide whether it is safe, and a flip for even n. The hand proof is on the fan's own page.</p>
 <div class="lab inner">
 <div class="card fig">
  <div class="tabs" role="group" aria-label="View">
-  <button data-v="darts">1 Darts</button><button data-v="adj">2 Adjacency</button><button data-v="ctr">3 Kernel edges</button><button data-v="contract">4 Contract</button><button data-v="lift">5 Lifted path</button><button data-v="flip">6 Flip</button>
+  <button data-v="darts">1 Darts</button><button data-v="adj">2 Adjacency</button><button data-v="ctr">3 Inner edges</button><button data-v="contract">4 Contract</button><button data-v="lift">5 Paths</button><button data-v="flip">6 Flip</button>
  </div>
  <div class="row">
   <label>Hub size n <select id="nsel"><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
   <span id="subwrap" class="row" style="margin:0"></span>
  </div>
  <svg id="fig" viewBox="0 0 600 600" role="img" aria-label="The n-2 fan configuration"></svg>
- <p class="note">Circles are faces (countries): <span style="color:var(--hub)">&#9679;</span> hub, <span style="color:var(--teal)">&#9679;</span> the n-2 pentagons, gray = ring faces. Numbers are the port's face positions (ring 0 .. n, then kernel).</p>
+ <p class="note"><span id="fkey">Circles are faces (countries): <span style="color:var(--hub)">&#9679;</span> hub, <span style="color:var(--teal)">&#9679;</span> the n-2 pentagons, gray = ring faces. </span>The numbers only name the faces (ring 0 to n, then the inner ones).</p>
 </div>
 <div class="card side" id="side" aria-live="polite"></div>
 </div>
 
 <div class="two inner">
 <div><h2>What a dart is</h2>
-<p>Cut every edge of a map in half. Each half, attached to the vertex at its end, is a dart. A cubic map with E edges has 2E darts. The port (Gonthier's hypermaps) keeps three permutations of them: <code>edge</code> swaps the two halves of an edge, <code>node</code> turns once round a vertex, and <code>face</code> walks once round a country. They are tied by one law, <code>node (face (edge x)) = x</code>, so any two of them fix the third.</p>
+<p>Cut every edge of a map in half. Each half, attached to the vertex at its end, is a dart. A cubic map with E edges has 2E darts. Gonthier's hypermaps keep three permutations of them: <code>edge</code> swaps the two halves of an edge, <code>node</code> turns once round a vertex, and <code>face</code> walks once round a country. They are tied by one law, <code>node (face (edge x)) = x</code>, so any two of them fix the third.</p>
 <p>A coloring is a color per dart that is constant along <code>face</code> and changes across <code>edge</code>. A contract is a list of darts whose edges may join two faces of the same color. View 1 lets you step a dart by each permutation and check the law.</p></div>
-<div><h2>Why the Lean work needs names</h2>
-<p>Inside a configuration the port builds the map from a construction program (<code>R</code>, <code>Y</code>, <code>H</code> steps) and its checkers work on bit masks, not on darts. Our tools run the same program on face <em>names</em>: <code>adjE</code> lists which faces touch, <code>ctrE</code> lists the kernel edges in the order the contract mask uses, and <code>IsP</code> pins each dart to its face position. Then a statement such as "every lifted dart runs along a selected edge" can be proven once for every n, by algebra on the closed forms, instead of by <code>decide</code> on one n at a time.</p></div>
+<div><h2>Why this scales to every n</h2>
+<p>A statement such as "every ring face has an inner neighbor next to the hub" can be read off the pattern of the fan instead of one drawing. Our Lean library builds a member from a fixed end piece and a run of n repeated blocks, so each dart is a place in a block and a block number. A fact checked on one block then holds for every n.</p></div>
 </div>
 
-<div class="inner">
-<h2>The dart lemmas, one line each</h2>
-<p class="note">Lean sources: <code>lean/Families/Fan2/</code>. All LEAN-PROVEN items build with standard axioms only.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Lean name</th><th>What it says</th><th>Why it matters</th><th>Label</th></tr></thead><tbody id="tbl"></tbody></table></div>
-</div>
 <script>{
 const M={};
 M.kf=(m,j)=>m+7+j;
@@ -371,34 +366,20 @@ M.apex=(g,p)=>{const f=[p[0][1],...p.map(d=>d[2])];return [...Array(g.N).keys()]
 M.frCC=W=>[0,5,6,9,...rg(W+1).map(i=>14+6*i),17+6*W,...rg(W+1).map(t=>18+6*W+2*t)];
 {
 const $=s=>document.querySelector(s),svg=$('#fig'),side=$('#side');
-const st={n:7,v:'darts',sub:'A',dart:null,S:new Set(),ki:0,pi:0,after:false};
+const st={n:7,v:'darts',sub:'A',dart:null,S:new Set(),ki:0,pi:0,after:false,merged:false,move:false};
+function ctOpts(key){const n=parseInt(key),g=M.build(n),P=M.layout(g,600,600),cc=ccOf(n,key.replace(/\d+/,'')||'A'),col=classes(g,cc);
+ return {p:P&&[...Array(g.N).keys()].map(f=>P[f].map(x=>(x-300)/280)),e:g.edges,c:cc.map(i=>g.ctr[i]),hub:g.hub,box:[300,300,272],col:v=>col(v)||'var(--hub)',tag:v=>v}}
+const ctKey=()=>st.n+(st.n%2?'':st.sub);
 const NS='http://www.w3.org/2000/svg';
 const pal=['#e0115f','#2aa7ad','#f2a900','#6a4cff','#2f9e44','#d9480f'];
 const T={
- darts:`<h2>1. Darts and the three permutations</h2><p>Each small arrow is a dart: it sits at a vertex (where three countries meet) and points along one edge, on the side of the country it belongs to. Tap an arrow, then step it.</p><div class="row"><button id="bE">edge</button><button id="bN">node</button><button id="bF">face</button></div><div class="read" id="rd"></div><p>Darts on the outer ends lead out of the configuration to the rest of the map, so they have no partner here. <span class="lbl LP">port definitions</span></p>`,
- adj:`<h2>2. Face adjacency on names: <code>adjE</code></h2><p>Tap faces to build a set S. Teal rings mark every face with a neighbor in S. <code>cpadj_eq_nbr</code> says the port's own mask operation <code>cpadj</code> computes exactly this set, for <em>any</em> R/Y/H program, once the program has been run on names with <code>adjE</code>. <code>adjE_fan</code> gives the fan's list in closed form, <code>fanE m</code>, for every n = m + 6.</p><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> AdjEdges.lean, FanEdges.lean</p>`,
- ctr:`<h2>3. Kernel edges in mask order: <code>ctrE</code></h2><p>A contract is a bit mask over kernel edges, in the order the port's <code>ctrenum</code> walks them. <code>ctrE</code> lists those edges as face pairs; <code>ctrE_fan</code> gives the fan's list in closed form (<code>ctrFanE m</code>, length 4m + 19). Edges between two ring faces are not kernel edges, so they are not in the list (dashed).</p><div class="row"><button id="kP">previous</button><button id="kN">next</button></div><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> CtrEdges.lean, CtrFan.lean</p>`,
- contract:`<h2>4. A contract and its band</h2><p>Thick magenta edges are the selected kernel edges; faces of one color get merged. <code>ctrband_eq_band</code>: the port's contract band (its <code>ctrband</code> mask) is exactly the set of faces met by selected edges (outlined). The port also needs the contract <em>sparse</em>: no vertex may have two contracted sides.</p><div class="read" id="rd"></div><p>Odd n uses <code>fanCC U</code> (FanContract.lean). Even n uses Franklin's merge, which is not sparse, so the Lean proof uses three sparse pieces A, B, C (EvenMask.lean, <code>fccP</code>) and a flip (view 6). <span class="lbl LP">LEAN-PROVEN</span></p>`,
- lift:`<h2>5. Lifted darts and <code>NoLongLiftB4</code></h2><p>The port's <code>liftDarts</code> turns each selected edge i into two lifted darts (i, tail face, head face), one each way. A lifted path chains darts head to tail with different edges and all faces distinct. If the contract allowed a long one, contracting in a minimal counterexample could make a ring of 5 or more that is not ruled out. <code>NoLongLiftB4</code> forbids any 5-dart path, and any 4-dart path whose faces all touch one outside "apex" face.</p><p><code>fan_dart</code> / <code>fan_dartG</code>: every lifted dart of any fan contract runs along a selected kernel edge, so lifted paths are just paths in the small graph drawn here.</p><div class="row"><button id="pN">next longest path</button></div><div class="read" id="rd"></div><p><span class="lbl LP">LEAN-PROVEN</span> for <code>cfFanOdd U</code> and the even pieces A, B, C, every n (FanNoLift.lean, EvenNoLift.lean). Path counts on this page: <span class="lbl SO">SEARCH-ONLY</span></p>`,
- flip:`<h2>6. The flip route for even n</h2><p>Franklin's merge for even n contracts all three sides of one triangle of faces (hub and two pentagons), so it is not sparse and the port cannot express it. The fix: flip the one edge between the two pentagons first. <code>flip</code> moves six darts so that edge now joins the hub to a ring face; <code>FlipOK.pbpp</code> says the map stays planar, bridgeless and cubic.</p><div class="row"><button id="fB">before</button><button id="fA">after flip</button></div><div class="read" id="rd"></div><p><code>ccColoring_unflip</code> reads a coloring of the flipped map back as a coloring of the original for the full merge. <code>contractRing_avoid</code> says any contract ring of the merge avoiding the flipped edge is a ring of one of the sparse pieces A, B or C, and those pass <code>NoLongLiftB4</code>. <span class="lbl LP">LEAN-PROVEN</span> FlipEdge, FlipUnflip, FlipRing, FanEvenAllN.</p>`
+ darts:`<h2>1. Darts and the three permutations</h2><p>Each small arrow is a dart: it sits at a vertex (where three countries meet) and points along one edge, on the side of the country it belongs to. Tap an arrow, then step it.</p><div class="row"><button id="bE">edge</button><button id="bN">node</button><button id="bF">face</button></div><div class="read" id="rd"></div><p>Darts on the outer ends lead out of the configuration to the rest of the map, so they have no partner here.</p>`,
+ adj:`<h2>2. Which faces touch</h2><p>Tap faces to build a set S. Teal rings mark every face with a neighbor in S.</p><div class="read" id="rd"></div>`,
+ ctr:`<h2>3. Inner edges</h2><p>A contract may use any edge with at least one end inside the configuration. There are 4n − 5 of them. Edges between two ring faces belong to the rest of the map, so they are not in the list (dashed).</p><div class="row"><button id="kP">previous</button><button id="kN">next</button></div><div class="read" id="rd"></div>`,
+ contract:`<h2>4. A contract and its band</h2><p>Contracting an edge erases the border between two faces, so that they become one. The dotted borders go, and faces of one color get merged; together those faces are the band. A contract is <em>sparse</em> when no vertex has two contracted sides, and the usual safety test needs that.</p><div class="row"><button id="cB">before</button><button id="cA">after</button></div><div class="read" id="rd"></div><p>For even n Franklin's merge is not sparse. Pieces A, B and C are the sparse contracts it splits into (see view 6).</p>`,
+ lift:`<h2>5. Paths of contracted edges</h2><p>A path chains contracted edges, each starting at the face where the last one ended, with all faces distinct. If a contract allowed a long one, contracting in a minimal counterexample could close a ring of 5 or more faces that is not ruled out. It is safe when there is no path of 5 edges, and no path of 4 whose faces all touch one outside "apex" face.</p><div class="row"><button id="pN">next longest path</button></div><div class="read" id="rd"></div><p>Path counts are computed on this page.</p><p>This is how Gonthier's proof and its Lean port check a contract. Our proof checks instead that countries which must stay different are different, using triangles and rings of four.</p>`,
+ flip:`<h2>6. A flip, for even n</h2><p>Franklin's merge for even n contracts all three sides of one triangle of faces (hub and two pentagons), so it is not sparse. One way out is to flip the edge between the two pentagons first. The flip moves six darts, so that the edge now joins the hub to a ring face; the map stays planar, bridgeless and cubic.</p><div class="row"><button id="fB">before</button><button id="fA">after flip</button></div><div class="read" id="rd"></div><p>A coloring of the flipped map can be read back as one of the original for the full merge. Another way out is to leave one country out of the merge, which costs a few Kempe swaps. That is what our <a href="fan-n2.html">Lean proof</a> does.</p>`
 };
-const rows=[
-['edge, node, face; node (face (edge x)) = x','The port\'s hypermap: a map is three permutations of darts.','Everything below is phrased with these.','port','LP'],
-['liftDarts, liftCheckB4, noLongLiftB4_of_check (Lean632)','Lifted darts are (edge, tail face, head face) triples; the Boolean check decides NoLongLiftB4.','Turns the contract-ring condition into a finite check on a config.','LEAN-PROVEN','LP'],
-['adjE, cpadj_eq_nbr (allN/AdjEdges)','Run any R/Y/H program on face names to list face adjacencies; the port\'s cpadj on any mask equals "has a neighbor in the set".','Symbolic adjacency of ANY configuration, every n.','LEAN-PROVEN','LP'],
-['ctrE, ctrband_eq_band (allN/CtrEdges)','Kernel edges as face pairs in ctrenum order; the contract band is the set of faces met by selected edges.','Reason about contracts with names instead of masks.','LEAN-PROVEN','LP'],
-['fan_dart, fan_dartG (allN/FanDarts, even/EvenNoLift)','Every lifted dart of cc* (odd), and of ANY contract on fanProg (m+6), runs along a selected kernel edge.','Reduces NoLongLift for a fan to paths in a small graph.','LEAN-PROVEN','LP'],
-['ring_nbr_pos, ring_kernel_hub, hub_nbr, fan_ring_near (FanAdj, FanNoLift, EvenNoLift)','Which ring faces each face touches; every ring face has a kernel neighbor next to the hub; hence every two ring faces are within distance 4.','Makes the lift link plain face equality, so the path check is pure graph theory.','LEAN-PROVEN','LP'],
-['fanOdd_noLongLiftB4, fanP_noLongLiftB4','NoLongLiftB4 for the odd contract cc* and for the even pieces A, B, C, every n.','One of the five fields of CReducibleLiftB4.','LEAN-PROVEN','LP'],
-['flip, FlipOK.pbpp, flipOK_of_cubic (Flip/FlipEdge, FlipUnflip)','The Whitehead flip of one edge moves six darts and keeps planar, bridgeless, plain, precubic; every dart of a cubic map without a loop is flippable.','Any reducer that needs a non-sparse merge.','LEAN-PROVEN','LP'],
-['ccColoring_unflip, ccColoring_node_closed (FlipUnflip)','A contract coloring of the flipped map, read back, is one of the original for d :: cc (or cc); two contracted sides at a node force the third.','Brings the coloring back across the flip.','LEAN-PROVEN','LP'],
-['contractRing_avoid, noContractRing_flip\' (FlipRing)','Contract rings of a merge that is non-sparse at one node and avoid its third side are rings of one of three sparse sub-contracts.','Safety of Franklin\'s merge from the existing checker.','LEAN-PROVEN','LP'],
-['kernel_double_dart, kernel_no_digon_end, face_face_of_ends (EmbedDarts)','In an embedded config, two kernel darts with the same pair of faces are equal; a kernel edge\'s two ends have different third faces.','Turns face-level facts into dart identities, any config.','LEAN-PROVEN','LP'],
-['IsP, isP_ctrenum, kernel_of_isP, adjRow_of_isP (FranklinDarts)','Locates any dart of a config map by the position of its face; kernel-edge darts lie on their band faces.','How the flip darts dc, node dc, node² dc are found from face names.','LEAN-PROVEN','LP'],
-['not_embed_reducible_flip_cfg, not_embed_fanEven, not_embed_fan_n2','Flip-then-contract reduction with every hypothesis on the config; the n-2 fan never embeds in a minimal counterexample, every n ≥ 6.','The headline result these tools were built for.','LEAN-PROVEN','LP'],
-['ringTrace_lower1/2 (ValencyLoweringGeom)','For two hypermaps linked by a face map σ on darts, colorings restrict and the ring trace projects.','Dart-level transfer between a smaller and a bigger map.','LEAN-PROVEN','LP'],
-['This page\'s pictures and counts','JavaScript copies of fanE, ctrFanE, fanCC, fccP, frCC; dart model built from the triangles (count matches Euler, node(face(edge x)) = x on every dart, n = 6..10).','Illustration only; also shows Franklin\'s full merge has a 5-dart lifted path.','SEARCH-ONLY','SO']];
-$('#tbl').innerHTML=rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="lbl ${r[4]}">${r[3]}</span></td></tr>`).join('');
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ccOf=(n,sub)=>{if(n%2)return M.fanCC((n-7)/2);const W=(n-6)/2;return {A:M.fccP(true,false,false,W),B:M.fccP(false,false,true,W),C:M.fccP(false,true,false,W),Full:M.frCC(W)}[sub]};
 function classes(g,cc){const p=[...Array(g.N).keys()],f=x=>p[x]===x?x:(p[x]=f(p[x]));for(const i of cc){const [a,b]=g.ctr[i];p[f(a)]=f(b)}const c={};let k=0;const big={};for(let x=0;x<g.N;x++){const r=f(x);big[r]=(big[r]||0)+1}for(let x=0;x<g.N;x++){const r=f(x);if(big[r]>1){if(!(r in c))c[r]=k++;}}return x=>{const r=f(x);return r in c?pal[c[r]%pal.length]:null}}
@@ -439,6 +420,7 @@ function draw(){
    el('line',{x1:d.c[0],y1:d.c[1],x2:d.c[0]+dx*ext,y2:d.c[1]+dy*ext,stroke:'var(--ink)','stroke-width':1.4,opacity:.5});
    const a1=el('line',{x1:d.c[0]+ux*6+ox,y1:d.c[1]+uy*6+oy,x2:d.c[0]+dx*.85*ext+ox,y2:d.c[1]+dy*.85*ext+oy,stroke:i===cur?'var(--acc)':'var(--hub)','stroke-width':i===cur?4:2.2,'marker-end':'url(#ah)'});
    const hit=el('line',{x1:d.c[0]+ox*2,y1:d.c[1]+oy*2,x2:d.c[0]+dx*ext+ox*2,y2:d.c[1]+dy*ext+oy*2,stroke:'transparent','stroke-width':14,'data-d':i});hit.style.cursor='pointer'})}
+ if(v==='contract')Contraction.show(svg,ctOpts(ctKey()),st.merged?2:1,st.move);else Contraction.stop(svg);st.move=false;$('#fkey').hidden=v==='contract';
  side.innerHTML=T[v];sub();read(g,D,cc,paths,longest,dc,flipNew);
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
  bind(g,D,longest);
@@ -449,20 +431,23 @@ function read(g,D,cc,paths,longest,dc,flipNew){const r=$('#rd');if(!r)return;con
   const d=D[x],e=d.edge,f=d.face,nn=d.node,id=i=>i==null?'leaves the configuration':'dart '+i;
   const law=e!=null&&D[e].face!=null?D[D[e].face].node===x:null;
   r.innerHTML=`dart ${x}: at vertex {${g.tris[d.t].join(', ')}}, in country ${d.country}\nedge -> ${id(e)}\nnode -> ${id(nn)}\nface -> ${id(f)}\n`+(law==null?'law not checkable here (outer end)':`node(face(edge ${x})) = ${D[D[e].face].node}  <span class="good">= x ✓</span>`);return}
- if(v==='adj'){const nb=new Set();for(const [a,b] of g.edges){if(st.S.has(a))nb.add(b);if(st.S.has(b))nb.add(a)}r.textContent=`S = {${[...st.S].sort((a,b)=>a-b).join(', ')}}\ncpadj(S) = nbr(fanE ${n-6}, S) = {${[...nb].sort((a,b)=>a-b).join(', ')}}\nfanE ${n-6} has ${g.edges.length} edges.`;return}
- if(v==='ctr'){const i=st.ki%g.ctr.length,e=g.ctr[i];r.textContent=`ctrFanE ${n-6} has ${g.ctr.length} = 4·${n-6} + 19 kernel edges\nindex ${i}: faces (${e[0]}, ${e[1]})`;return}
+ if(v==='adj'){const nb=new Set();for(const [a,b] of g.edges){if(st.S.has(a))nb.add(b);if(st.S.has(b))nb.add(a)}r.textContent=`S = {${[...st.S].sort((a,b)=>a-b).join(', ')}}\nneighbors of S = {${[...nb].sort((a,b)=>a-b).join(', ')}}\nThe drawing has ${g.edges.length} edges.`;return}
+ if(v==='ctr'){const i=st.ki%g.ctr.length,e=g.ctr[i];r.textContent=`${g.ctr.length} = 4·${n} − 5 inner edges\nnumber ${i}: faces (${e[0]}, ${e[1]})`;return}
  if(v==='contract'){const ns=nonSparse(g,cc),b=new Set();cc.forEach(i=>g.ctr[i].forEach(x=>b.add(x)));
-  r.innerHTML=`${n%2?'fanCC '+(n-7)/2:(st.sub==='Full'?'frCC '+(n-6)/2:'fccP piece '+st.sub)} = [${cc.join(', ')}]\nedges: ${cc.map(i=>'('+g.ctr[i].join(',')+')').join(' ')}\nband = {${[...b].sort((a,b)=>a-b).join(', ')}}\n`+(ns.length?`<span class="bad">not sparse</span> at vertex {${ns[0].join(', ')}}: two or three sides contracted`:'<span class="good">sparse</span>: no vertex has two contracted sides');return}
+  r.innerHTML=`${n%2?'the merge for odd n':(st.sub==='Full'?'Franklin’s full merge':'piece '+st.sub)}, ${cc.length} edges: ${cc.map(i=>'('+g.ctr[i].join(',')+')').join(' ')}\nband = {${[...b].sort((a,b)=>a-b).join(', ')}}\n`+(ns.length?`<span class="bad">not sparse</span> at vertex {${ns[0].join(', ')}}: two or three sides contracted`:'<span class="good">sparse</span>: no vertex has two contracted sides');
+  const o=ctOpts(ctKey());$('#cA').textContent=`after: ${Contraction.count(o)} faces`;if(st.merged)r.innerHTML+=`\n${g.N} faces became ${Contraction.count(o)}. The numbers are still the names of the faces.`;return}
  if(v==='lift'){const L=longest[0].length,p=longest[st.pi%longest.length],five=paths.filter(p=>p.length>=5).length,four=paths.filter(p=>p.length===4),ap=four.filter(p=>M.apex(g,p).length).length;
-  r.innerHTML=`${paths.length} lifted paths (directed). Longest: ${L} darts.\nshown: ${p.map(d=>`(${d[0]}: ${d[1]}→${d[2]})`).join(' ')}\n5-dart paths: ${five?`<span class="bad">${five}</span>`:'<span class="good">0</span>'}\n4-dart paths with an apex face: ${ap?`<span class="bad">${ap}</span>`:`<span class="good">0</span> of ${four.length}`}`;return}
- if(v==='flip'){if(n%2){r.textContent='The flip route is only needed for even n. Pick n = 6, 8 or 10.';return}
-  const W=(n-6)/2;r.innerHTML=`flipped edge dc = ctrFanE[${17+6*W}] = faces (${dc.join(', ')})\nits two ends meet faces ${flipNew.join(' and ')}\n${st.after?`after: ${dc.join(' and ')} no longer touch; ${flipNew.join(' and ')} now do (green).\nThe rest of Franklin's merge is now sparse.`:`before: Franklin's merge (magenta) contracts two sides of the triangle {${[g.hub,...dc].sort((a,b)=>a-b).join(', ')}}; dotted green = dc.`}\npieces: A = merge minus one side, B = minus the other, C = minus both, plus dc`}}
+  r.innerHTML=`${paths.length} paths (each counted in both directions). Longest: ${L} edges.\nshown: ${p.map(d=>`(${d[0]}: ${d[1]}→${d[2]})`).join(' ')}\npaths of 5 edges: ${five?`<span class="bad">${five}</span>`:'<span class="good">0</span>'}\npaths of 4 edges with an apex face: ${ap?`<span class="bad">${ap}</span>`:`<span class="good">0</span> of ${four.length}`}`;return}
+ if(v==='flip'){if(n%2){r.textContent='The flip is only needed for even n. Pick n = 6, 8 or 10.';return}
+  const W=(n-6)/2;r.innerHTML=`flipped edge: faces (${dc.join(', ')})\nits two ends meet faces ${flipNew.join(' and ')}\n${st.after?`after: ${dc.join(' and ')} no longer touch; ${flipNew.join(' and ')} now do (green).\nThe rest of Franklin's merge is now sparse.`:`before: Franklin's merge (magenta) contracts two sides of the triangle {${[g.hub,...dc].sort((a,b)=>a-b).join(', ')}}; the flipped edge is dotted green.`}\npieces: A = merge minus one side, B = minus the other, C = minus both, plus the flipped edge`}}
 function bind(g,D,longest){
  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
  const step=k=>{if(st.dart==null)return;const t=D[st.dart][k];if(t!=null){st.dart=t;draw()}};
  on('#bE',()=>step('edge'));on('#bN',()=>step('node'));on('#bF',()=>step('face'));
  on('#kP',()=>{st.ki=(st.ki+g.ctr.length-1)%g.ctr.length;draw()});on('#kN',()=>{st.ki=(st.ki+1)%g.ctr.length;draw()});
  on('#pN',()=>{st.pi++;draw()});on('#fB',()=>{st.after=false;draw()});on('#fA',()=>{st.after=true;draw()});
+ on('#cB',()=>{st.merged=false;draw()});on('#cA',()=>{st.move=!st.merged;st.merged=true;draw()});
+ {const a=$('#cB'),b=$('#cA');if(a){a.setAttribute('aria-pressed',!st.merged);b.setAttribute('aria-pressed',st.merged)}}
  const fb=$('#fB'),fa=$('#fA');if(fb){fb.setAttribute('aria-pressed',!st.after);fa.setAttribute('aria-pressed',st.after)}
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.sub=b.dataset.s;st.pi=0;draw()});
 }
@@ -653,7 +638,7 @@ $('fModeF').onclick=()=>{fMode='F';pressed($('fModeF'),true);pressed($('fModeC')
 $('fModeC').onclick=()=>{fMode='C';pressed($('fModeC'),true);pressed($('fModeF'),false)};
 $('fReset').onclick=fReset;fReset();
 }</script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script>
 (()=>{const n=document.getElementById('sitenav'),t=document.getElementById('topicnav');if(!n||!t)return;
  const set=()=>{document.documentElement.style.setProperty('--navh',n.offsetHeight+'px');document.querySelectorAll('section[id]').forEach(x=>x.style.scrollMarginTop=(n.offsetHeight+t.offsetHeight+8)+'px')};

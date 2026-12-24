@@ -3,14 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lean 4CT spines compared</title>
+<title>A new Lean proof of the four color theorem</title>
 <style>
-/* VOICE work: an engineering comparison for a mathematician who builds these proofs
-   IDEA a wiring diagram of three proof spines laid side by side, layer for layer
-   PICTURE the spines themselves: one column per proof, nodes colored same / changed / new / absent, click for detail
-   COLOR ice ground, ink, hot pink for what is new, ink outline for changed
-   TYPE Space Grotesk + Inter
-   LAYOUT finding + four figures across the top, spines full width, detail panel beside (below on phones), then cost charts */
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--panel:light-dark(#ffffff,#0c3242);--mute:light-dark(#4b6772,#9bb9c3);--rule:light-dark(#b7d3dd,#1f4b5c);--pink:#ff2e7e;--pinkbg:light-dark(#ffe0ec,#4a1630);--line:light-dark(#7a98a3,#5d8796)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -69,8 +63,14 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hrow{grid-template-columns:5.5em minmax(0,1fr) 4.6em}}
+.wrap .p{max-width:72ch}
+#spine{grid-template-columns:minmax(6em,8.5em) repeat(2,minmax(0,1fr));overflow:visible}
+pre.lean{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:10px 0}
+#detail code{overflow-wrap:anywhere}
+.sn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:8px 0 10px}.sn>div{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:12px 16px}.sn h3{margin:0 0 6px;font-size:18px}.sn p{margin:0;font-size:15px}
+.set td:nth-child(n+2){text-align:left}.set th{text-align:left}
+@media(max-width:600px){#spine{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}#spine .rl{grid-column:1/-1;margin-bottom:-14px}#spine .corner{display:none}.node{padding:8px 9px;font-size:13px}.node.link::before{display:none}}
 </style>
-<style>.mobonly{display:none}@media(max-width:699px){.mobonly{display:inline}}#spine.narrow .rl{overflow-wrap:anywhere}#spine.narrow{overflow-x:auto;font-size:13px;padding-bottom:6px}#spine.narrow .rl{position:sticky;left:0;z-index:1;background:var(--page,#fff)}</style>
 <link rel="stylesheet" href="site.css">
 <style id="pagetint">:root{--page:#ecf6f0}</style>
 </head>
@@ -85,219 +85,155 @@ ul.c{padding-left:20px;margin:8px 0}ul.c li{margin:6px 0}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html" aria-current="page">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html" aria-current="page">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <header class="band"><div class="wrap">
-<h1>Same top, new middle: our Lean proofs against Chris Emery's Lean 4 port</h1>
-<p style="font-size:20px;margin:6px 0 10px" id="leanhead"><b>179k lines of Lean in the <a href="https://github.com/jepatti/four-color">public repository</a></b> (proofs, generators and controls, each file counted once even where several proofs ship a copy; the port files we edited count in full). Across the whole project about <b>289k lines</b> of Lean were written directly, counting revised versions of the same file, and <b>32.2 million</b> more were generated.</p>
-<p><b>By hand</b> means source written directly as code (by Claude): definitions, lemmas, proofs and the generator programs. <b>Generated</b> means files that those programs write out, mostly long lists of checked cases and certificates that no person reads. The repository keeps the hand-written part, input files, and 2.2 MB of block-counting certificates (27,000 lines, included in the 179k); each build runs the generators to recreate the rest.</p>
-<p>We also wrote about <b>140k lines of Python</b> and <b>33k lines of C and C++</b>. Finding these proofs took a lot of searching, and Lean is slow at that, so the searches ran in Python and C. Lean then checks the answers, so no Python or C has to be trusted. That code is not in the repository.</p>
-<p class="lede">All four proofs state the same theorem and put it together the same way. 600 adds two safety lemmas, four delete-and-refill reducers and four block-count pieces, and needs under a quarter of the port's peak memory. 542 adds the share rule, which removes 58 more configurations at the cost of many more discharging checks. All are LEAN-PROVEN with only the standard axioms.</p>
-<p>With block counting, we have now tried all three stronger reducibility tools that RSST named in 1997: contracts of up to eight edges and block counting are proven in Lean, and general reducibility in one form, delete and refill.</p>
+<h1>A new Lean proof of the four color theorem</h1>
+<p class="lede"><b>It reduces the number of configurations the proof needs from 633 to 600</b>, thanks to an enhanced safety check that allows larger contractions, and <a href="reducibility.html">other reducibility results</a>. Adding one discharging rule, the <a href="share-rule.html">share rule</a>, <b>takes it down to 542</b>. It also <b>builds in 15 minutes instead of <a href="#versus">6 hours</a></b> for the Lean port it started from, on the same laptop.</p>
+<p class="lede">The 633 are from the 1997 proof by Robertson, Sanders, Seymour and Thomas (RSST). Ours follows the same plan and is built in a new way. It is heavily inspired by <a href="references.html#Gonthier">Gonthier and Werner's</a> Coq proof and <a href="references.html#Emery">Chris Emery's</a> Lean 4 port of it, where our work started.</p>
+<p class="lede"><b>Proof by contradiction:</b> suppose some map needs five colors, and take the smallest one. Our list holds small groups of countries, called <i>configurations</i>, that cannot appear in it: if one did, a four-coloring of a smaller map would give one of the whole map (they are <i>reducible</i>). But every such map must contain one of them. To show this, each country gets a number, its <i>charge</i>, and rules move charge between neighbors until a configuration has to show up. So no map needs five colors.</p>
+<p class="lede">The list of configurations and the way charge moves can be swapped, so the same proof comes in four variants, with 633, 600 and 542 configurations (the last in two forms). All of it is LEAN-PROVEN with the standard axioms only, and needs nothing but Lean and its library Mathlib.</p>
 <div class="figs">
-<div class="fg"><b>20.1 → 4.8 GB</b><span>peak memory of one module, port → 600 and 542 static</span></div>
-<div class="fg"><b>633 → 600 / 542</b><span>configurations, both LEAN-PROVEN unconditionally</span></div>
-<div class="fg"><b>7.9 → 8.1 / 10.6</b><span>module-hours to build: port → 600 / 542 static</span></div>
-<div class="fg"><b>19</b><span>new configurations: 11 by safety lemmas, 4 delete-and-refill, 4 block-count pieces</span></div>
+<div class="fg"><b>15 minutes</b><span>to build all four proof variants on our laptop, after downloading Mathlib</span></div>
+<div class="fg"><b>1.8 hours</b><span>of module time for all four, 0.9 of them for the 633 alone</span></div>
+<div class="fg"><b>4.4 GB</b><span>peak memory of the largest module</span></div>
+<div class="fg"><b>40k lines</b><span>of Lean for all four, lists included</span></div>
 </div>
+<p class="lede" id="search">Finding a proof like this is a search problem: which configurations are reducible, which of them are enough, and how the charge should move. We usually start in Python, C or C++, where an idea is quick to try. The ideas that turn out to be useful are then converted into Lean, which proves them. So far that comes to <b>92k lines of standalone Lean</b> in the <a href="https://github.com/jepatti/four-color">public repository</a>, and an uncommitted <b>140k lines of Python</b> and <b>33k lines of C and C++</b>. No proof depends on that search code.</p>
 </div></header>
 
-<section class="band" id="static-native" style="padding-top:0"><div class="wrap">
-<h2>Two ways to put the share rule into Lean: static and native</h2>
-<div class="sn">
-<div><h3>Static <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is compiled into ordinary discharging rules. Each way a face can pass charge to a neighbor is written out as an explicit rule line: 12,588 lines. The port's unchanged discharging checks then treat them like any other rule. This is the 542 proof in the spines below.</p></div>
-<div><h3>Native <span class="snp lp">LEAN-PROVEN</span></h3><p>The share rule is stated once, as a second discharging phase: after RSST's rules, a face still over its limit sends one unit wherever a donor pattern fits. One general lemma, <code>false_of_not_bad2</code>, shows that if every face passes two local checks, no face stays over its limit. This too proves the theorem from 542 configurations, with standard axioms only.</p></div>
-</div>
-<p class="note">The native proof is the fourth column below. Static is closer to the original proof's machinery; native is closer to how the rule is defined. Both read the same 2,730 donor patterns (<a href="share-rule.html#onerule">is it one rule?</a>). More on the rule itself is on the <a href="share-rule.html">share rule page</a>.</p>
-</div></section>
-<style>.sn{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:8px 0 10px}.sn>div{background:#fff;border:1px solid var(--line,#e3e0d8);border-radius:10px;padding:12px 16px}.sn h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sn p{margin:0;font-size:15px}.snp{font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:999px;color:#fff}.snp.lp{background:#257de0}.snp.ck{background:#00a383}</style>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>The spines, layer by layer</h2>
-<div class="bar" role="group" aria-label="Which proofs to compare">
-<button id="v-all" aria-pressed="true">All four</button>
-<button id="v-two" aria-pressed="false">Compare two:</button>
-<select id="vA" aria-label="First proof"><option value="port">Port</option><option value="v600">600</option><option value="v542">542 static</option><option value="n542">542 native</option></select>
-<span>vs</span>
-<select id="vB" aria-label="Second proof"><option value="port">Port</option><option value="v600" selected>600</option><option value="v542">542 static</option><option value="n542">542 native</option></select>
-</div>
-<div class="key"><span><i></i>same as <span id="keyref">port</span></span><span><i class="k-ch"></i>changed</span><span><i class="k-new"></i>new</span><span><i class="k-no"></i>not present</span><span>Click any box for detail.</span><span class="mobonly">Swipe the diagram sideways to see all four.</span></div>
+<section class="band" style="padding-top:0"><div class="wrap" id="spines">
+<h2>What is different from Gonthier's proof and the port</h2>
+<p class="p">Both proofs follow RSST's plan with the same list and the same rules. On the left is the port, which follows Gonthier and Werner's proof closely. On the right is ours with the 633 variant. The largest change is that ours stores no case trees and no certificates: Lean searches while it builds, and the kernel checks the result.</p>
+<div class="key" style="margin-top:10px"><span><i></i>same idea</span><span><i class="k-ch"></i>built differently</span><span>Click any box for detail.</span></div>
 <div class="stage" style="margin-top:14px">
 <div class="spine" id="spine"></div>
 <aside class="detail" id="detail" aria-live="polite"></aside>
 </div>
+<p class="note">Two other Lean 4 proofs of the theorem are by <a href="references.html#Barish">R. D. Barish</a> and <a href="references.html#Wang">Harry Wang</a>.</p>
 </div></section>
 
-<section class="band" style="background:var(--panel)"><div class="wrap">
-<div class="cols2">
-<div>
-<h2>Peak memory fell from 20 GB to under 5 GB</h2>
-<p class="note">Largest single module. Kernel memory grows with the work inside one declaration, and the port checks each big reducibility certificate as one declaration. We split those certificates into many small theorems, so no single check is large. The share rule adds hub checks that are harder to split; we split the heaviest by cases (inspired by <a href="references.html#Barish">R. D. Barish’s Lean proof</a>), so 542 static also stays under 5 GB. The native rule is not split yet.</p>
-<div id="peak"></div>
+<section class="band" id="generated" style="padding-top:0"><div class="wrap">
+<h2>What the build works out by itself</h2>
+<p class="p">Our files say what to check, and the build finds out how. It works out more than the port's build does, and is still much faster: 0.9 module-hours for the 633 variant, against 7.9 for the port as published (<a href="#hours-sec">more on the times</a>).</p>
+<div class="scroll"><table class="set mstack"><thead><tr><th>Part of the proof</th><th>Coq proof</th><th>Port</th><th>Ours, 633</th></tr></thead><tbody>
+<tr><td><b>Case analysis</b><br>which neighborhoods to look at, and why each is fine</td><td>written out: 16,500 lines</td><td>written out: 507,000 lines</td><td>found during the build, from 1,200 lines of commands</td></tr>
+<tr><td><b>Contractions</b><br>which edges to shrink in each configuration</td><td>written out, next to each configuration</td><td>written out, the same data</td><td>found during the build</td></tr>
+<tr><td><b>Reducibility</b><br>why each configuration cannot appear</td><td>computed by the proof checker</td><td>certificates made by C and Python programs, then checked by Lean</td><td>steps found by Lean, then checked by its kernel</td></tr>
+</tbody></table></div>
+<p class="note">The other variants also need the lines of the share rule and eight short lines for special configurations; the weights for block counting are found during the build too. We compare times only with the port, because we have not timed the Coq proof.</p>
+</div></section>
+
+<section class="band" id="variants" style="background:var(--panel)"><div class="wrap">
+<h2>One proof, four variants</h2>
+<p class="p">There is one table of 652 configurations, RSST's 633 and 19 more. Each is proven reducible once. A variant says which of them to use and how charge moves; everything else is shared.</p>
+<div class="scroll"><table class="set mstack"><thead><tr><th>Variant</th><th>Configurations</th><th>How charge moves</th><th>Reducibility it needs</th><th>Its own checks</th></tr></thead><tbody>
+<tr><td><b>633</b><br><code>P633.fourColor</code></td><td>RSST's list</td><td>RSST's 32 rules</td><td>color swaps and contractions of up to four edges</td><td>13 min</td></tr>
+<tr><td><b>600</b><br><code>P600.fourColor</code></td><td>581 of RSST's and 19 more</td><td>RSST's 32 rules</td><td>also <a href="reducibility.html">contractions of up to eight edges, delete and refill, block counting</a></td><td>12 min</td></tr>
+<tr><td><b>542, static</b><br><code>P542.fourColor</code></td><td>523 of RSST's and the same 19</td><td>32 rules and the <a href="share-rule.html">share rule</a>, its lines used as rules</td><td>as for 600</td><td>35 min</td></tr>
+<tr><td><b>542, native</b><br><code>P542.fourColor_native</code></td><td>the same 542</td><td>32 rules, then the share rule as a second round</td><td>as for 600</td><td>9 min more</td></tr>
+</tbody></table></div>
+<p class="note">Its own checks: module time on top of the shared part, which takes about 42 minutes.</p>
+<p class="p" style="margin-top:14px">This is all that defines the 600 variant, in <code>FCT/P600/Data.lean</code>:</p>
+<pre class="lean"><code>pick_configs 652 without
+  32 33 36 48 51 52 54 61 84 91 114 115 116 117 141 142 145 254 546 548 601 602 603 604 …
+
+abbrev rules : List FCT.Map.Rule := RulesData.all</code></pre>
+<p class="p">Change a number and build again. If a configuration that you add is not reducible, or if some country can now keep too much charge, Lean refuses. Three things can be swapped: the list, the way charge moves, and the steps that show a configuration reducible.</p>
+</div></section>
+
+<section class="band" id="static-native"><div class="wrap">
+<h2>The share rule, static and native</h2>
+<div class="sn">
+<div><h3>Static</h3><p>Every line of the share rule is one more discharging rule: a country with these neighbors sends one unit to that one. There are 2,730 lines, and Lean adds their mirror images.</p></div>
+<div><h3>Native</h3><p>The share rule is a second round. RSST's rules move charge first. Then every country that is still over its limit, and only such a country, sends one unit along each line that describes it.</p></div>
 </div>
-<div>
+<p class="note">Both read the same 2,730 lines (<a href="share-rule.html#onerule">is it one rule?</a>). The native variant reuses the static checks and needs one more fact: a country that some line describes either receives nothing from other lines, or has room for all they could bring.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols2">
+<div id="hours-sec">
 <h2>Where the build time goes</h2>
-<p class="note">Module-hours by part of the proof: <span style="color:var(--ink)">■</span> reducibility certificates <span style="color:var(--pink)">■</span> presentations (unavoidability) <span style="color:#2aa7c9">■</span> new lemmas and reducers <span style="color:var(--line)">■</span> core.</p>
+<p class="note">Module time for all four variants, 1.8 hours in total.</p>
 <div id="hours"></div>
 </div>
+<div>
+<h2>Against the port</h2>
+<p class="note">Module time to prove the theorem from the 633 configurations.</p>
+<div id="versus"></div>
+<p class="p" style="margin-top:12px">The <b>peak memory of a build task falls from 20.1 GB to 4.4 GB</b>, so many more tasks can run in parallel.</p>
+<p class="note">The first bar is the port as published, from its authors' table and on their machine; its largest module needs 20.1 GB. The second is the port on our laptop, after we changed how its certificates and case checks are split and computed; its largest module needs 4.8 GB. The third is our proof on the same laptop, with 4.4 GB.</p>
+<p class="note">In elapsed time, the port as published took 6.3 hours on our laptop with 10 jobs. Some of that went on swapping, because its largest modules need most of the laptop's 24 GB. Our four variants together take 15 minutes with 8 threads.</p>
 </div>
 </div></section>
 
 <section class="band"><div class="wrap">
 <h2>Disk and build time to check it yourself</h2>
 <div class="scroll"><table><thead><tr><th>Proof</th><th class="num">Build output</th><th class="num">Module-hours</th></tr></thead><tbody>
-<tr><td>Shared by every build: Lean toolchain (2.9 GB) + Mathlib (8.5 GB)</td><td class="num">11.4 GB</td><td class="num">—</td></tr>
-<tr><td>600 (reducibility, with block counting)</td><td class="num">1.8 GB</td><td class="num">8.1</td></tr>
-<tr><td>542 static</td><td class="num">5.3 GB</td><td class="num">10.6</td></tr>
-<tr><td>542 native</td><td class="num">3.0 GB</td><td class="num">71.2</td></tr>
-<tr><td>n−3 fan</td><td class="num">0.8 GB</td><td class="num">1.1</td></tr>
-<tr><td>n−2 fan</td><td class="num">0.1 GB</td><td class="num">0.2 †</td></tr>
-<tr><td>Heptagon</td><td class="num">4.1 GB</td><td class="num">34.4</td></tr>
-<tr><td>Hexagon tail</td><td class="num">1.3 GB</td><td class="num">3.1</td></tr>
-<tr><td>n−4 fan (never D-reducible)</td><td class="num">0.1 GB</td><td class="num">0.1 †</td></tr>
-<tr><td>Seven neighbors, Mayer's 7s (most of Winn's lemma)</td><td class="num">0.3 GB</td><td class="num">0.5</td></tr>
-<tr><td>Mixed wheels, Bernhart's wheels, Winn's lemma in full</td><td class="num">2.4 GB</td><td class="num">1.1</td></tr>
-<tr><td>General lemmas</td><td class="num">0.05 GB</td><td class="num">0.1 †</td></tr>
-<tr><td>n−4 fan C*-irreducible</td><td class="num">0.08 GB</td><td class="num">0.1</td></tr>
-<tr><td>No map of only 5s and 7s (Heesch)</td><td class="num">2.7 GB</td><td class="num">3.2 †</td></tr>
-<tr style="font-weight:700;border-top:2px solid var(--ink)"><td>Total (all of ours)</td><td class="num">33.4 GB</td><td class="num">134</td></tr>
+<tr><td>Lean toolchain (2.9 GB) + Mathlib (8.5 GB), once</td><td class="num">11.4 GB</td><td class="num"></td></tr>
+<tr><td>The four color theorem, all four variants</td><td class="num">3.5 GB</td><td class="num">1.8</td></tr>
+<tr><td>Libraries shared by the families and lemmas</td><td class="num">0.11 GB</td><td class="num">0.05 †</td></tr>
+<tr><td>n−3 fan</td><td class="num">0.05 GB</td><td class="num">0.22 †</td></tr>
+<tr><td>n−2 fan</td><td class="num">0.01 GB</td><td class="num">0.02 †</td></tr>
+<tr><td>Heptagon</td><td class="num">0.11 GB</td><td class="num">0.52 †</td></tr>
+<tr><td>Hexagon tail</td><td class="num">0.03 GB</td><td class="num">0.13 †</td></tr>
+<tr><td>Hexagon fan</td><td class="num">0.06 GB</td><td class="num">0.08</td></tr>
+<tr><td>The twelve other families</td><td class="num">7.1 GB</td><td class="num">15.9</td></tr>
+<tr><td>General lemmas, with the n−4 fan (never D-reducible)</td><td class="num">0.04 GB</td><td class="num">0.08 †</td></tr>
+<tr><td>n−4 fan C*-irreducible</td><td class="num">0.01 GB</td><td class="num">0.18 †</td></tr>
+<tr><td>Fusion; ring equations and Riordan numbers</td><td class="num">0.06 GB</td><td class="num">0.1 †</td></tr>
+<tr><td>Thomassen's five-list theorem</td><td class="num">0.02 GB</td><td class="num">0.02 †</td></tr>
+<tr><td>Winn's lemma, seven neighbors, Mayer's 7s</td><td class="num">0.01 GB</td><td class="num">0.02 †</td></tr>
+<tr><td>Franklin's wheel</td><td class="num">0.03 GB</td><td class="num">0.03 †</td></tr>
+<tr><td>Mixed wheels</td><td class="num">0.30 GB</td><td class="num">0.17 †</td></tr>
+<tr><td>Bernhart's wheels</td><td class="num">0.20 GB</td><td class="num">0.69 †</td></tr>
+<tr><td>No map of only 5s and 7s (Heesch)</td><td class="num">0.23 GB</td><td class="num">0.10 †</td></tr>
+<tr style="font-weight:700;border-top:2px solid var(--ink)"><td>Total</td><td class="num">23.3 GB</td><td class="num">20.1</td></tr>
 <tr><td>Port (for comparison)</td><td class="num">1.2 GB</td><td class="num">7.9</td></tr></tbody></table></div>
-<p class="note">Module-hours add up each module's build time. Most were measured on our laptop (a 14-core Apple-silicon MacBook Pro, 24 GB). † = measured on a cloud machine instead (4 cores, about 15 GB of memory), usually slower per module. The total leaves out the port.</p>
+<p class="note">Module-hours add up each module's build time. The four color theorem, the hexagon fan and the twelve other families were measured on our laptop (a 14-core Apple-silicon MacBook Pro, 24 GB). † = measured on a cloud machine (4 cores, about 15 GB of memory), usually slower per module. Everything uses Lean 4.34.1; only the port, which you do not need, uses 4.34.0-rc2.</p>
 </div></section>
+
 
 
 <section class="band" style="padding-top:0"><div class="wrap cols2">
 <div>
-<h2>How far to trust these numbers</h2>
+<h2>Cross-checks</h2>
 <ul class="c">
-<li><b>Different machines.</b> The port's 7.9 module-hours come from its authors' table. Ours are from our laptop (14-core Apple-silicon MacBook Pro, 24 GB) with several builds running at once, except those marked †, which ran on a cloud machine with 4 cores and about 15 GB. Rebuilt with our tooling on the laptop, the port's own 633 list took 4.8 module-hours with a 4.8 GB peak. So on the same laptop 600 takes longer to build than 633, and the lower memory comes from the tooling, not from the shorter list.</li>
-<li><b>Wall clock.</b> 600 rebuilds from source on our laptop in about 2 h: 28 min to regenerate every generated file, then 1 h 30 min to build at 6 jobs. 542 static takes about 2 h 30 min: 45 min to generate (one certificate was made separately), 1 h 47 min to build.</li>
-<li><b>Audit controls.</b> The share-rule proofs replace the port's arity-10 anti-vacuity control with an arity-6 pair (two 2 4 4 = false, two 2 6 6 = true, by decide +kernel); the arity-10 control was not kernel-checked for them. 600 has its own audit control, which passes.</li>
-<li><b>Module-hours</b> add up each module's own build time from the logs, so they carry some contention from parallel jobs.</li>
+<li><b>Lists that must fail.</b> The build script also tries to prove the theorem from damaged lists: a configuration, a rule or a twelfth of the share lines left out, a rule counted twice, a share line that describes too many countries. Lean must refuse every one.</li>
+<li><b>The statement.</b> Lean also proves that the hypotheses matter: a map with a bridge and the seven-country map on the torus are not four-colorable.</li>
+<li><b>A second kernel.</b> <a href="https://github.com/ammkrn/nanoda_lib">nanoda</a>, an independent checker for Lean proofs written in Rust, accepted all four variants on an earlier build, made before the build found contractions and weights itself.</li>
 </ul>
 </div>
 <div>
-<h2>Cross-checks</h2>
-<ul class="c">
-<li><b>Independent check of the peaks:</b> the low-memory certificates' 4.5 GB peak matches a separate measurement on another machine (4.1 to 5.2 GB).</li>
-<li><b>Module counts</b> are the full import closure of <code>FourColor.Complete</code>.</li>
-</ul>
+<h2>How much Lean</h2>
+<p id="leanhead">The <b>92k lines of standalone Lean</b> are this proof, the <a href="families.html">families</a> and the <a href="lemmas.html">lemmas</a>, with their controls. They need only Lean and Mathlib. Across the whole project more than <b>310k lines</b> of Lean were written directly (by Claude) and <b>32 million</b> more were generated by programs.</p>
 </div>
 </div></section>
 
 <script>
 {
-const V={port:{h:"Port",s:"corun1024/4ct"},v600:{h:"600",s:"best reducibility only"},v542:{h:"542 static",s:"share rule as exact rule lines"},n542:{h:"542 native",s:"share rule stated once"}};
-const R=[
-{g:"Top",l:"Statement",
- port:["s","fourColorTheorem","every planar map is 4-colorable","FourColor.Complete states the theorem for the real plane. #print axioms: propext, Classical.choice, Quot.sound. LEAN-PROVEN."],
- v600:["s","fourColorTheorem","same statement, now from 600","Same statement and axioms. 2,213 modules, no sorry; the audit control passes. LEAN-PROVEN, unconditional."],
- v542:["s","fourColorTheorem","same statement, now from 542","Same statement and axioms. 3,020 modules, no sorry, no extra axioms. Controls: an audit pair at arity 6 (two 2 4 4 = false, two 2 6 6 = true), tightened hub-7/8 facts, and the split hub checks; each behaves as it should. LEAN-PROVEN, unconditional."],},
-{g:"Top",l:"Assembly",
- port:["s","fourColorTheorem_of_checks","Reducibility + exclude5 … exclude11","Main.lean: the theorem follows from two computations, that every configuration is reducible and that each hub arity 5 to 11 is excluded by its presentation."],
- v600:["s","fourColorTheorem_of_checks","Main.lean byte-identical","Main.lean is byte-identical to the port. Complete.lean changes one line: reducibility now comes from Reduce.Kept via reducibility_of_kept, not Reduce.All."],
- v542:["s","fourColorTheorem_of_checks","Main.lean byte-identical","As for 600: Main.lean unchanged, Complete.lean takes reducibility from Reduce.Kept."],},
-{g:"Unavoidability",l:"No minimal counterexample",
- port:["s","not_minimalCounterExample","charge bound at every dart","A positively charged face has arity 5 to 11, because at most five rules move charge across any edge (dscore1_le_five, dscore_cap1)."],
- v600:["s","not_minimalCounterExample","unchanged","Unavoidability.lean identical to the port: 600 keeps the 32 RSST rules."],
- v542:["c","not_minimalCounterExample","bound only into big faces","Changed: the at-most-five bound is proven only for receiving faces of arity 9 or more (recv_bound, dscore_cap_recv). With the share rule the bound fails for receivers of arity 5 to 8; the presentations handle those cases instead."],},
-{g:"Unavoidability",l:"Discharging rules",
- port:["s","32 RSST rules","38 with multiplicity","Discharge.lean, 1,062 lines: the 32 rules of Robertson, Sanders, Seymour and Thomas."],
- v600:["s","32 RSST rules","unchanged","Discharge.lean identical to the port."],
- v542:["n","32 rules + share rule","12,588 rule lines","The share-rule bundle: 58 retired configurations written as exact sender and receiver lines, CHECKED by RSST's unmodified program and now LEAN-PROVEN."],},
-{g:"Unavoidability",l:"Presentations, hubs 5 to 11",
- port:["s","exclude5 … exclude11","398 modules, 4.05 module-h","Hubcap case checks over the 633 list. Heaviest module 9.0 GB."],
- v600:["c","exclude5 … exclude11","597 modules, 2.9 module-h","Re-emitted for the 600 list (every check module changed). Heaviest 4.1 GB. Lookups go through the pruned quiz tree (KeptTree)."],
- v542:["c","exclude5 … exclude11","1,390 modules, 5.5 module-h","Rebuilt for the 542 rules, with shared hub-7 and hub-8 facts proven once per hub and reused (hub 7 alone has 1,002 modules). Heavy checks are split by cases into smaller theorems: heaviest module 4.4 GB."],},
-{g:"Unavoidability",l:"Quiz tree",
- port:["s","TheQuizTree","all 633 configurations","redpartSound_theRedpart reads reducibility of every quiz-tree leaf."],
- v600:["c","KeptTree","kept configurations only","not_fit_keptQuizTree: no kept quiz fits in a minimal counterexample; new configurations are discharged by not_embed lemmas inside RedpartSound."],
- v542:["c","KeptTree","kept configurations only","Same mechanism; the quiz tree also carries the G1 to G4 quizzes (rooted as their parents' quizzes)."],},
-{g:"Reducibility",l:"Reducibility statement",
- port:["s","Reduce.All","ReducibleInRange 0 633","One chain of 633 C-reducibility certificates."],
- v600:["c","Reduce.Kept","kept old configs + new lemmas","Reducibility means every kept port configuration is C-reducible (cert_one per index); the 19 new configurations are proven separately."],
- v542:["c","Reduce.Kept","kept old configs + new lemmas","523 kept port certificates plus 19 new configurations proven separately."],},
-{g:"Reducibility",l:"Port certificates",
- port:["s","633 certificates","20.1 GB peak, 13 modules over 10 GB","344 modules, 3.74 module-h (authors' table). Heaviest: Hyb218B at 20.1 GB."],
- v600:["c","581 kept","low-memory, 4.8 GB peak","The heaviest certificates regenerated one chord per declaration (P/Q split) with unchanged statements; Hyb218 now builds in parts: 20.1 → 4.8 GB."],
- v542:["c","523 kept","low-memory certificates","Same low-memory certificates; 110 port configurations retired."],},
-{g:"Reducibility",l:"Safety lemmas A and B",
- port:["x","—","none","The port has no extra reducibility lemmas."],
- v600:["n","Lemma A, NearFour, Lemma B","11 new configurations","X, Y, Z, W and P164, P243, P315, P386, P475, P477, P500 via not_embed_cf…, using Lemma A (EmbedLift, LiftCheck), its distance-four extension NearFour, Lemma B, RingApart, ShortContract and FiveRing."],
- v542:["n","Lemma A, NearFour, Lemma B","11 new configurations","The same 11 configurations and lemmas as 600."],},
-{g:"Reducibility",l:"Delete-and-refill G1 to G4",
- port:["x","—","none","No non-contraction reducers in the port."],
- v600:["n","Genred G1 to G4","flip routes, 70 modules","G1, G2: flip-then-contract chord route (NotEmbedG). G3, G4: separating-plus-merging flip (SepMergeCfg, NotEmbedG3/G4). 0.04 module-h."],
- v542:["n","Genred G1 to G4","flip routes","The same Genred overlay as 600."],},
-{g:"Reducibility",l:"Block counting",
- port:["x","—","none","The port uses C-reducibility only."],
- v600:["n","Count, four pieces","1,013 modules, 2.2 module-h","A soundness theorem for block-count reducibility (Kempe blocks of ring colorings counted together) and four pieces, each with an exact certificate: Piece1014, Piece553, Piece465, Piece186. Each piece sits inside every configuration it replaces."],
- v542:["n","Count, four pieces","1,013 modules, 2.2 module-h","The same four pieces as 600."],},
-{g:"Reducibility",l:"Configurations",
- port:["s","633","RSST list","The unavoidable set of Robertson, Sanders, Seymour and Thomas."],
- v600:["c","600","581 kept + 19 new","52 port configurations retired by stronger reducibility; 19 new ones (11 safety-lemma, 4 delete-and-refill, 4 block-count pieces)."],
- v542:["c","542","523 kept + 19 new","110 port configurations retired: 52 by stronger reducibility (as in 600) and 58 by the share rule."],}
-];
-{const O={"Statement":["s","fourColorTheorem","same statement, from 542, rule stated once","Same statement and axioms (propext, Classical.choice, Quot.sound). 4,808 modules, no sorry. Three controls pass; in one of them, lowering one hub-7 bound by 1 makes one check false in Lean, and 39 of 40 by evaluation. LEAN-PROVEN."],
-"No minimal counterexample":["c","not_minimalCounterExample","native two-phase argument","Changed: after the RSST rules, the share rule runs once as a second phase. One general lemma, false_of_not_bad2, shows that if every face passes two local checks (a sender keeps what it owes, a receiver ends at or below zero) no face stays positive."],
-"Discharging rules":["n","32 rules + share rule stated once","no receiver lines; same 2,730 donor patterns","The share rule is written once in Lean (about 2,500 hand-written lines) over the 2,730 donor patterns, instead of as 12,588 rule lines."],
-"Presentations, hubs 5 to 11":["c","native hub checks","3,150 check modules","Hub 7: 2,591 modules (4.11M lines); hub 8: 375 (627k); hub 9: 131 (136k); hub 10: 35 (36k); hub 11: 7 (8k); plus 11 deep-split fixes (5.9k). Hubs 5 and 6 come from the port. A typical hub-7 module takes about 3 GB and 73 s; the peak is one hub-11 module, 17.4 GB."],
-"Block counting":["n","Count, four pieces","998 modules, 2.7 module-h","The same four pieces as 600."]};
-R.forEach(r=>{r.n542=O[r.l]||r.v542;});}
-let view="all",sel=[4,"n542"];
-const cols=()=>view==="all"?["port","v600","v542","n542"]:view;
-const rel=(r,c,C)=>{if(view==="all")return r[c][0];if(c===C[0])return "s";const a=r[C[0]],b=r[c];if(b[0]==="x")return a[0]==="x"?"s":"x";if(a[0]==="x")return "n";if(a[1]===b[1]&&a[2]===b[2])return "s";if(a[0]==="s"&&b[0]==="s")return "s";return b[0]==="n"&&a[0]!=="n"?"n":"c"};
+const R=[["The theorem", "Statement", "s", ["fourColorTheorem", "countries in the real plane"], ["fourColor, …_graph, …_plane", "planar maps, planar graphs, the real plane"], "Gonthier's statement, clause for clause, for countries in the real plane.", "The same theorem in three forms: for planar maps, for planar graphs and for countries in the real plane. The last one transcribes Gonthier's definitions, so the two can be read side by side."], ["The theorem", "From the plane to a finite map", "c", ["discretize, finitize", "grid points and a limit of colorings"], ["Pixels, Pillow, Compact", "pixels on a sphere, compactness from Mathlib"], "Small boxes are placed on the borders and a grid turns a finite map into darts. Infinite maps follow by a limit over grid points.", "The same first steps, small boxes on the borders. Then the plane becomes pixels on two sheets glued into a sphere, and the edges inside a country are deleted. Infinite maps follow from a compactness theorem in Mathlib."], ["The theorem", "What a map is", "s", ["Hypermap", "darts and three permutations"], ["Map", "darts and three permutations"], "A map is a finite set of darts with three permutations: around a face, around a vertex, across an edge.", "Gonthier and Werner's idea, taken over as it is. The Lean code is written new, on top of Mathlib's permutations."], ["Smallest counterexample", "No short rings", "c", ["Birkhoff", "a loop over coloring trees"], ["RingCut, Birkhoff5", "cut, fill, color, glue"], "Both sides of a ring of up to five countries are filled from a small list of pieces, and a computed loop over coloring trees finishes the proof.", "Birkhoff's argument written out: cut along the ring, fill each side with a small piece, color both sides and fit them together with Kempe chains."], ["Reducible configurations", "Kempe chains", "c", ["chromograms", "words of brackets"], ["ring_kit", "sets of colorings as one number"], "A chromogram is a word of brackets that says which parts of the ring are joined by chains. Colorings are kept in trees and matched against these words.", "All colorings of a ring are numbered once. A set of colorings is then one very large number, and a round of color swaps is a short run of operations on such numbers, which Lean's kernel does quickly. Each ring size is prepared once, for all configurations."], ["Reducible configurations", "Checking a configuration", "c", ["cfReducible", "344 modules of certificates"], ["reduce_configs", "131 modules, no certificates stored"], "One certificate for each configuration, written by a generator before the build and checked by the kernel.", "One command takes a range of lines from the table. During the build a compiled Lean program finds the steps, and the kernel checks them. It also finds which edges to contract."], ["Reducible configurations", "Why it is not in the map", "c", ["embedding theorem", "C-reducible, up to four edges"], ["reducible_contract", "any number of edges"], "A configuration found in a smallest counterexample is embedded in it, and contracting up to four edges gives a contradiction.", "One criterion for contractions of any size. The kernel checks that countries which must stay different are different, from triangles and rings of four. The 633 list needs no more than four edges; the other variants use up to eight."], ["Unavoidability", "Rules", "s", ["32 rules", "RSST's list"], ["32 rules", "RSST's list, one line each"], "The 32 discharging rules of Robertson, Sanders, Seymour and Thomas.", "The same 32 rules, one line each. Lean adds the mirror images."], ["Unavoidability", "Countries with 5 to 11 neighbors", "c", ["exclude5 … exclude11", "about 507,000 lines of stored cases"], ["hub_walk, hub_bound", "a search inside the kernel, no stored cases"], "RSST's case trees, stored in Lean: which neighborhoods to split, and why each one is fine. They are 398 of the port's 821 modules and most of its lines.", "The biggest difference. There are no case trees. The kernel goes round the country one neighbor at a time and keeps only the partial neighborhoods that could still end with too much charge. One of them is dropped when another is at least as bad in every way, so only few remain at each step. That this search misses nothing is proven once, for every list of rules and configurations."], ["Unavoidability", "12 or more neighbors", "c", ["dscore_cap1", "at most 5 units per edge"], ["big_data", "the same bound, found by search"], "The rules bring at most 5 units across an edge, so such a country never has too much.", "The same bound, but computed from the given rules and configurations instead of proven for one list."], ["Unavoidability", "Finding a configuration", "c", ["quiz trees", "one tree of questions for all 633"], ["dev, hub_use", "configurations laid out around the country"], "Each configuration becomes a tree of questions about nearby countries. The trees are merged into one, which finds the configuration that appears.", "Lean lays each configuration out around the country in every position that matters. The search uses these layouts, and each one is proven to be the real configuration."], ["Putting it together", "Last step", "c", ["fourColorTheorem_of_checks", "this list, these rules"], ["Scheme.fourColor_of_hubs", "any way of moving charge"], "The theorem follows once the 633 configurations are reducible and each hub size from 5 to 11 is excluded.", "It works for any way of moving charge that loses none. A list of rules is one example, a second round of rules another. This is what makes the variants below possible."]];
+const H=[["Port","Emery, after Gonthier and Werner"],["Ours","the 633 variant"]];
+let sel=[8,1];
 const sp=document.getElementById("spine"),dt=document.getElementById("detail");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cls={s:"",c:"ch",n:"new",x:"no"},tagt={s:"",c:"changed",n:"new",x:""};
+const br=s=>esc(s).replace(/_/g,"_<wbr>").replace(/([a-z])([A-Z])/g,"$1<wbr>$2");
 function draw(){
- const C=cols();
- const nar=innerWidth<700;sp.classList.toggle("narrow",nar&&C.length>2);sp.style.gridTemplateColumns=nar&&C.length>2?`5.6em repeat(${C.length},7.4em)`:`minmax(6em,8.5em) repeat(${C.length},minmax(${C.length>3?"6.6em":C.length>2?"7.6em":"11em"},1fr))`;
- let h=`<div></div>`+C.map(c=>`<div class="colh">${V[c].h}<small>${V[c].s}</small></div>`).join("");
- R.forEach((r,i)=>{
-  const first=i===0||R[i-1].g!==r.g;
-  h+=`<div class="rl">${first?`<b>${esc(r.g)}</b>`:""}${esc(r.l)}</div>`;
-  C.forEach(c=>{const n=r[c];const on=sel[0]===i&&sel[1]===c;
-   const k=rel(r,c,C);h+=`<button class="node ${cls[k]} ${i?"link":""} ${on?"sel":""}" data-i="${i}" data-c="${c}">${tagt[k]?`<span class="tag">${tagt[k]}</span>`:""}<b>${esc(n[1]).replace(/_/g,"_<wbr>").replace(/([a-z])([A-Z])/g,"$1<wbr>$2")}</b><span class="t">${esc(n[2])}</span></button>`});
- });
- sp.innerHTML=h;
- if(!C.includes(sel[1]))sel[1]=C[C.length-1];
- show();
+ sp.innerHTML='<div class="corner"></div>'+H.map(h=>`<div class="colh">${h[0]}<small>${h[1]}</small></div>`).join("")+R.map((r,i)=>
+  `<div class="rl">${i===0||R[i-1][0]!==r[0]?`<b>${esc(r[0])}</b>`:""}${esc(r[1])}</div>`+[0,1].map(c=>{const n=r[3+c],on=sel[0]===i&&sel[1]===c;
+   return `<button class="node ${c&&r[2]==="c"?"ch":""} ${i?"link":""} ${on?"sel":""}" aria-pressed="${on}" data-i="${i}" data-c="${c}"><b>${br(n[0])}</b><span class="t">${esc(n[1])}</span></button>`}).join("")).join("");
+ const r=R[sel[0]];
+ dt.innerHTML=`<p class="note" style="margin:0">${esc(r[0])}</p><h3>${esc(r[1])}</h3><span class="lab">${r[2]==="s"?"same idea":"built differently"}</span><p><b>Ours.</b> ${esc(r[6])}</p><p><b>Port.</b> ${esc(r[5])}</p>`;
 }
-function show(){
- const C=cols(),ref=view==="all"?"port":C[0],r=R[sel[0]],n=r[sel[1]],p=r[ref];
- const st={s:"same as "+V[ref].h,c:"changed from "+V[ref].h,n:"new",x:"not present"}[rel(r,sel[1],C)];
- dt.innerHTML=`<p class="note" style="margin:0">${esc(r.g)} · ${esc(V[sel[1]].h)}</p><h3>${esc(r.l)}</h3><span class="lab">${st}</span><p><b>${esc(n[1]).replace(/_/g,"_<wbr>").replace(/([a-z])([A-Z])/g,"$1<wbr>$2")}</b>: ${esc(n[3])}</p>`+(sel[1]!==ref?`<p class="note"><b>${esc(V[ref].h)}:</b> ${esc(p[1])}. ${esc(p[3])}</p>`:"");
-}
-sp.addEventListener("click",e=>{const b=e.target.closest(".node");if(!b)return;sel=[+b.dataset.i,b.dataset.c];draw();});
-const vA=document.getElementById("vA"),vB=document.getElementById("vB"),bAll=document.getElementById("v-all"),bTwo=document.getElementById("v-two");
-function setView(v){view=v;bAll.setAttribute("aria-pressed",String(v==="all"));bTwo.setAttribute("aria-pressed",String(v!=="all"));document.getElementById("keyref").textContent=v==="all"?"port":V[v[0]].h;draw();}
-bAll.onclick=()=>setView("all");bTwo.onclick=()=>setView([vA.value,vB.value]);vA.onchange=vB.onchange=()=>setView([vA.value,vB.value]);
+sp.addEventListener("click",e=>{const b=e.target.closest(".node");if(!b)return;sel=[+b.dataset.i,+b.dataset.c];draw();sp.querySelector(".sel").focus({preventScroll:true});if(innerWidth<=900)dt.scrollIntoView({block:"nearest",behavior:"smooth"})});
 draw();
-
-const PK=[["Port (authors)",20.1],["600",4.8],["542 static",4.8],["542 native",17.4]];
-document.getElementById("peak").innerHTML=PK.map(([l,v])=>`<div class="hrow"><span>${l}</span><div class="track"><div class="seg ${/^542/.test(l)?"s-pres":"s-cert"}" style="width:${v/20.1*100}%"></div></div><span class="v">${v} GB</span></div>`).join("")+`<p class="note">A 24 GB laptop builds one 20 GB module at a time; under 5 GB it runs four at once. The native peak is one hub-11 module; typical native hub checks need about 3 GB.</p>`;
-const HR=[["Port (633)",[3.74,4.05,0,0.11]],["600",[2.92,2.87,2.22,0.05]],["542 static",[2.83,5.54,2.19,0.05]],["542 native",[3.00,65.39,2.75,0.08]]];
-const mx=72,sc=["s-cert","s-pres","s-new","s-core"];
-document.getElementById("hours").innerHTML=HR.map(([l,a])=>{const t=a.reduce((x,y)=>x+y,0);return `<div class="hrow"><span>${l}</span><div class="track">${a.map((v,i)=>v?`<div class="seg ${sc[i]}" style="width:${v/mx*100}%" title="${v} h"></div>`:"").join("")}</div><span class="v">${l.includes("≈")?"≈"+Math.round(t):t.toFixed(1)} h</span></div>`}).join("")+`<p class="note">Certificates cost about 3 to 4 h in the port and under 3 h in ours. Block counting adds about 2.2 h for its four pieces; G1 to G4 add under 0.1 h. 600 trims the presentations; the share rule roughly doubles them (542 static), and the native form costs far more (about 16× the port).</p>`;
-
-const T=[
-["Status","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN","LEAN-PROVEN"],
-["Configurations","633","600","542","542"],
-["Discharging rules","32 RSST","32 RSST","32 + share rule","32 + share rule (stated once)"],
-["New reducibility lemmas","none","A, NearFour, B, G1–G4, block counting","A, NearFour, B, G1–G4, block counting","A, NearFour, B, G1–G4, block counting"],
-["Modules in the proof","818","2,213","3,020","4,808"],
-["Lean source in the proof","0.79M lines","0.86M lines","3.46M lines","5.48M lines"],
-["Build output (.olean)","1,074 MB","1.8 GB","5.3 GB","3.0 GB"],
-["Module-hours","7.9 (authors' table)","8.1","10.6","71.2"],
-["Peak memory, one module","20.1 GB","4.8 GB","4.8 GB","17.4 GB"],
-["Wall clock on a 24 GB laptop","6.3 h, 10 jobs, swapping","2 h, including 28 min to regenerate","2 h 30 min, including 45 min to regenerate","not measured cleanly"]
-];
-if(document.getElementById("tbl"))document.getElementById("tbl").innerHTML=T.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n">${esc(c)}</td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+const bars=(id,rows,max,unit,dec)=>{document.getElementById(id).innerHTML=rows.map(([l,v])=>`<div class="hrow" style="grid-template-columns:11em minmax(0,1fr) 5em"><span>${l}</span><div class="track"><div class="seg s-cert" style="width:${v/max*100}%"></div></div><span class="v">${v.toFixed(dec)} ${unit}</span></div>`).join("")};
+bars("hours",[["Reducibility, shared",37.7],["Everything else, shared",4.1],["633",12.7],["600",12.3],["542 static",34.7],["542 native, on top",9.4]],38,"min",0);
+bars("versus",[["Port, as published",7.9],["Port, with our speed-ups",4.8],["Ours, 633",0.91]],7.9,"hours",1);
 }
 </script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body>
 </html>

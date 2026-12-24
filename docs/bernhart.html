@@ -42,7 +42,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="site.css">
-<style id="pagetint">:root{--page:#fdf6e3}</style>
+<style id="pagetint">:root{--page:#fcefed}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <nav id="sitenav" aria-label="Site"><style>
@@ -55,13 +55,13 @@ code{font-size:13px;overflow-wrap:anywhere}
 #sitenav .fam{font-size:13px;display:inline;grid-template-columns:none}#sitenav .fl{display:inline-block;width:96px;margin-right:0!important;opacity:.5;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
 </style><div class="in">
 <a class="home" href="index.html">Four color</a>
-<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
-<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="method.html">How the proofs work</a><a aria-current="page" class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
+<a href="history.html">History</a><a href="reducibility.html">Reducibility</a><a href="share-rule.html">Share rule</a><a href="lean.html">Lean Proof</a><a href="background.html">Graph concepts</a><a href="lemmas.html">Lemmas</a><a href="references.html">References</a>
+<span class="br"></span><span class="fl">Families</span><a class="fam" href="families.html">Families</a><a class="fam" href="fan-n3.html">n−3 fan</a><a class="fam" href="fan-n2.html">n−2 fan</a><a class="fam" href="heptagon.html">Heptagon</a><a class="fam" href="hexagon-tail.html">Hexagon tail</a><a class="fam" href="hexagon-fan.html">Hexagon fan</a><a class="fam" href="method.html">How the proofs work</a><a aria-current="page" class="fam" href="bernhart.html">Bernhart's wheel conjecture</a><span class="br"></span><span class="fl">Toys</span><a class="fam" href="color.html">Coloring playground</a><a class="fam" href="voronoi.html">Voronoi and dual</a>
 </div></nav>
 <section class="band"><div class="in">
 <p class="kick" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px">Families · open problem</p><h1>Bernhart's wheel conjecture</h1>
 <p class="lede">Bernhart (1974, Conjecture 7.8(a)): a face whose neighbors are all pentagons and hexagons is reducible. Each such face is a <b>wheel</b>: a hub ringed by 5s and 6s. Below, every wheel up to hub degree 16 is sorted by the result that covers it.</p>
-<p class="lede">Every wheel whose ring has at most 14 faces is LEAN-PROVEN except one, the hub 7 wheel ringed by seven hexagons. Beyond ring 14, wheels with two or more odd pentagon runs, and odd all-hexagon wheels, are open.</p>
+<p class="lede">Every wheel whose ring has at most 14 faces is LEAN-PROVEN. So is every even hub with at most two odd pentagon runs, whatever its size, unless both runs are a single pentagon with two or more hexagons on each side. Beyond ring 14, most wheels with three or more odd pentagon runs, odd hubs with two or more, and odd all-hexagon wheels from hub 11 on are open.</p>
 <div class="top">
 <div>
 <div class="ctl"><label for="n">Hub degree</label><input id="n" type="range" min="5" max="12" value="9"><span class="big" id="nv">9</span><span class="small" id="cnt"></span></div>
@@ -89,29 +89,32 @@ code{font-size:13px;overflow-wrap:anywhere}
 
 <section class="band"><div class="in small">
 <p>Full citations for the credits below are on the <a href="references.html">References</a> page.</p>
-<p>LEAN-PROVEN means checked by the Lean kernel with the standard axioms only, for every hub degree the family allows. The Lean sources are in <code>lean/Extras/MixedWheels</code>. "Credit" names who first stated or proved the case. Striped entries are proved in Lean only at one hub degree, or only for rings of at most 14 faces, by a direct check of each wheel; for those shapes there is no proof for every hub, so the same shape stays open beyond that size. The hub 5 hexagon wheel is in <code>lean/Extras/WinnMayer</code>.</p>
+<p>LEAN-PROVEN means checked by the Lean kernel with the standard axioms only, for every hub degree the family allows. The Lean sources are in <a href="https://github.com/jepatti/four-color/tree/main/lean/Bernhart"><code>lean/Bernhart</code></a> and <a href="https://github.com/jepatti/four-color/tree/main/lean/Extras"><code>lean/Extras</code></a>. "Credit" names who first stated or proved the case. Striped entries are proved in Lean only at one hub degree, or only for rings of at most 14 faces, by a direct check of each wheel; for those shapes there is no proof for every hub, so the same shape stays open beyond that size.</p>
 </div></section>
 
 <script>
 {
 const $=i=>document.getElementById(i);
 const F={
- five:{st:'lp',name:'All pentagons, or exactly one hexagon',cr:'Birkhoff 1913, Franklin 1922',th:'PG.not_embed_pg, PG.not_embed_pg_odd_all'},
- six:{st:'lp',name:'All hexagons, even hub',cr:'Birkhoff 1913',th:'MW.not_embed_six'},
- mixed:{st:'lp',name:'Every pentagon run even (pairs and hexagons)',cr:'Franklin 1922 stated the odd case without proof; we are not aware of an earlier written proof',th:'MW.not_embed_mixed'},
- two:{st:'lp',name:'Exactly two hexagons',cr:'Winn 1938',th:'TH.not_embed_two_six, TH2.not_embed_two_six_odd, TH3.not_embed_656 (+ hub 5)'},
- a9:{st:'lp',name:'Even hub, exactly one odd pentagon run',cr:'Winn 1938 (Mayer A9)',th:'SymT.not_embed_a9, SymT.not_embed_a9g'},
- odd1:{st:'lp',name:'Odd hub, one pentagon, all else hexagons',cr:'Ours; hub 7 is a case Mayer A10 leaves out. We are not aware of an earlier proof for every odd hub',th:'SymT.not_embed_odd1'},
- hub7:{st:'lf',name:'Hub 7 only: eight wheels with two or more odd pentagon runs',cr:'Winn, Heesch (Mayer A10); checked one by one, no proof for every hub',th:'TH4.not_embed_hub7'},
- oddone:{st:'lp',name:'Odd hub, exactly one odd pentagon run (with pairs or a longer run)',cr:'Ours. We are not aware of an earlier proof for every odd hub',th:'SymT.not_embed_odd'},
- w5:{st:'lf',name:'Hub 5 only: a pentagon ringed by five hexagons',cr:'Chojnacki, Winn; checked directly, no proof for every odd hub',th:'Hypermap.not_embed_cfW5 (lean/Extras/WinnMayer)'},
- r14:{st:'lf',name:'Up to ring 14: two or more odd pentagon runs',cr:'Checked one wheel at a time (each is D-reducible); open for larger rings',th:'Ring14.not_embed_ring14'},
- odd6:{st:'op',name:'All hexagons, odd hub',cr:'Open from hub 7 on; the hub 7 wheel (ring 14) is not D-reducible',th:'none'},
- multi:{st:'op',name:'Two or more odd pentagon runs (three or more hexagons)',cr:'Open beyond ring 14; smaller rings are covered above',th:'none'}};
+ five:{st:'lp',name:'All pentagons, or exactly one hexagon',cr:'Birkhoff 1913, Franklin 1922',th:'Wheels.reducible_pair, Wheels.reducible_one'},
+ six:{st:'lp',name:'All hexagons, even hub',cr:'Birkhoff 1913',th:'Wheels.reducible_six'},
+ mixed:{st:'lp',name:'Every pentagon run even (pairs and hexagons)',cr:'Franklin 1922 stated the odd case without proof; we are not aware of an earlier written proof',th:'Wheels.reducible_pair'},
+ two:{st:'lp',name:'Exactly two hexagons',cr:'Winn 1938',th:'Wheels.reducible_twoSix, Wheels.reducible_pair, Wheels.reducible_one'},
+ a9:{st:'lp',name:'Even hub, exactly one odd pentagon run',cr:'Winn 1938 (Mayer A9)',th:'Wheels.reducible_one'},
+ odd1:{st:'lp',name:'Odd hub, one pentagon, all else hexagons',cr:'Ours; hub 7 is a case Mayer A10 leaves out. We are not aware of an earlier proof for every odd hub',th:'Wheels.reducible_one'},
+ tworun:{st:'lp',name:'Even hub, exactly two odd pentagon runs, with one hexagon between them on one side or a run of three or more',cr:'Ours. We are not aware of an earlier proof for every even hub',th:'Bernhart.one_hexagon, Bernhart.long_runs, Bernhart.one_pentagon'},
+ three:{st:'lp',name:'Even hub, three hexagons, pentagon runs 1, 1, L or 3, 1, L with L odd',cr:'Ours. We are not aware of an earlier proof for every even hub',th:'Bernhart.long_one_one, Bernhart.long_three_one'},
+ hex79:{st:'lf',name:'Hubs 7 and 9 only: all hexagons',cr:'Ours, by contracting the hub with every corner; no proof for every odd hub',th:'Bernhart.seven_hexagons, Bernhart.nine_hexagons'},
+ hub7:{st:'lf',name:'Hub 7 only: eight wheels with two or more odd pentagon runs',cr:'Winn, Heesch (Mayer A10); checked one by one, no proof for every hub',th:'Wheels.Single.reducible, Wheels.reducible_twoSix'},
+ oddone:{st:'lp',name:'Odd hub, exactly one odd pentagon run (with pairs or a longer run)',cr:'Ours. We are not aware of an earlier proof for every odd hub',th:'Wheels.reducible_one'},
+ w5:{st:'lf',name:'Hub 5 only: a pentagon ringed by five hexagons',cr:'Chojnacki, Winn; checked directly, no proof for every odd hub',th:'WinnMayer.minor_touches_major'},
+ r14:{st:'lf',name:'Up to ring 14: all other wheels with two or more odd pentagon runs',cr:'Checked one wheel at a time (each is D-reducible); open for larger rings',th:'Wheels.Single.reducible'},
+ odd6:{st:'op',name:'All hexagons, odd hub of 11 or more',cr:'Open from hub 11 on',th:'none'},
+ multi:{st:'op',name:'All other wheels with two or more odd pentagon runs',cr:'Open beyond ring 14; smaller rings are covered above',th:'none'}};
 function classify(w){
  const n=w.length,f=w.filter(x=>x==5).length,s=n-f;
  if(s<=1)return'five';
- if(f==0)return n%2?(n==5?'w5':'odd6'):'six';
+ if(f==0)return n%2?(n==5?'w5':n<=9?'hex79':'odd6'):'six';
  const ring=n+s;
  let st=w.findIndex((x,i)=>x==6);const runs=[];let c=0;
  for(let k=1;k<=n;k++){const x=w[(st+k)%n];if(x==5)c++;else{if(c)runs.push(c);c=0}}
@@ -120,6 +123,13 @@ function classify(w){
  if(s==2)return'two';
  if(odd==1&&n%2==0)return'a9';
  if(f==1)return'odd1';
+ if(n%2==0&&odd==2){
+  const P=[];
+  // walk once round from the hexagon at st: list the odd runs with the hexagons since the last one
+  let run=0,hx=1;for(let k=1;k<=n;k++){const x=w[(st+k)%n];if(x==5)run++;else{if(run%2){P.push([run,hx]);hx=0}run=0;hx++}}
+  const between=P[1][1];
+  if(between==1||s-between==1||Math.max(P[0][0],P[1][0])>=3)return'tworun'}
+ if(n%2==0&&s==3&&runs.length==3){const q=[...runs].sort((a,b)=>a-b);if(q[0]==1&&(q[1]==1||q[1]==3))return'three'}
  if(n==7&&!(f==2&&runs.length==2))return'hub7';
  if(odd==1)return'oddone';
  return ring<=14?'r14':'multi';
@@ -151,11 +161,11 @@ $('n').addEventListener('input',()=>{sel=0;draw()});
 let bh='';for(let n=5;n<=16;n++){const L=B(n),c={lp:0,lf:0,op:0};L.forEach(x=>c[F[x.k].st]++);const t=L.length;
  bh+=`<div class="r"><span>hub ${n}</span><div class="bar"><i style="width:${100*c.lp/t}%;background:var(--lp)"></i><i style="width:${100*c.lf/t}%;background:repeating-linear-gradient(45deg,var(--lp) 0 3px,var(--lpt) 3px 6px)"></i><i style="width:${100*c.op/t}%;background:var(--opb)"></i></div><span>${Math.round(100*(c.lp+c.lf)/t)}% of ${t}</span></div>`}
 $('bars').innerHTML=bh;
-const order=['five','six','mixed','two','a9','odd1','oddone','hub7','w5','r14','odd6','multi'];
+const order=['five','six','mixed','two','a9','tworun','three','odd1','oddone','hex79','hub7','w5','r14','odd6','multi'];
 $('fam').innerHTML=order.map(k=>{const f=F[k];return`<tr><td>${f.name}</td><td><span class="pill ${f.st}">${LAB[f.st]}</span></td><td>${f.cr}</td><td><code>${f.th}</code></td></tr>`}).join('');
 draw();
 }
 </script>
-<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Built on the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
+<div id="sitecredit" style="max-width:1100px;margin:28px auto 34px;padding:0 16px;font:14px/1.5 system-ui,sans-serif;opacity:.75">Grew out of the Coq proof of the four color theorem by Georges Gonthier and Benjamin Werner, its Lean 4 port by Chris Emery, and the 1997 proof by Robertson, Sanders, Seymour and Thomas.<span style="display:block;margin-top:8px">Work by Jeff Patti and Claude (Anthropic). Contact: Jeff Patti, <button id="showmail" type="button" style="font:inherit;padding:1px 8px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer">Show email</button><span id="mailout"></span></span><br>Source: <a href="https://github.com/jepatti/four-color">github.com/jepatti/four-color</a></div>
 <script src="site.js"></script>
 </body></html>

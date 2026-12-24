@@ -1,0 +1,21 @@
+module
+
+public import FCT.P633.Hub.D10.Data
+import FCT.P633.Hub.D10.W0
+import FCT.P633.Hub.D10.W1
+import FCT.P633.Hub.D10.W2
+import FCT.P633.Hub.D10.W3
+import FCT.P633.Hub.D10.W4
+import FCT.P633.Hub.D10.W5
+import FCT.P633.Hub.D10.U0
+import FCT.Wheel.Setup
+
+public section
+
+set_option maxRecDepth 1000000
+set_option Elab.async false
+set_option maxHeartbeats 0
+namespace FCT.P633.H10
+open FCT.Near FCT.Wheel
+hub_bound 10 rules cfgs 6 16 1 8
+end FCT.P633.H10

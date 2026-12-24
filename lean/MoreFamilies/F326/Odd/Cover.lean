@@ -1,0 +1,7 @@
+import F326.Odd.Data
+
+set_option maxRecDepth 1000000
+open Fam
+namespace F326.Odd
+big_cover
+end F326.Odd

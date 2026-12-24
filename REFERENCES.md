@@ -14,11 +14,13 @@ Works cited on the site (docs/) and in this repository. Pages where each is used
   Used on: [Reducibility](docs/reducibility.html)
 - N. Robertson, D. P. Sanders, P. Seymour and R. Thomas, Discharging cartwheels, arXiv:1401.6485 (2014), with the programs and data as ancillary files. <https://arxiv.org/abs/1401.6485>  
   Used on: [Share rule](docs/share-rule.html)
-- G. Gonthier, Formal proof — the four-color theorem, *Notices Amer. Math. Soc.* 55 (2008), 1382–1393. Coq (now Rocq) development with B. Werner: rocq-community/fourcolor. <https://github.com/rocq-community/fourcolor>  
+- G. Gonthier, Formal proof — the four-color theorem, *Notices Amer. Math. Soc.* 55 (2008), 1382–1393. Coq (now Rocq) development with B. Werner: rocq-community/fourcolor. (Our statement of the theorem in the real plane transcribes its definitions.) <https://github.com/rocq-community/fourcolor>  
   Used on: [History](docs/history.html), [Lean](docs/lean.html)
 - C. Emery, corun1024/4ct: a Lean 4 port of the Coq proof of the four color theorem, software repository, 2026 (snapshot used: commit 3db71e0). <https://github.com/corun1024/4ct>  
   Used on: [Lean](docs/lean.html)
-- R. D. Barish, RBarish-UTokyo/FourColorTheorem-Lean4: a Lean 4 proof of the four color theorem, software repository, 2026 (commit 20fa345). (Inspired how some of our proofs split their heaviest checks into pieces; no code is taken from it.) <https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4>  
+- R. D. Barish, RBarish-UTokyo/FourColorTheorem-Lean4: a Lean 4 proof of the four color theorem, software repository, 2026 (commit 20fa345). (Another Lean proof of the theorem. An earlier version of our proofs was inspired by how it splits heavy checks; no code is taken from it.) <https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4>  
+  Used on: [Lean](docs/lean.html)
+- H. Wang, Lean 4 Four Color Theorem Formalization: a Lean 4 proof along the lines of the 1997 paper, software repository, 2026. (Inspired how our proofs show that nearby countries are different when several edges are contracted; no code is taken from it.) <https://github.com/Harry-Tech-Guide/Lean-4-Four-Color-Theorem-Formalization>  
   Used on: [Lean](docs/lean.html)
 - The mathlib Community, The Lean mathematical library, *Proc. CPP 2020*, 367–381.  
   Used on: [Lean](docs/lean.html)
@@ -72,6 +74,12 @@ Works cited on the site (docs/) and in this repository. Pages where each is used
 - C. Thomassen, Every planar graph is 5-choosable, *J. Combin. Theory Ser. B* 62 (1994), 180–181.  
   Used on: [Lemmas](docs/lemmas.html)
 - G. D. Birkhoff and D. C. Lewis, Chromatic polynomials, *Trans. Amer. Math. Soc.* 60 (1946), 355–451. <https://www.ams.org/tran/1946-060-00/S0002-9947-1946-0018401-4/>  
+  Used on: [Lemmas](docs/lemmas.html)
+- W. T. Tutte, The matrix of chromatic joins, *J. Combin. Theory Ser. B* 57 (1993), 269–288. <https://doi.org/10.1006/jctb.1993.1021>  
+  Used on: [Lemmas](docs/lemmas.html)
+- S. Cautis and D. M. Jackson, The matrix of chromatic joins and the Temperley–Lieb algebra, *J. Combin. Theory Ser. B* 89 (2003), 109–155. <https://doi.org/10.1016/S0095-8956(03)00071-6>  
+  Used on: [Lemmas](docs/lemmas.html)
+- D. Marcotte, On the Birkhoff–Lewis equations, University of Waterloo. (The equations for rings of 4, 5 and 6.) <https://uwaterloo.ca/combinatorics-and-optimization/sites/default/files/uploads/documents/daniel-m.pdf>  
   Used on: [Lemmas](docs/lemmas.html)
 - O. V. Borodin, Solution of problems of Kotzig and Grünbaum concerning the isolation of cycles in planar graphs, *Mat. Zametki* 46:5 (1989), 9–12; English translation *Math. Notes* 46 (1989), 835–837. (In a triangulation with minimum degree 5, some triangle has degree sum at most 17.)  
   Used on: [Lemmas](docs/lemmas.html)
